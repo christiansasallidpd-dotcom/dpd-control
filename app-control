@@ -1457,7 +1457,84 @@
             }
         }
 
+        // ===== Sincronización automática con Google Drive (Apps Script) =====
+        const SYNC_URL   = 'https://script.google.com/macros/s/AKfycbxXzIJIz-47bLdPRukZzLK4RSLuSp5JBzi8nShjHr7PHk14kTYZYMR7aFSLKHGj-dzu/exec';
+        const SYNC_TOKEN = 'Dpd#123456';
+
+        function qdb() {
+            return new Promise((res, rej) => {
+                const r = indexedDB.open('dpd_sync_queue', 1);
+                r.onupgradeneeded = () => r.result.createObjectStore('q', { keyPath: 'id' });
+                r.onsuccess = () => res(r.result);
+                r.onerror = () => rej(r.error);
+            });
+        }
+        async function qPut(item) {
+            const db = await qdb();
+            return new Promise((res, rej) => {
+                const tx = db.transaction('q', 'readwrite');
+                tx.objectStore('q').put(item);
+                tx.oncomplete = res;
+                tx.onerror = () => rej(tx.error);
+            });
+        }
+        async function qDel(id) {
+            const db = await qdb();
+            return new Promise((res, rej) => {
+                const tx = db.transaction('q', 'readwrite');
+                tx.objectStore('q').delete(id);
+                tx.oncomplete = res;
+                tx.onerror = () => rej(tx.error);
+            });
+        }
+        async function qAll() {
+            const db = await qdb();
+            return new Promise((res, rej) => {
+                const rq = db.transaction('q').objectStore('q').getAll();
+                rq.onsuccess = () => res(rq.result);
+                rq.onerror = () => rej(rq.error);
+            });
+        }
+        function blobToBase64(blob) {
+            return new Promise((res, rej) => {
+                const fr = new FileReader();
+                fr.onload = () => res(fr.result.split(',')[1]);
+                fr.onerror = rej;
+                fr.readAsDataURL(blob);
+            });
+        }
+        async function syncEnqueue(id, payload) {
+            try { await qPut({ id, payload }); } catch (_) {}
+            flushSyncQueue();
+        }
+        let syncFlushing = false;
+        async function flushSyncQueue() {
+            if (syncFlushing || !navigator.onLine) return;
+            syncFlushing = true;
+            try {
+                for (const it of await qAll()) {
+                    try {
+                        const r = await fetch(SYNC_URL, {
+                            method: 'POST',
+                            body: JSON.stringify({ token: SYNC_TOKEN, ...it.payload })
+                        });
+                        const j = await r.json();
+                        if (!j.ok) throw new Error(j.error);
+                        await qDel(it.id);
+                    } catch (_) { break; }
+                }
+            } finally { syncFlushing = false; }
+        }
+        window.addEventListener('online', flushSyncQueue);
+        window.addEventListener('load', flushSyncQueue);
+        setInterval(flushSyncQueue, 60000);
+        // ===== Fin sincronización =====
+
         async function saveBlobToDpdFolder(filename, blob) {
+            if (String(filename).toLowerCase().endsWith('.pdf')) {
+                blobToBase64(blob).then(b64 =>
+                    syncEnqueue('pdf:' + filename, { tipo: 'pdf', nombre: filename, base64: b64 }));
+            }
             if (dpdFolderHandle) {
                 try {
                     const perm = await dpdFolderHandle.queryPermission({ mode: 'readwrite' });
@@ -1527,6 +1604,8 @@
             const bucket = ensureDateBucket(dateKey);
             bucket[flowKey].push(rowValues);
             persistRecords();
+            syncEnqueue('row:' + cfg.slug + ':' + rowValues[rowValues.length - 1],
+                { tipo: 'row', modulo: cfg.slug, headers: cfg.headers, row: rowValues });
 
             const csvBlob = buildCsvBlob(cfg.headers, bucket[flowKey]);
             const csvFileName = buildDailyCsvFileName(cfg.slug, dateKey);
