@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DPD Argentina - Operaciones</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- jsPDF CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            touch-action: manipulation;
+        }
+        #signature-pad {
+            touch-action: none;
+            cursor: crosshair;
+        }
+    </style>
+</head>
+<body class="bg-neutral-950 text-neutral-100 min-h-screen flex flex-col justify-between selection:bg-red-600 selection:text-white">
+
+    <!-- Header Principal -->
+    <header class="bg-neutral-900/95 backdrop-blur border-b border-red-900/40 sticky top-0 z-40">
+        <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white p-1.5 rounded-xl shadow-lg shadow-red-950/60 border border-red-600/30 flex items-center justify-center w-11 h-11 shrink-0">
+                    <!-- Logo DPD Argentina -->
+                    <svg viewBox="0 0 100 100" class="w-8 h-8" aria-label="Logo DPD Argentina">
+                        <polygon points="50,6 92,30 50,54 8,30" fill="#E30613"/>
+                        <polygon points="8,30 50,54 50,94 8,70" fill="#C80511"/>
+                        <polygon points="50,54 92,30 92,70 50,94" fill="#B0040E"/>
+                        <path d="M12,24 L50,46 L50,90" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M63,43 L88,29" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-white tracking-wide leading-tight">DPD ARGENTINA</h1>
+                    <p id="header-subtitle" class="text-xs text-red-500 font-semibold tracking-wider uppercase">Menú principal</p>
+                </div>
+            </div>
+            <button id="btn-home" onclick="navTo('menu')" title="Menú principal" class="hidden p-2 text-neutral-400 hover:text-white rounded-lg hover:bg-neutral-800 transition">
+                <i class="fa-solid fa-house text-lg"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-md mx-auto w-full flex-grow p-4">
+
+        <!-- VISTA 1: MENU PRINCIPAL -->
+        <section id="view-menu" class="space-y-5 py-3">
+            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-5 shadow-xl space-y-4">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-3 p-2 shadow-md border border-red-600/20">
+                        <svg viewBox="0 0 100 100" class="w-11 h-11" aria-label="Logo DPD">
+                            <polygon points="50,6 92,30 50,54 8,30" fill="#E30613"/>
+                            <polygon points="8,30 50,54 50,94 8,70" fill="#C80511"/>
+                            <polygon points="50,54 92,30 92,70 50,94" fill="#B0040E"/>
+                            <path d="M12,24 L50,46 L50,90" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M63,43 L88,29" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-xl font-bold text-white mb-1">Módulo de operaciones</h2>
+                    <p class="text-sm text-neutral-400">Seleccione el depósito y el operador del turno.</p>
+                </div>
+
+                <!-- Selector Obligatorio de Depósito -->
+                <div class="pt-3 border-t border-neutral-800 text-left">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-2">
+                        <i class="fa-solid fa-warehouse text-red-500 mr-1"></i> Depósito operativo *
+                    </label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" id="btn-depo-fdl" onclick="selectDepot('DPD FDL')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-neutral-950 border-neutral-800 text-neutral-300 hover:border-red-600/50">
+                            <i class="fa-solid fa-building"></i>
+                            <span>DPD FDL</span>
+                        </button>
+                        <button type="button" id="btn-depo-lomas" onclick="selectDepot('DEPO LOMAS')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-neutral-950 border-neutral-800 text-neutral-300 hover:border-red-600/50">
+                            <i class="fa-solid fa-building"></i>
+                            <span>DEPO LOMAS</span>
+                        </button>
+                    </div>
+                    <p id="depot-warning" class="text-[11px] text-red-400 mt-1.5">Debe seleccionar DPD FDL o DEPO LOMAS para habilitar los módulos.</p>
+                </div>
+
+                <!-- Nombre del Operador (Modo Edición con Confirmar / Modo Confirmado con Editar) -->
+                <div class="pt-3 border-t border-neutral-800 text-left">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="menuOperatorInput" class="block text-xs font-bold uppercase tracking-wider text-neutral-300">
+                            <i class="fa-solid fa-user-check text-red-500 mr-1"></i> Nombre del operador
+                        </label>
+                        <span id="operator-status-badge" class="text-[11px] text-neutral-500">Pendiente de confirmar</span>
+                    </div>
+
+                    <!-- Estado de edición -->
+                    <div id="operator-edit-box" class="flex gap-2">
+                        <input type="text" id="menuOperatorInput" list="operatorsDatalist" placeholder="Elegir o escribir operador..." class="flex-grow bg-neutral-950 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-2.5 px-3.5 text-white text-sm placeholder-neutral-600 outline-none transition">
+                        <button type="button" onclick="confirmOperator()" class="shrink-0 px-3.5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1.5">
+                            <i class="fa-solid fa-check"></i>
+                            <span>Confirmar</span>
+                        </button>
+                    </div>
+
+                    <!-- Estado confirmado -->
+                    <div id="operator-confirmed-box" class="hidden flex items-center justify-between gap-2 bg-neutral-950 border border-emerald-700/40 rounded-xl py-2.5 px-3.5">
+                        <div class="flex items-center space-x-2 min-w-0">
+                            <i class="fa-solid fa-circle-check text-emerald-400 text-sm shrink-0"></i>
+                            <span id="confirmed-operator-name" class="text-sm font-bold text-white truncate"></span>
+                        </div>
+                        <button type="button" onclick="editOperator()" class="shrink-0 px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-lg transition flex items-center space-x-1">
+                            <i class="fa-solid fa-pen text-red-400"></i>
+                            <span>Editar</span>
+                        </button>
+                    </div>
+
+                    <datalist id="operatorsDatalist"></datalist>
+                </div>
+            </div>
+
+            <!-- Botones del Menú -->
+            <div class="grid gap-3.5">
+                <button id="btn-mod-dispatch" onclick="handleModuleClick('dispatch-mode')" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
+                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
+                        <i class="fa-solid fa-clipboard-check text-2xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-white">Control de despacho</span>
+                        <span class="block text-xs text-neutral-400">Salida de unidades, carga y firma</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
+                </button>
+
+                <button id="btn-mod-returns" onclick="handleModuleClick('returns-mode')" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
+                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
+                        <i class="fa-solid fa-rotate-left text-2xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-white">Recepción de devoluciones</span>
+                        <span class="block text-xs text-neutral-400">Ingreso de devoluciones y retiros</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
+                </button>
+
+                <button id="btn-mod-collections" onclick="handleModuleClick('collections-form')" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
+                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
+                        <i class="fa-solid fa-boxes-stacked text-2xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-white">Recepción de colectas</span>
+                        <span class="block text-xs text-neutral-400">Múltiples sellers en una planilla</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
+                </button>
+
+                <button id="btn-mod-records" onclick="openRecordsView()" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
+                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
+                        <i class="fa-solid fa-table-list text-2xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-white">Registros</span>
+                        <span id="menu-records-sub" class="block text-xs text-neutral-400">Conteos del día por módulo</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
+                </button>
+
+                <button id="btn-mod-options" onclick="openOptionsView()" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
+                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
+                        <i class="fa-solid fa-gear text-2xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-white">Opciones</span>
+                        <span class="block text-xs text-neutral-400">Carpeta, exportar CSV y listados</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- VISTA 1B: REGISTROS DEL DÍA -->
+        <section id="view-records" class="hidden space-y-4 py-3 pb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Registros del día</h2>
+                    <p id="records-date-label" class="text-xs text-neutral-400">Fecha: hoy</p>
+                </div>
+                <button onclick="navTo('menu')" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Volver
+                </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+                <button type="button" id="rec-tab-dispatch" onclick="selectRecordsModule('dispatch')" class="py-2.5 px-2 rounded-xl border text-xs font-bold transition text-center bg-neutral-900 border-neutral-800 text-neutral-300">
+                    Despacho <span id="rec-cnt-dispatch" class="block text-[10px] font-normal text-neutral-400">0 hoy</span>
+                </button>
+                <button type="button" id="rec-tab-returns" onclick="selectRecordsModule('returns')" class="py-2.5 px-2 rounded-xl border text-xs font-bold transition text-center bg-neutral-900 border-neutral-800 text-neutral-300">
+                    Devoluciones <span id="rec-cnt-returns" class="block text-[10px] font-normal text-neutral-400">0 hoy</span>
+                </button>
+                <button type="button" id="rec-tab-collections" onclick="selectRecordsModule('collections')" class="py-2.5 px-2 rounded-xl border text-xs font-bold transition text-center bg-neutral-900 border-neutral-800 text-neutral-300">
+                    Colectas <span id="rec-cnt-collections" class="block text-[10px] font-normal text-neutral-400">0 hoy</span>
+                </button>
+            </div>
+
+            <div id="records-list-container" class="space-y-2.5"></div>
+        </section>
+
+        <!-- VISTA 1C: OPCIONES -->
+        <section id="view-options" class="hidden space-y-5 py-3 pb-10">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Opciones</h2>
+                    <p class="text-xs text-neutral-400">Carpeta local, exportación CSV y listados</p>
+                </div>
+                <button onclick="navTo('menu')" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Volver
+                </button>
+            </div>
+
+            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="text-xs">
+                        <span class="text-neutral-400 block">Carpeta de resguardo: <strong class="text-white">DPD ARGENTINA</strong></span>
+                        <span id="folder-status-text" class="text-[11px] text-neutral-500">Verificando carpeta...</span>
+                    </div>
+                    <button type="button" onclick="selectTargetFolder()" class="shrink-0 px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-xs font-semibold text-white rounded-lg transition">
+                        <i class="fa-solid fa-folder-open text-red-500 mr-1"></i> Carpeta
+                    </button>
+                </div>
+
+                <div class="pt-3 border-t border-neutral-800 flex items-center justify-between gap-2">
+                    <div class="text-xs">
+                        <span class="text-neutral-400 block">CSV diario por módulo (1 archivo/día)</span>
+                        <span id="csv-summary-text" class="text-[11px] text-neutral-400">Hoy · Despacho: 0 · Devoluciones: 0 · Colectas: 0</span>
+                    </div>
+                    <button type="button" onclick="exportTodayCsvRecords()" class="shrink-0 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-xs font-bold text-white rounded-lg transition flex items-center space-x-1.5">
+                        <i class="fa-solid fa-file-csv"></i>
+                        <span>Exportar CSV</span>
+                    </button>
+                </div>
+
+                <div class="pt-3 border-t border-neutral-800 flex items-center justify-between gap-2">
+                    <div class="text-xs">
+                        <span class="text-neutral-400 block">Sincronizar listados con carpeta</span>
+                        <span class="text-[11px] text-neutral-500">Lee o guarda operadores y chóferes en DPD ARGENTINA</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="loadListsFromFolder(true)" class="px-2.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-xs font-semibold text-white rounded-lg transition" title="Leer desde carpeta">
+                            <i class="fa-solid fa-download text-red-500"></i>
+                        </button>
+                        <button type="button" onclick="saveListsToFolder(true)" class="px-2.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-xs font-semibold text-white rounded-lg transition" title="Guardar en carpeta">
+                            <i class="fa-solid fa-upload text-red-500"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Listado de Operadores -->
+            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-red-500">
+                        <i class="fa-solid fa-user-tie mr-1"></i> Listado de operadores
+                    </h3>
+                    <span id="operators-count-badge" class="text-[11px] bg-neutral-800 text-neutral-300 px-2 py-0.5 rounded-full font-semibold">0</span>
+                </div>
+
+                <div class="flex gap-2">
+                    <input type="text" id="newOperatorInput" placeholder="Nombre del operador..." class="flex-grow bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2 px-3 text-white text-sm placeholder-neutral-600 outline-none">
+                    <button type="button" onclick="addOperatorManual()" class="px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl transition shrink-0">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                </div>
+
+                <div id="operators-list-box" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+            </div>
+
+            <!-- Listado de Chóferes -->
+            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-red-500">
+                        <i class="fa-solid fa-id-card mr-1"></i> Listado de chóferes
+                    </h3>
+                    <span id="drivers-count-badge" class="text-[11px] bg-neutral-800 text-neutral-300 px-2 py-0.5 rounded-full font-semibold">0</span>
+                </div>
+                <p class="text-[11px] text-neutral-500">Si ingresás un chófer nuevo durante un conteo, se suma automáticamente aquí.</p>
+
+                <div class="flex gap-2">
+                    <input type="text" id="newDriverInput" placeholder="Nombre del chófer..." class="flex-grow bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2 px-3 text-white text-sm placeholder-neutral-600 outline-none">
+                    <button type="button" onclick="addDriverManual()" class="px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl transition shrink-0">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                </div>
+
+                <div id="drivers-list-box" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+            </div>
+        </section>
+
+        <!-- VISTA 2A: INTERMEDIA CONTROL DE DESPACHO -->
+        <section id="view-dispatch-mode" class="hidden space-y-5 py-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Control de despacho</h2>
+                    <p class="text-xs text-neutral-400">Seleccione la modalidad de registro</p>
+                </div>
+                <button onclick="navTo('menu')" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Volver
+                </button>
+            </div>
+
+            <div class="grid gap-3.5">
+                <button onclick="navTo('dispatch-form')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
+                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 text-red-500">
+                        <i class="fa-solid fa-file-signature text-xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-white">Control de despacho simple</span>
+                        <span class="block text-xs text-neutral-400">Formulario estándar, firma y remito PDF</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500"></i>
+                </button>
+
+                <button onclick="navTo('dispatch-advanced')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
+                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 text-red-500">
+                        <i class="fa-solid fa-sliders text-xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-white">Control de despacho avanzado</span>
+                        <span class="block text-xs text-neutral-400">Modo ampliado con códigos de paquetes cargados</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- VISTA 2B: PLACEHOLDER CONTROL DE DESPACHO AVANZADO -->
+        <section id="view-dispatch-advanced" class="hidden space-y-5 py-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Control de despacho avanzado</h2>
+                    <p class="text-xs text-neutral-400">Estructura reservada para parámetros adicionales</p>
+                </div>
+                <button onclick="navTo('dispatch-mode')" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Volver
+                </button>
+            </div>
+
+            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 text-center space-y-3">
+                <div class="w-12 h-12 rounded-full bg-red-600/15 text-red-500 flex items-center justify-center mx-auto">
+                    <i class="fa-solid fa-wrench text-xl"></i>
+                </div>
+                <h3 class="font-bold text-white">Modo avanzado en definición</h3>
+                <p class="text-xs text-neutral-400 leading-relaxed">
+                    Esta vista está lista para sumar los controles adicionales y códigos de paquetes cargados en <span class="text-neutral-200 font-medium">Control de despacho avanzado</span>.
+                </p>
+                <button onclick="navTo('dispatch-form')" class="mt-2 inline-flex items-center space-x-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl transition">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Usar Control de despacho simple</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- VISTA 2C: FORMULARIO CONTROL DE DESPACHO SIMPLE -->
+        <section id="view-dispatch-form" class="hidden space-y-5 pb-8">
+            <div class="flex items-center justify-between mb-2">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Control de despacho simple</h2>
+                    <p class="text-xs text-neutral-400">Complete los datos requeridos para habilitar la firma</p>
+                </div>
+                <span class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold">Paso 1 de 2</span>
+            </div>
+
+            <form id="dispatchForm" onsubmit="event.preventDefault();" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Nombre del Chófer *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                            <i class="fa-solid fa-id-card"></i>
+                        </span>
+                        <input type="text" id="driverName" list="driversDatalist" required placeholder="Ej. Juan Pérez" oninput="validateDispatchForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">DNI del Chófer <span class="text-neutral-500 lowercase font-normal">(opcional)</span></label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                            <i class="fa-solid fa-address-card"></i>
+                        </span>
+                        <input type="text" id="driverDni" maxlength="9" placeholder="Ej. 35123456" oninput="this.value = this.value.replace(/[^0-9]/g, ''); validateDispatchForm();" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Tour (3 Dígitos) *</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                                <i class="fa-solid fa-route"></i>
+                            </span>
+                            <input type="text" id="tourCode" maxlength="3" pattern="\d{3}" required placeholder="Ej. 001" oninput="this.value = this.value.replace(/[^0-9]/g, ''); validateDispatchForm();" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Dock <span class="text-neutral-500 lowercase font-normal">(opcional)</span></label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                                <i class="fa-solid fa-door-open"></i>
+                            </span>
+                            <input type="text" id="dockNum" maxlength="2" placeholder="Ej. 05" oninput="formatDock(this); validateDispatchForm();" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Nombre del Controlador *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                            <i class="fa-solid fa-user-check"></i>
+                        </span>
+                        <input type="text" id="controllerName" list="operatorsDatalist" required placeholder="Ej. Carlos Mendoza" oninput="validateDispatchForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Fecha y Hora de Control</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                            <i class="fa-solid fa-clock"></i>
+                        </span>
+                        <input type="text" id="controlDateTime" readonly class="w-full bg-neutral-900/60 border border-neutral-800 text-neutral-400 rounded-xl py-3 pl-10 pr-4 text-sm font-mono cursor-not-allowed outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Paradas *</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </span>
+                            <input type="text" id="stopsCount" maxlength="3" required placeholder="Máx 999" oninput="this.value = this.value.replace(/[^0-9]/g, ''); validateDispatchForm();" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Paquetes *</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                                <i class="fa-solid fa-cubes"></i>
+                            </span>
+                            <input type="text" id="packagesCount" maxlength="3" required placeholder="Máx 999" oninput="this.value = this.value.replace(/[^0-9]/g, ''); validateDispatchForm();" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Observaciones</label>
+                    <textarea id="observations" rows="3" placeholder="Detalles de la carga, anomalías, etc." class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl p-3 text-white text-sm placeholder-neutral-600 outline-none transition resize-none"></textarea>
+                </div>
+
+                <div class="pt-2">
+                    <button type="button" id="btnSignDispatch" disabled onclick="goToSignature('dispatch')" class="w-full flex items-center justify-center space-x-2 py-3.5 px-4 bg-red-600 hover:bg-red-700 disabled:bg-neutral-900 disabled:text-neutral-600 text-white font-bold rounded-xl shadow-lg shadow-red-900/30 disabled:shadow-none transition-all duration-200 cursor-pointer disabled:cursor-not-allowed">
+                        <i class="fa-solid fa-pen-nib"></i>
+                        <span>Ir a Firmar</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- VISTA 3A: INTERMEDIA RECEPCIÓN DE DEVOLUCIONES -->
+        <section id="view-returns-mode" class="hidden space-y-5 py-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Recepción de devoluciones</h2>
+                    <p class="text-xs text-neutral-400">Seleccione la modalidad de recepción</p>
+                </div>
+                <button onclick="navTo('menu')" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Volver
+                </button>
+            </div>
+
+            <div class="grid gap-3.5">
+                <button onclick="navTo('returns-form')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
+                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 text-red-500">
+                        <i class="fa-solid fa-rotate-left text-xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-white">Recepción simple</span>
+                        <span class="block text-xs text-neutral-400">Chófer, tour, paquetes, retiros y firma</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500"></i>
+                </button>
+
+                <button onclick="navTo('returns-advanced')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
+                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 text-red-500">
+                        <i class="fa-solid fa-list-check text-xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-white">Recepción avanzada</span>
+                        <span class="block text-xs text-neutral-400">Modo ampliado (preparado para próximos campos)</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- VISTA 3B: PLACEHOLDER RECEPCIÓN AVANZADA -->
+        <section id="view-returns-advanced" class="hidden space-y-5 py-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Recepción avanzada</h2>
+                    <p class="text-xs text-neutral-400">Estructura reservada para parámetros adicionales</p>
+                </div>
+                <button onclick="navTo('returns-mode')" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Volver
+                </button>
+            </div>
+
+            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 text-center space-y-3">
+                <div class="w-12 h-12 rounded-full bg-red-600/15 text-red-500 flex items-center justify-center mx-auto">
+                    <i class="fa-solid fa-wrench text-xl"></i>
+                </div>
+                <h3 class="font-bold text-white">Recepción avanzada en definición</h3>
+                <p class="text-xs text-neutral-400 leading-relaxed">
+                    Esta vista está lista para sumar los controles adicionales de <span class="text-neutral-200 font-medium">Recepción avanzada</span> cuando los definamos.
+                </p>
+                <button onclick="navTo('returns-form')" class="mt-2 inline-flex items-center space-x-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl transition">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Usar Recepción simple</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- VISTA 3C: FORMULARIO RECEPCIÓN DE DEVOLUCIONES -->
+        <section id="view-returns-form" class="hidden space-y-5 pb-8">
+            <div class="flex items-center justify-between mb-2">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Recepción simple</h2>
+                    <p class="text-xs text-neutral-400">Registro de devoluciones y retiros del chófer</p>
+                </div>
+                <span class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold">Paso 1 de 2</span>
+            </div>
+
+            <form id="returnsForm" onsubmit="event.preventDefault();" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Fecha y Hora</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                            <i class="fa-solid fa-clock"></i>
+                        </span>
+                        <input type="text" id="retDateTime" readonly class="w-full bg-neutral-900/60 border border-neutral-800 text-neutral-400 rounded-xl py-3 pl-10 pr-4 text-sm font-mono cursor-not-allowed outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Nombre del Controlador *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                            <i class="fa-solid fa-user-check"></i>
+                        </span>
+                        <input type="text" id="retControllerName" list="operatorsDatalist" required placeholder="Ej. Carlos Mendoza" oninput="validateReturnsForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Chófer *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                            <i class="fa-solid fa-id-card"></i>
+                        </span>
+                        <input type="text" id="retDriverName" list="driversDatalist" required placeholder="Ej. Juan Pérez" oninput="validateReturnsForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Tour (3 Dígitos) *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                            <i class="fa-solid fa-route"></i>
+                        </span>
+                        <input type="text" id="retTourCode" maxlength="3" pattern="\d{3}" required placeholder="Ej. 001" oninput="this.value = this.value.replace(/[^0-9]/g, ''); validateReturnsForm();" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Paquetes *</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                                <i class="fa-solid fa-box"></i>
+                            </span>
+                            <input type="text" id="retPackagesCount" maxlength="4" required placeholder="Ej. 12" oninput="this.value = this.value.replace(/[^0-9]/g, ''); validateReturnsForm();" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Retiros *</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                                <i class="fa-solid fa-dolly"></i>
+                            </span>
+                            <input type="text" id="retPickupsCount" maxlength="4" required placeholder="Ej. 4" oninput="this.value = this.value.replace(/[^0-9]/g, ''); validateReturnsForm();" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Observaciones</label>
+                    <textarea id="retObservations" rows="3" placeholder="Detalles de devoluciones o retiros..." class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl p-3 text-white text-sm placeholder-neutral-600 outline-none transition resize-none"></textarea>
+                </div>
+
+                <div class="pt-2">
+                    <button type="button" id="btnSignReturns" disabled onclick="goToSignature('returns')" class="w-full flex items-center justify-center space-x-2 py-3.5 px-4 bg-red-600 hover:bg-red-700 disabled:bg-neutral-900 disabled:text-neutral-600 text-white font-bold rounded-xl shadow-lg shadow-red-900/30 disabled:shadow-none transition-all duration-200 cursor-pointer disabled:cursor-not-allowed">
+                        <i class="fa-solid fa-pen-nib"></i>
+                        <span>Ir a Firmar</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- VISTA 4: FORMULARIO RECEPCIÓN DE COLECTAS -->
+        <section id="view-collections-form" class="hidden space-y-5 pb-8">
+            <div class="flex items-center justify-between mb-1">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Recepción de colectas</h2>
+                    <p class="text-xs text-neutral-400">Cargue uno o más sellers; el chófer firma una sola planilla</p>
+                </div>
+                <span class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold">Paso 1 de 2</span>
+            </div>
+
+            <form id="collectionsForm" onsubmit="event.preventDefault();" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Fecha y Hora</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                            <i class="fa-solid fa-clock"></i>
+                        </span>
+                        <input type="text" id="colDateTime" readonly class="w-full bg-neutral-900/60 border border-neutral-800 text-neutral-400 rounded-xl py-3 pl-10 pr-4 text-sm font-mono cursor-not-allowed outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Nombre del Controlador *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                            <i class="fa-solid fa-user-check"></i>
+                        </span>
+                        <input type="text" id="colControllerName" list="operatorsDatalist" required placeholder="Ej. Carlos Mendoza" oninput="validateCollectionsForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Chófer *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                            <i class="fa-solid fa-id-card"></i>
+                        </span>
+                        <input type="text" id="colDriverName" list="driversDatalist" required placeholder="Ej. Juan Pérez" oninput="validateCollectionsForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
+                    </div>
+                </div>
+
+                <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-red-500">
+                            <i class="fa-solid fa-store mr-1"></i> Agregar Seller / Colecta
+                        </span>
+                        <span id="sellerCountBadge" class="text-[11px] bg-neutral-800 text-neutral-300 px-2 py-0.5 rounded-full font-semibold">0 cargados</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold text-neutral-400 uppercase tracking-wider mb-1">Seller *</label>
+                        <input type="text" id="sellerInput" placeholder="Ej. Tienda Oficial / Seller XYZ" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-neutral-400 uppercase tracking-wider mb-1">Cant. escaneada *</label>
+                            <input type="text" id="scannedInput" placeholder="Ej. 50" oninput="this.value = this.value.replace(/[^0-9]/g, '');" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-neutral-400 uppercase tracking-wider mb-1">Cant. controlada *</label>
+                            <input type="text" id="controlledInput" placeholder="Ej. 50" oninput="this.value = this.value.replace(/[^0-9]/g, '');" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="addCollectionItem()" class="w-full py-2.5 px-3 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-white text-xs font-bold rounded-xl flex items-center justify-center space-x-2 transition">
+                        <i class="fa-solid fa-plus text-red-500"></i>
+                        <span>Agregar seller a la planilla</span>
+                    </button>
+
+                    <div id="collectionsList" class="space-y-2 pt-1">
+                        <p id="emptyCollectionsMsg" class="text-xs text-neutral-500 text-center py-2">Aún no se agregaron sellers.</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Observaciones</label>
+                    <textarea id="colObservations" rows="3" placeholder="Diferencias, demoras, observaciones generales..." class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl p-3 text-white text-sm placeholder-neutral-600 outline-none transition resize-none"></textarea>
+                </div>
+
+                <div class="pt-2">
+                    <button type="button" id="btnSignCollections" disabled onclick="goToSignature('collections')" class="w-full flex items-center justify-center space-x-2 py-3.5 px-4 bg-red-600 hover:bg-red-700 disabled:bg-neutral-900 disabled:text-neutral-600 text-white font-bold rounded-xl shadow-lg shadow-red-900/30 disabled:shadow-none transition-all duration-200 cursor-pointer disabled:cursor-not-allowed">
+                        <i class="fa-solid fa-pen-nib"></i>
+                        <span>Ir a Firmar Planilla</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- VISTA 5: PANTALLA DE FIRMA -->
+        <section id="view-signature" class="hidden space-y-4 py-2">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Firma digital del chófer</h2>
+                    <p id="sig-subtitle" class="text-xs text-neutral-400">Firme dentro del cuadro en blanco con su dedo</p>
+                </div>
+                <button onclick="backFromSignature()" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Volver
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl overflow-hidden shadow-2xl border-4 border-red-600">
+                <canvas id="signature-pad" class="w-full h-80 bg-white block"></canvas>
+            </div>
+
+            <div class="flex space-x-3">
+                <button type="button" onclick="clearSignature()" class="w-1/3 flex items-center justify-center space-x-1.5 py-3 bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 font-semibold rounded-xl text-sm transition">
+                    <i class="fa-solid fa-eraser text-red-500"></i>
+                    <span>Limpiar</span>
+                </button>
+                <button type="button" id="btnSaveAll" onclick="generatePDFByFlow()" class="w-2/3 flex items-center justify-center space-x-2 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-lg shadow-red-900/40 text-sm transition">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Guardar y Exportar</span>
+                </button>
+            </div>
+        </section>
+
+        <datalist id="driversDatalist"></datalist>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-3 text-center text-xs text-neutral-600 border-t border-neutral-900">
+        DPD ARGENTINA APP &copy; 2026 - Desarrollado por Operaciones
+    </footer>
+
+    <!-- LÓGICA JAVASCRIPT -->
+    <script>
+        const TARGET_FOLDER_NAME = 'DPD ARGENTINA';
+        const OPERATORS_FILE_NAME = 'listado_operadores.json';
+        const DRIVERS_FILE_NAME = 'listado_choferes.json';
+
+        const CSV_STORAGE_KEY = 'dpd_argentina_csv_rows_by_day_v1';
+        const DEPOT_STORAGE_KEY = 'dpd_argentina_selected_depot_v1';
+        const OPERATOR_STORAGE_KEY = 'dpd_argentina_active_operator_v1';
+        const OPERATOR_CONFIRMED_KEY = 'dpd_argentina_operator_confirmed_v1';
+        const OPERATORS_LIST_KEY = 'dpd_argentina_operators_list_v1';
+        const DRIVERS_LIST_KEY = 'dpd_argentina_drivers_list_v1';
+        const VALID_DEPOTS = ['DPD FDL', 'DEPO LOMAS'];
+
+        let currentView = 'menu';
+        let activeFlow = 'dispatch';
+        let activeRecordsModule = 'dispatch';
+        let selectedDepot = '';
+        let activeOperator = '';
+        let isOperatorConfirmed = false;
+        let operatorsList = [];
+        let driversList = [];
+        let signatureCanvas, signatureCtx;
+        let isDrawing = false;
+        let hasSigned = false;
+        let collectionItems = [];
+        let dpdFolderHandle = null;
+        let recordsByDate = {};
+
+        const MODULE_CSV_CONFIG = {
+            dispatch: {
+                slug: 'control_de_despacho',
+                label: 'Control de despacho',
+                headers: ['FechaHora', 'Depo', 'Controlador', 'Chofer', 'DNI', 'Tour', 'Dock', 'Paradas', 'Paquetes', 'Observaciones', 'ArchivoPDF']
+            },
+            returns: {
+                slug: 'recepcion_de_devoluciones',
+                label: 'Recepción de devoluciones',
+                headers: ['FechaHora', 'Depo', 'Controlador', 'Chofer', 'Tour', 'Paquetes', 'Retiros', 'Observaciones', 'ArchivoPDF']
+            },
+            collections: {
+                slug: 'recepcion_de_colectas',
+                label: 'Recepción de colectas',
+                headers: ['FechaHora', 'Depo', 'Controlador', 'Chofer', 'CantidadSellers', 'TotalEscaneada', 'TotalControlada', 'DiferenciaTotal', 'DetalleSellers', 'Observaciones', 'ArchivoPDF']
+            }
+        };
+
+        const VIEW_SUBTITLES = {
+            'menu': 'Menú principal',
+            'records': 'Registros del día',
+            'options': 'Opciones',
+            'dispatch-mode': 'Control de despacho',
+            'dispatch-advanced': 'Control de despacho avanzado',
+            'dispatch-form': 'Control de despacho simple',
+            'returns-mode': 'Recepción de devoluciones',
+            'returns-advanced': 'Recepción avanzada',
+            'returns-form': 'Recepción simple',
+            'collections-form': 'Recepción de colectas',
+            'signature': 'Firma del chófer'
+        };
+
+        window.onload = async function() {
+            loadPersistedRecords();
+            loadPersistedLists();
+            loadPersistedDepot();
+            loadPersistedOperator();
+            updateAllDateTimes();
+            initSignatureCanvas();
+            applyOperatorPrefill();
+            validateDispatchForm();
+            validateReturnsForm();
+            validateCollectionsForm();
+            renderCollectionsList();
+            renderListsUI();
+            updateSummaryCounters();
+            await initFolderStatus();
+        };
+
+        function getTodayKey() {
+            return getFormattedNow().split(' ')[0];
+        }
+
+        function ensureDateBucket(dateKey) {
+            if (!recordsByDate[dateKey]) {
+                recordsByDate[dateKey] = {
+                    dispatch: [],
+                    returns: [],
+                    collections: []
+                };
+            }
+            return recordsByDate[dateKey];
+        }
+
+        function loadPersistedRecords() {
+            try {
+                const raw = localStorage.getItem(CSV_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        recordsByDate = parsed;
+                    }
+                }
+            } catch (_) {}
+        }
+
+        function persistRecords() {
+            try {
+                localStorage.setItem(CSV_STORAGE_KEY, JSON.stringify(recordsByDate));
+            } catch (_) {}
+            updateSummaryCounters();
+        }
+
+        function loadPersistedLists() {
+            try {
+                const opRaw = localStorage.getItem(OPERATORS_LIST_KEY);
+                const drRaw = localStorage.getItem(DRIVERS_LIST_KEY);
+                operatorsList = opRaw ? JSON.parse(opRaw) : [];
+                driversList = drRaw ? JSON.parse(drRaw) : [];
+                if (!Array.isArray(operatorsList)) operatorsList = [];
+                if (!Array.isArray(driversList)) driversList = [];
+            } catch (_) {
+                operatorsList = [];
+                driversList = [];
+            }
+        }
+
+        function persistListsLocal() {
+            try {
+                localStorage.setItem(OPERATORS_LIST_KEY, JSON.stringify(operatorsList));
+                localStorage.setItem(DRIVERS_LIST_KEY, JSON.stringify(driversList));
+            } catch (_) {}
+            renderListsUI();
+        }
+
+        function normalizeNameKey(name) {
+            return String(name || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLowerCase();
+        }
+
+        function addNameToList(listArr, rawName) {
+            const clean = String(rawName || '').replace(/\s+/g, ' ').trim();
+            if (clean.length < 2) return false;
+            const key = normalizeNameKey(clean);
+            const exists = listArr.some(item => normalizeNameKey(item) === key);
+            if (!exists) {
+                listArr.push(clean);
+                listArr.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+                return true;
+            }
+            return false;
+        }
+
+        function renderListsUI() {
+            const opDatalist = document.getElementById('operatorsDatalist');
+            const drDatalist = document.getElementById('driversDatalist');
+            if (opDatalist) {
+                opDatalist.innerHTML = operatorsList.map(op => `<option value="${escapeHtml(op)}"></option>`).join('');
+            }
+            if (drDatalist) {
+                drDatalist.innerHTML = driversList.map(dr => `<option value="${escapeHtml(dr)}"></option>`).join('');
+            }
+
+            const opBadge = document.getElementById('operators-count-badge');
+            const drBadge = document.getElementById('drivers-count-badge');
+            if (opBadge) opBadge.textContent = String(operatorsList.length);
+            if (drBadge) drBadge.textContent = String(driversList.length);
+
+            const opBox = document.getElementById('operators-list-box');
+            if (opBox) {
+                if (operatorsList.length === 0) {
+                    opBox.innerHTML = `<p class="text-xs text-neutral-500 py-1">Sin operadores cargados.</p>`;
+                } else {
+                    opBox.innerHTML = operatorsList.map((op, idx) => `
+                        <div class="flex items-center justify-between bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-1.5 text-xs">
+                            <span class="text-white font-medium truncate pr-2">${escapeHtml(op)}</span>
+                            <button type="button" onclick="removeOperatorAt(${idx})" class="text-neutral-500 hover:text-red-500 p-1 transition" title="Quitar">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            const drBox = document.getElementById('drivers-list-box');
+            if (drBox) {
+                if (driversList.length === 0) {
+                    drBox.innerHTML = `<p class="text-xs text-neutral-500 py-1">Sin chóferes cargados.</p>`;
+                } else {
+                    drBox.innerHTML = driversList.map((dr, idx) => `
+                        <div class="flex items-center justify-between bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-1.5 text-xs">
+                            <span class="text-white font-medium truncate pr-2">${escapeHtml(dr)}</span>
+                            <button type="button" onclick="removeDriverAt(${idx})" class="text-neutral-500 hover:text-red-500 p-1 transition" title="Quitar">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        async function addOperatorManual() {
+            const input = document.getElementById('newOperatorInput');
+            if (!input) return;
+            const val = input.value.trim();
+            const added = addNameToList(operatorsList, val);
+            if (added) {
+                if (!activeOperator) {
+                    setActiveOperator(val);
+                }
+                persistListsLocal();
+                await saveListsToFolder(false);
+            }
+            input.value = '';
+            input.focus();
+        }
+
+        async function removeOperatorAt(idx) {
+            operatorsList.splice(idx, 1);
+            persistListsLocal();
+            await saveListsToFolder(false);
+        }
+
+        async function addDriverManual() {
+            const input = document.getElementById('newDriverInput');
+            if (!input) return;
+            const added = addNameToList(driversList, input.value);
+            if (added) {
+                persistListsLocal();
+                await saveListsToFolder(false);
+            }
+            input.value = '';
+            input.focus();
+        }
+
+        async function removeDriverAt(idx) {
+            driversList.splice(idx, 1);
+            persistListsLocal();
+            await saveListsToFolder(false);
+        }
+
+        async function autoRegisterDriver(driverName) {
+            const added = addNameToList(driversList, driverName);
+            if (added) {
+                persistListsLocal();
+                await saveListsToFolder(false);
+            }
+        }
+
+        async function readJsonFromFolder(filename) {
+            if (!dpdFolderHandle) return null;
+            try {
+                const perm = await dpdFolderHandle.queryPermission({ mode: 'readwrite' });
+                if (perm !== 'granted') {
+                    const req = await dpdFolderHandle.requestPermission({ mode: 'readwrite' });
+                    if (req !== 'granted') return null;
+                }
+                const fh = await dpdFolderHandle.getFileHandle(filename, { create: false });
+                const file = await fh.getFile();
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                return Array.isArray(parsed) ? parsed : null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        async function writeJsonToFolder(filename, dataArray) {
+            if (!dpdFolderHandle) return false;
+            try {
+                const perm = await dpdFolderHandle.queryPermission({ mode: 'readwrite' });
+                if (perm !== 'granted') {
+                    const req = await dpdFolderHandle.requestPermission({ mode: 'readwrite' });
+                    if (req !== 'granted') return false;
+                }
+                const fh = await dpdFolderHandle.getFileHandle(filename, { create: true });
+                const writable = await fh.createWritable();
+                await writable.write(JSON.stringify(dataArray, null, 2));
+                await writable.close();
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        async function loadListsFromFolder(showFeedback) {
+            if (!dpdFolderHandle) {
+                if (showFeedback) alert('Primero vinculá la carpeta "DPD ARGENTINA" con el botón Carpeta.');
+                return;
+            }
+            const ops = await readJsonFromFolder(OPERATORS_FILE_NAME);
+            const drs = await readJsonFromFolder(DRIVERS_FILE_NAME);
+            let loadedAny = false;
+
+            if (Array.isArray(ops)) {
+                operatorsList = [];
+                ops.forEach(n => addNameToList(operatorsList, n));
+                loadedAny = true;
+            }
+            if (Array.isArray(drs)) {
+                driversList = [];
+                drs.forEach(n => addNameToList(driversList, n));
+                loadedAny = true;
+            }
+
+            if (loadedAny) {
+                persistListsLocal();
+                if (!activeOperator && operatorsList.length > 0) {
+                    setActiveOperator(operatorsList[0]);
+                } else {
+                    applyOperatorPrefill();
+                }
+                if (showFeedback) alert('Listados cargados desde la carpeta "DPD ARGENTINA".');
+            } else if (showFeedback) {
+                alert('No se encontraron archivos de listado en la carpeta "DPD ARGENTINA" todavía.');
+            }
+        }
+
+        async function saveListsToFolder(showFeedback) {
+            if (!dpdFolderHandle) {
+                if (showFeedback) alert('Primero vinculá la carpeta "DPD ARGENTINA" con el botón Carpeta.');
+                return;
+            }
+            const okOps = await writeJsonToFolder(OPERATORS_FILE_NAME, operatorsList);
+            const okDrs = await writeJsonToFolder(DRIVERS_FILE_NAME, driversList);
+            if (showFeedback) {
+                if (okOps || okDrs) {
+                    alert('Listados guardados en la carpeta "DPD ARGENTINA".');
+                } else {
+                    alert('No se pudieron guardar los listados en la carpeta.');
+                }
+            }
+        }
+
+        function loadPersistedDepot() {
+            try {
+                const saved = localStorage.getItem(DEPOT_STORAGE_KEY);
+                if (saved && VALID_DEPOTS.includes(saved)) {
+                    selectedDepot = saved;
+                }
+            } catch (_) {}
+            renderDepotUI();
+        }
+
+        function selectDepot(depotName) {
+            if (!VALID_DEPOTS.includes(depotName)) return;
+            selectedDepot = depotName;
+            try {
+                localStorage.setItem(DEPOT_STORAGE_KEY, depotName);
+            } catch (_) {}
+            renderDepotUI();
+        }
+
+        function loadPersistedOperator() {
+            try {
+                const savedOp = localStorage.getItem(OPERATOR_STORAGE_KEY);
+                const savedConf = localStorage.getItem(OPERATOR_CONFIRMED_KEY);
+                if (savedOp) activeOperator = savedOp;
+                isOperatorConfirmed = savedConf === 'true' && Boolean(activeOperator);
+            } catch (_) {}
+            renderOperatorUI();
+        }
+
+        function confirmOperator() {
+            const input = document.getElementById('menuOperatorInput');
+            const name = String(input ? input.value : '').replace(/\s+/g, ' ').trim();
+            if (name.length < 2) {
+                alert('Ingresá o seleccioná el nombre del operador antes de confirmar.');
+                if (input) input.focus();
+                return;
+            }
+            activeOperator = name;
+            isOperatorConfirmed = true;
+            try {
+                localStorage.setItem(OPERATOR_STORAGE_KEY, activeOperator);
+                localStorage.setItem(OPERATOR_CONFIRMED_KEY, 'true');
+            } catch (_) {}
+            renderOperatorUI();
+            applyOperatorPrefill();
+        }
+
+        function editOperator() {
+            isOperatorConfirmed = false;
+            try {
+                localStorage.setItem(OPERATOR_CONFIRMED_KEY, 'false');
+            } catch (_) {}
+            renderOperatorUI();
+            const input = document.getElementById('menuOperatorInput');
+            if (input) {
+                input.value = activeOperator;
+                input.focus();
+            }
+        }
+
+        function renderOperatorUI() {
+            const editBox = document.getElementById('operator-edit-box');
+            const confBox = document.getElementById('operator-confirmed-box');
+            const confName = document.getElementById('confirmed-operator-name');
+            const badge = document.getElementById('operator-status-badge');
+            const input = document.getElementById('menuOperatorInput');
+
+            if (isOperatorConfirmed && activeOperator) {
+                if (editBox) editBox.classList.add('hidden');
+                if (confBox) confBox.classList.remove('hidden');
+                if (confName) confName.textContent = activeOperator;
+                if (badge) {
+                    badge.textContent = 'Confirmado';
+                    badge.className = 'text-[11px] text-emerald-400 font-semibold';
+                }
+            } else {
+                if (editBox) editBox.classList.remove('hidden');
+                if (confBox) confBox.classList.add('hidden');
+                if (input && activeOperator && !input.value) input.value = activeOperator;
+                if (badge) {
+                    badge.textContent = 'Pendiente de confirmar';
+                    badge.className = 'text-[11px] text-neutral-500';
+                }
+            }
+        }
+
+        function setActiveOperator(name) {
+            const clean = String(name || '').replace(/\s+/g, ' ').trim();
+            if (!clean) return;
+            activeOperator = clean;
+            try {
+                localStorage.setItem(OPERATOR_STORAGE_KEY, activeOperator);
+            } catch (_) {}
+            applyOperatorPrefill();
+        }
+
+        function applyOperatorPrefill() {
+            if (!activeOperator) return;
+            const dCtrl = document.getElementById('controllerName');
+            const rCtrl = document.getElementById('retControllerName');
+            const cCtrl = document.getElementById('colControllerName');
+            if (dCtrl && !dCtrl.value.trim()) dCtrl.value = activeOperator;
+            if (rCtrl && !rCtrl.value.trim()) rCtrl.value = activeOperator;
+            if (cCtrl && !cCtrl.value.trim()) cCtrl.value = activeOperator;
+            validateDispatchForm();
+            validateReturnsForm();
+            validateCollectionsForm();
+        }
+
+        function renderDepotUI() {
+            const btnFdl = document.getElementById('btn-depo-fdl');
+            const btnLomas = document.getElementById('btn-depo-lomas');
+            const warnEl = document.getElementById('depot-warning');
+            const modButtons = [
+                document.getElementById('btn-mod-dispatch'),
+                document.getElementById('btn-mod-returns'),
+                document.getElementById('btn-mod-collections'),
+                document.getElementById('btn-mod-records')
+            ];
+
+            const activeCls = 'py-2.5 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-red-600 border-red-500 text-white shadow-md shadow-red-950/50';
+            const inactiveCls = 'py-2.5 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-neutral-950 border-neutral-800 text-neutral-300 hover:border-red-600/50';
+
+            if (btnFdl) btnFdl.className = selectedDepot === 'DPD FDL' ? activeCls : inactiveCls;
+            if (btnLomas) btnLomas.className = selectedDepot === 'DEPO LOMAS' ? activeCls : inactiveCls;
+
+            const hasDepot = VALID_DEPOTS.includes(selectedDepot);
+            if (warnEl) {
+                warnEl.textContent = hasDepot
+                    ? `Depósito activo: ${selectedDepot}`
+                    : 'Debe seleccionar DPD FDL o DEPO LOMAS para habilitar los módulos.';
+                warnEl.className = hasDepot
+                    ? 'text-[11px] text-emerald-400 font-semibold mt-1.5'
+                    : 'text-[11px] text-red-400 mt-1.5';
+            }
+
+            modButtons.forEach(btn => {
+                if (!btn) return;
+                if (hasDepot) {
+                    btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                } else {
+                    btn.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            });
+
+            if (currentView === 'menu') {
+                const sub = document.getElementById('header-subtitle');
+                if (sub) {
+                    sub.textContent = hasDepot ? `Menú principal · ${selectedDepot}` : 'Menú principal';
+                }
+            }
+        }
+
+        function handleModuleClick(targetView) {
+            if (!VALID_DEPOTS.includes(selectedDepot)) {
+                alert('Seleccione primero en qué depósito está operando: DPD FDL o DEPO LOMAS.');
+                return;
+            }
+            navTo(targetView);
+        }
+
+        function openOptionsView() {
+            renderListsUI();
+            updateSummaryCounters();
+            updateFolderStatusLabel();
+            navTo('options');
+        }
+
+        function openRecordsView() {
+            if (!VALID_DEPOTS.includes(selectedDepot)) {
+                alert('Seleccione primero en qué depósito está operando: DPD FDL o DEPO LOMAS.');
+                return;
+            }
+            const today = getTodayKey();
+            const bucket = ensureDateBucket(today);
+            const firstWithData = ['dispatch', 'returns', 'collections'].find(k => (bucket[k] || []).length > 0);
+            activeRecordsModule = firstWithData || 'dispatch';
+            renderRecordsView();
+            navTo('records');
+        }
+
+        function selectRecordsModule(modKey) {
+            activeRecordsModule = modKey;
+            renderRecordsView();
+        }
+
+        function renderRecordsView() {
+            const today = getTodayKey();
+            const bucket = ensureDateBucket(today);
+            const dateLabel = document.getElementById('records-date-label');
+            if (dateLabel) {
+                dateLabel.textContent = `Fecha: ${today} · Depósito: ${selectedDepot || 'Sin definir'}`;
+            }
+
+            const counts = {
+                dispatch: (bucket.dispatch || []).length,
+                returns: (bucket.returns || []).length,
+                collections: (bucket.collections || []).length
+            };
+
+            ['dispatch', 'returns', 'collections'].forEach(k => {
+                const cntEl = document.getElementById(`rec-cnt-${k}`);
+                if (cntEl) cntEl.textContent = `${counts[k]} hoy`;
+
+                const tabEl = document.getElementById(`rec-tab-${k}`);
+                if (tabEl) {
+                    const isSelected = activeRecordsModule === k;
+                    const hasItems = counts[k] > 0;
+                    tabEl.className = isSelected
+                        ? 'py-2.5 px-2 rounded-xl border text-xs font-bold transition text-center bg-red-600 border-red-500 text-white'
+                        : hasItems
+                            ? 'py-2.5 px-2 rounded-xl border text-xs font-bold transition text-center bg-neutral-900 border-red-600/40 text-white hover:bg-neutral-800'
+                            : 'py-2.5 px-2 rounded-xl border text-xs font-bold transition text-center bg-neutral-950 border-neutral-800 text-neutral-500';
+                }
+            });
+
+            const container = document.getElementById('records-list-container');
+            if (!container) return;
+
+            const rows = bucket[activeRecordsModule] || [];
+            if (rows.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 text-center text-xs text-neutral-400">
+                        No hay registros de hoy (${today}) en <strong class="text-white">${escapeHtml(MODULE_CSV_CONFIG[activeRecordsModule].label)}</strong>.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = rows.map((r, idx) => {
+                if (activeRecordsModule === 'dispatch') {
+                    return `
+                        <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-3.5 text-xs space-y-1">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-white text-sm">#${idx + 1} · ${escapeHtml(r[3] || '')}</span>
+                                <span class="text-[11px] font-mono text-neutral-400">${escapeHtml((r[0] || '').split(' ')[1] || '')}</span>
+                            </div>
+                            <div class="flex flex-wrap gap-3 text-neutral-300 pt-0.5">
+                                <span>Paquetes: <strong class="text-red-400">${escapeHtml(r[8] || '0')}</strong></span>
+                                <span>Paradas: <strong class="text-red-400">${escapeHtml(r[7] || '0')}</strong></span>
+                                <span>Tour: <strong class="text-white">${escapeHtml(r[5] || '')}</strong></span>
+                                <span>Depo: <strong class="text-neutral-200">${escapeHtml(r[1] || '')}</strong></span>
+                            </div>
+                        </div>
+                    `;
+                }
+                if (activeRecordsModule === 'returns') {
+                    return `
+                        <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-3.5 text-xs space-y-1">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-white text-sm">#${idx + 1} · ${escapeHtml(r[3] || '')}</span>
+                                <span class="text-[11px] font-mono text-neutral-400">${escapeHtml((r[0] || '').split(' ')[1] || '')}</span>
+                            </div>
+                            <div class="flex flex-wrap gap-3 text-neutral-300 pt-0.5">
+                                <span>Paquetes: <strong class="text-red-400">${escapeHtml(r[5] || '0')}</strong></span>
+                                <span>Retiros: <strong class="text-red-400">${escapeHtml(r[6] || '0')}</strong></span>
+                                <span>Tour: <strong class="text-white">#${escapeHtml(r[4] || '')}</strong></span>
+                                <span>Depo: <strong class="text-neutral-200">${escapeHtml(r[1] || '')}</strong></span>
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-3.5 text-xs space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-white text-sm">#${idx + 1} · ${escapeHtml(r[3] || '')}</span>
+                            <span class="text-[11px] font-mono text-neutral-400">${escapeHtml((r[0] || '').split(' ')[1] || '')}</span>
+                        </div>
+                        <div class="flex flex-wrap gap-3 text-neutral-300 pt-0.5">
+                            <span>Sellers: <strong class="text-white">${escapeHtml(r[4] || '0')}</strong></span>
+                            <span>Esc: <strong class="text-neutral-200">${escapeHtml(r[5] || '0')}</strong></span>
+                            <span>Ctrl: <strong class="text-red-400">${escapeHtml(r[6] || '0')}</strong></span>
+                            <span>Dif: <strong class="text-white">${escapeHtml(r[7] || '0')}</strong></span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateSummaryCounters() {
+            const today = getTodayKey();
+            const bucket = ensureDateBucket(today);
+            const dCnt = (bucket.dispatch || []).length;
+            const rCnt = (bucket.returns || []).length;
+            const cCnt = (bucket.collections || []).length;
+
+            const csvEl = document.getElementById('csv-summary-text');
+            if (csvEl) {
+                csvEl.textContent = `${today} · Despacho: ${dCnt} · Devoluciones: ${rCnt} · Colectas: ${cCnt}`;
+            }
+
+            const menuRecSub = document.getElementById('menu-records-sub');
+            if (menuRecSub) {
+                const totalToday = dCnt + rCnt + cCnt;
+                menuRecSub.textContent = totalToday > 0
+                    ? `Hoy (${today}): ${totalToday} registro${totalToday === 1 ? '' : 's'}`
+                    : 'Conteos del día por módulo';
+            }
+        }
+
+        function buildCsvBlob(headers, rows) {
+            const lines = [
+                headers.map(escapeCsvCell).join(';'),
+                ...rows.map(r => r.map(escapeCsvCell).join(';'))
+            ];
+            const csvContent = '\uFEFF' + lines.join('\r\n');
+            return new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        }
+
+        async function exportTodayCsvRecords() {
+            const today = getTodayKey();
+            const bucket = ensureDateBucket(today);
+            let exportedCount = 0;
+
+            for (const flowKey of ['dispatch', 'returns', 'collections']) {
+                const rows = bucket[flowKey] || [];
+                if (rows.length === 0) continue;
+                const cfg = MODULE_CSV_CONFIG[flowKey];
+                const csvName = buildDailyCsvFileName(cfg.slug, today);
+                const blob = buildCsvBlob(cfg.headers, rows);
+                await saveBlobToDpdFolder(csvName, blob);
+                exportedCount++;
+            }
+
+            if (exportedCount === 0) {
+                alert(`No hay registros de hoy (${today}) para exportar en CSV.`);
+            }
+        }
+
+        function updateFolderStatusLabel() {
+            const statusEl = document.getElementById('folder-status-text');
+            if (!statusEl) return;
+
+            if (dpdFolderHandle) {
+                statusEl.textContent = `Escritura directa activa en "${dpdFolderHandle.name}"`;
+                statusEl.className = 'text-[11px] text-emerald-400 font-semibold';
+                return;
+            }
+
+            if (typeof window.showDirectoryPicker === 'function') {
+                statusEl.textContent = 'Sin vincular: se guardará en Descargas hasta tocar Carpeta';
+                statusEl.className = 'text-[11px] text-amber-400';
+            } else {
+                statusEl.textContent = 'Navegador sin escritura directa: va a Descargas (mover a DPD ARGENTINA)';
+                statusEl.className = 'text-[11px] text-neutral-400';
+            }
+        }
+
+        async function initFolderStatus() {
+            updateFolderStatusLabel();
+        }
+
+        async function selectTargetFolder() {
+            if (typeof window.showDirectoryPicker !== 'function') {
+                alert('Este navegador no permite escritura directa a carpetas locales (por seguridad del navegador). Los archivos se descargan en Descargas para moverlos a "DPD ARGENTINA".');
+                updateFolderStatusLabel();
+                return;
+            }
+            try {
+                const picked = await window.showDirectoryPicker({ mode: 'readwrite' });
+                if (picked.name && picked.name.toUpperCase() === TARGET_FOLDER_NAME) {
+                    dpdFolderHandle = picked;
+                } else {
+                    dpdFolderHandle = await picked.getDirectoryHandle(TARGET_FOLDER_NAME, { create: true });
+                }
+                updateFolderStatusLabel();
+                await loadListsFromFolder(false);
+            } catch (err) {
+                if (err && err.name !== 'AbortError') {
+                    alert('No se pudo vincular la carpeta "DPD ARGENTINA". Se usará Descargas como respaldo.');
+                }
+                updateFolderStatusLabel();
+            }
+        }
+
+        async function saveBlobToDpdFolder(filename, blob) {
+            if (dpdFolderHandle) {
+                try {
+                    const perm = await dpdFolderHandle.queryPermission({ mode: 'readwrite' });
+                    if (perm !== 'granted') {
+                        const req = await dpdFolderHandle.requestPermission({ mode: 'readwrite' });
+                        if (req !== 'granted') throw new Error('Permiso denegado');
+                    }
+                    const fileHandle = await dpdFolderHandle.getFileHandle(filename, { create: true });
+                    const writable = await fileHandle.createWritable();
+                    await writable.write(blob);
+                    await writable.close();
+                    return true;
+                } catch (_) {
+                    dpdFolderHandle = null;
+                    updateFolderStatusLabel();
+                }
+            }
+
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            return false;
+        }
+
+        function sanitizeSlug(str) {
+            return String(str || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-zA-Z0-9]+/g, '')
+                .trim() || 'SinDato';
+        }
+
+        function getDateTimeCompact(dateTimeStr) {
+            const parts = String(dateTimeStr || '').trim().split(/\s+/);
+            const d = (parts[0] || '').replace(/[^0-9]/g, '');
+            const t = (parts[1] || '').replace(/[^0-9]/g, '');
+            return `${d || '00000000'}_${t || '000000'}`;
+        }
+
+        function buildDailyCsvFileName(moduleSlug, dateKeyStr) {
+            const compactDay = String(dateKeyStr || getTodayKey()).replace(/[^0-9]/g, '');
+            return `${moduleSlug}-${compactDay}.csv`;
+        }
+
+        function buildPdfFileName(dateTimeStr, moduleSlug, controllerName, tourCode, driverName) {
+            const dt = getDateTimeCompact(dateTimeStr);
+            const ctrl = sanitizeSlug(controllerName);
+            const tour = sanitizeSlug(tourCode || 'ST');
+            const driver = sanitizeSlug(driverName);
+            return `${dt}-${moduleSlug}-${ctrl}-${tour}-${driver}.pdf`;
+        }
+
+        function escapeCsvCell(val) {
+            const s = String(val ?? '');
+            return `"${s.replace(/"/g, '""')}"`;
+        }
+
+        async function appendAndSaveDailyCsv(flowKey, rowValues, dateTimeStr) {
+            const cfg = MODULE_CSV_CONFIG[flowKey];
+            if (!cfg) return;
+            const dateKey = String(dateTimeStr || '').split(' ')[0] || getTodayKey();
+            const bucket = ensureDateBucket(dateKey);
+            bucket[flowKey].push(rowValues);
+            persistRecords();
+
+            const csvBlob = buildCsvBlob(cfg.headers, bucket[flowKey]);
+            const csvFileName = buildDailyCsvFileName(cfg.slug, dateKey);
+            await saveBlobToDpdFolder(csvFileName, csvBlob);
+        }
+
+        function navTo(viewId) {
+            currentView = viewId;
+            const views = [
+                'view-menu',
+                'view-records',
+                'view-options',
+                'view-dispatch-mode',
+                'view-dispatch-advanced',
+                'view-dispatch-form',
+                'view-returns-mode',
+                'view-returns-advanced',
+                'view-returns-form',
+                'view-collections-form',
+                'view-signature'
+            ];
+            views.forEach(id => document.getElementById(id).classList.add('hidden'));
+
+            const target = document.getElementById('view-' + viewId);
+            if (target) target.classList.remove('hidden');
+
+            const btnHome = document.getElementById('btn-home');
+            const subtitle = document.getElementById('header-subtitle');
+
+            if (viewId === 'menu') {
+                btnHome.classList.add('hidden');
+                subtitle.textContent = selectedDepot ? `${VIEW_SUBTITLES['menu']} · ${selectedDepot}` : VIEW_SUBTITLES['menu'];
+                renderOperatorUI();
+            } else if (viewId === 'signature') {
+                btnHome.classList.remove('hidden');
+                const flowLabel = activeFlow === 'dispatch'
+                    ? 'Control de despacho'
+                    : activeFlow === 'returns'
+                        ? 'Recepción de devoluciones'
+                        : 'Recepción de colectas';
+                subtitle.textContent = `${flowLabel} · ${selectedDepot} · Firma`;
+                resizeCanvas();
+            } else {
+                btnHome.classList.remove('hidden');
+                const baseSub = VIEW_SUBTITLES[viewId] || 'Menú principal';
+                subtitle.textContent = selectedDepot ? `${baseSub} · ${selectedDepot}` : baseSub;
+                updateAllDateTimes();
+                applyOperatorPrefill();
+            }
+        }
+
+        function resetAllFormsAndReturnMenu() {
+            const df = document.getElementById('dispatchForm');
+            const rf = document.getElementById('returnsForm');
+            const cf = document.getElementById('collectionsForm');
+            if (df) df.reset();
+            if (rf) rf.reset();
+            if (cf) cf.reset();
+
+            collectionItems = [];
+            renderCollectionsList();
+            applyOperatorPrefill();
+            validateDispatchForm();
+            validateReturnsForm();
+            validateCollectionsForm();
+            updateAllDateTimes();
+            clearSignature();
+            activeFlow = 'dispatch';
+            navTo('menu');
+        }
+
+        function getFormattedNow() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        function updateAllDateTimes() {
+            const formatted = getFormattedNow();
+            const d1 = document.getElementById('controlDateTime');
+            const d2 = document.getElementById('retDateTime');
+            const d3 = document.getElementById('colDateTime');
+            if (d1) d1.value = formatted;
+            if (d2) d2.value = formatted;
+            if (d3) d3.value = formatted;
+        }
+
+        function formatDock(input) {
+            let val = input.value.replace(/[^0-9]/g, '');
+            if (val.length > 2) val = val.substring(0, 2);
+            input.value = val;
+        }
+
+        function validateDispatchForm() {
+            const driverName = document.getElementById('driverName').value.trim();
+            const driverDni = document.getElementById('driverDni').value.trim();
+            const tourCode = document.getElementById('tourCode').value.trim();
+            const dockNum = document.getElementById('dockNum').value.trim();
+            const controllerName = document.getElementById('controllerName').value.trim();
+            const stopsCount = document.getElementById('stopsCount').value.trim();
+            const packagesCount = document.getElementById('packagesCount').value.trim();
+
+            const isValidDni = driverDni === '' || driverDni.length >= 7;
+            const isValidDock = dockNum === '' || (parseInt(dockNum, 10) >= 1 && parseInt(dockNum, 10) <= 99);
+
+            const isValid =
+                driverName.length >= 3 &&
+                isValidDni &&
+                /^\d{3}$/.test(tourCode) &&
+                isValidDock &&
+                controllerName.length >= 3 &&
+                /^\d{1,3}$/.test(stopsCount) && parseInt(stopsCount, 10) >= 1 &&
+                /^\d{1,3}$/.test(packagesCount) && parseInt(packagesCount, 10) >= 1;
+
+            document.getElementById('btnSignDispatch').disabled = !isValid;
+        }
+
+        function validateReturnsForm() {
+            const controllerName = document.getElementById('retControllerName').value.trim();
+            const driverName = document.getElementById('retDriverName').value.trim();
+            const tourCode = document.getElementById('retTourCode').value.trim();
+            const packagesCount = document.getElementById('retPackagesCount').value.trim();
+            const pickupsCount = document.getElementById('retPickupsCount').value.trim();
+
+            const isValid =
+                controllerName.length >= 3 &&
+                driverName.length >= 3 &&
+                /^\d{3}$/.test(tourCode) &&
+                /^\d+$/.test(packagesCount) &&
+                /^\d+$/.test(pickupsCount);
+
+            document.getElementById('btnSignReturns').disabled = !isValid;
+        }
+
+        function addCollectionItem() {
+            const seller = document.getElementById('sellerInput').value.trim();
+            const scanned = document.getElementById('scannedInput').value.trim();
+            const controlled = document.getElementById('controlledInput').value.trim();
+
+            if (!seller || scanned === '' || controlled === '') {
+                alert("Complete Seller, Cantidad escaneada y Cantidad controlada para agregarlo.");
+                return;
+            }
+
+            collectionItems.push({
+                seller,
+                scanned: parseInt(scanned, 10),
+                controlled: parseInt(controlled, 10)
+            });
+
+            document.getElementById('sellerInput').value = '';
+            document.getElementById('scannedInput').value = '';
+            document.getElementById('controlledInput').value = '';
+            document.getElementById('sellerInput').focus();
+
+            renderCollectionsList();
+            validateCollectionsForm();
+        }
+
+        function removeCollectionItem(index) {
+            collectionItems.splice(index, 1);
+            renderCollectionsList();
+            validateCollectionsForm();
+        }
+
+        function renderCollectionsList() {
+            const container = document.getElementById('collectionsList');
+            const badge = document.getElementById('sellerCountBadge');
+            badge.textContent = `${collectionItems.length} ${collectionItems.length === 1 ? 'cargado' : 'cargados'}`;
+
+            if (collectionItems.length === 0) {
+                container.innerHTML = `<p id="emptyCollectionsMsg" class="text-xs text-neutral-500 text-center py-2">Aún no se agregaron sellers.</p>`;
+                return;
+            }
+
+            container.innerHTML = collectionItems.map((item, idx) => {
+                const diff = item.controlled - item.scanned;
+                const diffText = diff === 0 ? 'OK' : (diff > 0 ? `+${diff}` : `${diff}`);
+                const diffClass = diff === 0 ? 'text-emerald-400' : 'text-red-400 font-bold';
+                return `
+                    <div class="flex items-center justify-between bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-2 text-xs">
+                        <div class="pr-2">
+                            <span class="font-bold text-white block">${escapeHtml(item.seller)}</span>
+                            <span class="text-neutral-400">Esc: <strong class="text-neutral-200">${item.scanned}</strong> · Ctrl: <strong class="text-neutral-200">${item.controlled}</strong> · Dif: <span class="${diffClass}">${diffText}</span></span>
+                        </div>
+                        <button type="button" onclick="removeCollectionItem(${idx})" class="text-neutral-500 hover:text-red-500 p-1.5 transition" title="Quitar">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function validateCollectionsForm() {
+            const controllerName = document.getElementById('colControllerName').value.trim();
+            const driverName = document.getElementById('colDriverName').value.trim();
+            const isValid = controllerName.length >= 3 && driverName.length >= 3 && collectionItems.length >= 1;
+            document.getElementById('btnSignCollections').disabled = !isValid;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function goToSignature(flow) {
+            activeFlow = flow;
+            const sub = document.getElementById('sig-subtitle');
+            if (flow === 'collections') {
+                sub.textContent = `Firma única consolidada (${collectionItems.length} seller${collectionItems.length === 1 ? '' : 's'})`;
+            } else {
+                sub.textContent = 'Firme dentro del cuadro en blanco con su dedo';
+            }
+            navTo('signature');
+        }
+
+        function backFromSignature() {
+            if (activeFlow === 'dispatch') navTo('dispatch-form');
+            else if (activeFlow === 'returns') navTo('returns-form');
+            else navTo('collections-form');
+        }
+
+        function initSignatureCanvas() {
+            signatureCanvas = document.getElementById('signature-pad');
+            signatureCtx = signatureCanvas.getContext('2d');
+
+            signatureCanvas.addEventListener('mousedown', startDrawing);
+            signatureCanvas.addEventListener('mousemove', draw);
+            signatureCanvas.addEventListener('mouseup', stopDrawing);
+            signatureCanvas.addEventListener('mouseleave', stopDrawing);
+
+            signatureCanvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+            signatureCanvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+            signatureCanvas.addEventListener('touchend', stopDrawing, { passive: false });
+        }
+
+        function resizeCanvas() {
+            const rect = signatureCanvas.getBoundingClientRect();
+            signatureCanvas.width = rect.width;
+            signatureCanvas.height = rect.height;
+
+            signatureCtx.lineWidth = 2.5;
+            signatureCtx.lineCap = 'round';
+            signatureCtx.lineJoin = 'round';
+            signatureCtx.strokeStyle = '#000000';
+
+            clearSignature();
+        }
+
+        function getCanvasCoordinates(e) {
+            const rect = signatureCanvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            hasSigned = true;
+            const pos = getCanvasCoordinates(e);
+            signatureCtx.beginPath();
+            signatureCtx.moveTo(pos.x, pos.y);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const pos = getCanvasCoordinates(e);
+            signatureCtx.lineTo(pos.x, pos.y);
+            signatureCtx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        function handleTouchStart(e) {
+            e.preventDefault();
+            if (e.touches.length === 1) startDrawing(e.touches[0]);
+        }
+
+        function handleTouchMove(e) {
+            e.preventDefault();
+            if (e.touches.length === 1) draw(e.touches[0]);
+        }
+
+        function clearSignature() {
+            signatureCtx.fillStyle = '#ffffff';
+            signatureCtx.fillRect(0, 0, signatureCanvas.width, signatureCanvas.height);
+            hasSigned = false;
+        }
+
+        function drawPdfLogo(doc, x, y, s) {
+            const cx = x + s * 0.5;
+            const cy = y + s * 0.5;
+            const topY = y + s * 0.06;
+            const botY = y + s * 0.94;
+            const leftX = x + s * 0.08;
+            const rightX = x + s * 0.92;
+            const midYTop = y + s * 0.30;
+            const midYBot = y + s * 0.70;
+
+            doc.setFillColor(227, 6, 19);
+            doc.triangle(cx, topY, rightX, midYTop, cx, cy, 'F');
+            doc.triangle(cx, topY, leftX, midYTop, cx, cy, 'F');
+
+            doc.setFillColor(200, 5, 17);
+            doc.triangle(leftX, midYTop, cx, cy, cx, botY, 'F');
+            doc.triangle(leftX, midYTop, cx, botY, leftX, midYBot, 'F');
+
+            doc.setFillColor(176, 4, 14);
+            doc.triangle(cx, cy, rightX, midYTop, rightX, midYBot, 'F');
+            doc.triangle(cx, cy, rightX, midYBot, cx, botY, 'F');
+
+            doc.setDrawColor(255, 255, 255);
+            doc.setLineWidth(s * 0.055);
+            doc.setLineCap('round');
+            doc.line(x + s * 0.14, y + s * 0.25, cx, cy - s * 0.03);
+            doc.line(cx, cy - s * 0.03, cx, y + s * 0.86);
+            doc.line(x + s * 0.63, y + s * 0.42, x + s * 0.86, y + s * 0.29);
+        }
+
+        function drawPdfSection1(doc, subtitleText, dateTimeText, controllerText) {
+            doc.setFillColor(185, 28, 28);
+            doc.rect(0, 0, 210, 30, 'F');
+
+            doc.setFillColor(255, 255, 255);
+            doc.roundedRect(14, 5, 20, 20, 2, 2, 'F');
+            drawPdfLogo(doc, 15.5, 6.5, 17);
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(17);
+            doc.text("DPD ARGENTINA", 38, 14);
+
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'normal');
+            const subLines = doc.splitTextToSize(subtitleText, 86);
+            doc.text(subLines, 38, 21);
+
+            doc.setFillColor(0, 0, 0);
+            doc.roundedRect(126, 4.5, 70, 21, 2, 2, 'F');
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(7.5);
+            doc.text("FECHA Y HORA:", 129.5, 10.5);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.text(doc.splitTextToSize(dateTimeText, 63)[0], 129.5, 14.5);
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(7.5);
+            doc.text("CONTROLADOR:", 129.5, 19.5);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.text(doc.splitTextToSize(controllerText, 63)[0], 129.5, 23.5);
+        }
+
+        function drawPdfSignatureSection(doc, yStart, titleLabel, driverLabel, footerLabel) {
+            let y = yStart;
+            doc.setFontSize(11);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont('helvetica', 'bold');
+            doc.text(titleLabel, 14, y);
+
+            y += 4;
+            doc.setDrawColor(185, 28, 28);
+            doc.setLineWidth(0.6);
+            doc.rect(14, y, 110, 40, 'D');
+
+            const signatureDataUrl = signatureCanvas.toDataURL('image/png');
+            doc.addImage(signatureDataUrl, 'PNG', 15, y + 1, 108, 38);
+
+            doc.setFontSize(8);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(100, 100, 100);
+            doc.text(driverLabel, 14, y + 44.5);
+            doc.text(footerLabel, 14, y + 48.5);
+            return y + 54;
+        }
+
+        async function generatePDFByFlow() {
+            if (!hasSigned) {
+                alert("Por favor, el chófer debe ingresar su firma antes de continuar.");
+                return;
+            }
+            if (!VALID_DEPOTS.includes(selectedDepot)) {
+                alert("Debe seleccionar un depósito (DPD FDL o DEPO LOMAS) en el menú principal.");
+                navTo('menu');
+                return;
+            }
+
+            if (activeFlow === 'dispatch') {
+                await generateDispatchOutputs();
+            } else if (activeFlow === 'returns') {
+                await generateReturnsOutputs();
+            } else if (activeFlow === 'collections') {
+                await generateCollectionsOutputs();
+            }
+
+            resetAllFormsAndReturnMenu();
+        }
+
+        async function generateDispatchOutputs() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+            const depotName = selectedDepot;
+            const driverName = document.getElementById('driverName').value.trim();
+            const driverDni = document.getElementById('driverDni').value.trim() || 'No informado';
+            const tourCode = document.getElementById('tourCode').value.trim();
+            const dockRaw = document.getElementById('dockNum').value.trim();
+            const dockLabel = dockRaw ? `Dock #${dockRaw.padStart(2, '0')}` : 'No informado';
+            const controllerName = document.getElementById('controllerName').value.trim();
+            const controlDateTime = document.getElementById('controlDateTime').value;
+            const stopsCount = document.getElementById('stopsCount').value.trim();
+            const packagesCount = document.getElementById('packagesCount').value.trim();
+            const observations = document.getElementById('observations').value.trim() || 'Sin observaciones registradas.';
+
+            await autoRegisterDriver(driverName);
+            setActiveOperator(controllerName);
+
+            drawPdfSection1(doc, `CONTROL DE DESPACHO (${depotName})`, controlDateTime, controllerName);
+
+            doc.setDrawColor(0, 0, 0);
+            doc.setLineWidth(0.5);
+            doc.rect(14, 36, 182, 36, 'D');
+
+            doc.setFontSize(9.5);
+            doc.setTextColor(185, 28, 28);
+            doc.setFont('helvetica', 'bold');
+            doc.text("CHOFER:", 18, 44);
+            doc.setTextColor(0, 0, 0);
+            doc.text(doc.splitTextToSize(`${driverName} · ${depotName}`, 86)[0], 38, 44);
+
+            doc.setTextColor(185, 28, 28);
+            doc.setFont('helvetica', 'bold');
+            doc.text("DNI:", 18, 52);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont('helvetica', 'normal');
+            doc.text(driverDni, 38, 52);
+
+            doc.setTextColor(185, 28, 28);
+            doc.setFont('helvetica', 'bold');
+            doc.text("TOUR:", 18, 60);
+            doc.setTextColor(0, 0, 0);
+            doc.text(tourCode, 38, 60);
+
+            doc.setTextColor(185, 28, 28);
+            doc.setFont('helvetica', 'bold');
+            doc.text("DOCK:", 18, 68);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont('helvetica', 'normal');
+            doc.text(dockLabel, 38, 68);
+
+            doc.setFillColor(185, 28, 28);
+            doc.rect(130, 39, 62, 30, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(8.5);
+            doc.setFont('helvetica', 'bold');
+            doc.text("PARADAS", 134, 48);
+            doc.setFontSize(13);
+            doc.text(stopsCount, 172, 48.5);
+
+            doc.setDrawColor(255, 255, 255);
+            doc.setLineWidth(0.3);
+            doc.line(134, 53.5, 188, 53.5);
+
+            doc.setFontSize(8.5);
+            doc.text("PAQUETES", 134, 62.5);
+            doc.setFontSize(13);
+            doc.text(packagesCount, 172, 63);
+
+            let y = 82;
+            doc.setFontSize(11);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont('helvetica', 'bold');
+            doc.text("Observaciones:", 14, y);
+
+            y += 4;
+            doc.setDrawColor(0, 0, 0);
+            doc.setLineWidth(0.5);
+            doc.rect(14, y, 182, 18, 'D');
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            doc.setTextColor(60, 60, 60);
+            const splitObs = doc.splitTextToSize(observations, 176);
+            doc.text(splitObs, 17, y + 6);
+
+            y = drawPdfSignatureSection(
+                doc,
+                y + 25,
+                "Conformidad y firma del chófer:",
+                `Firma digitalizada de: ${driverName} - DNI: ${driverDni} - Depo: ${depotName}`,
+                `Documento procesado por DPD Argentina - Control de Despacho`
+            );
+
+            y += 4;
+            doc.setFontSize(11);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont('helvetica', 'bold');
+            doc.text("Detalle de carga", 14, y);
+
+            y += 4;
+            doc.setDrawColor(0, 0, 0);
+            doc.setLineWidth(0.5);
+            doc.rect(14, y, 182, 24, 'D');
+
+            const pdfName = buildPdfFileName(controlDateTime, 'control_de_despacho', controllerName, tourCode, driverName);
+            await saveBlobToDpdFolder(pdfName, doc.output('blob'));
+
+            await appendAndSaveDailyCsv(
+                'dispatch',
+                [controlDateTime, depotName, controllerName, driverName, driverDni, tourCode, dockLabel, stopsCount, packagesCount, observations, pdfName],
+                controlDateTime
+            );
+        }
+
+        async function generateReturnsOutputs() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+            const depotName = selectedDepot;
+            const dateTime = document.getElementById('retDateTime').value;
+            const controllerName = document.getElementById('retControllerName').value.trim();
+            const driverName = document.getElementById('retDriverName').value.trim();
+            const tourCode = document.getElementById('retTourCode').value.trim();
+            const packagesCount = document.getElementById('retPackagesCount').value.trim();
+            const pickupsCount = document.getElementById('retPickupsCount').value.trim();
+            const observations = document.getElementById('retObservations').value.trim() || 'Sin observaciones registradas.';
+
+            await autoRegisterDriver(driverName);
+            setActiveOperator(controllerName);
+
+            drawPdfSection1(doc, `RECEPCIÓN DE DEVOLUCIONES (${depotName})`, dateTime, controllerName);
+
+            doc.setDrawColor(0, 0, 0);
+            doc.setLineWidth(0.5);
+            doc.rect(14, 36, 182, 32, 'D');
+
+            doc.setFontSize(10);
+            doc.setTextColor(185, 28, 28);
+            doc.setFont('helvetica', 'bold');
+            doc.text("CHÓFER:", 18, 46);
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(11);
+            doc.text(doc.splitTextToSize(`${driverName} (${depotName})`, 88)[0], 42, 46);
+
+            doc.setFontSize(10);
+            doc.setTextColor(185, 28, 28);
+            doc.text("TOUR:", 18, 58);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`#${tourCode}`, 42, 58);
+
+            doc.setFillColor(185, 28, 28);
+            doc.rect(130, 39, 62, 26, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(8.5);
+            doc.setFont('helvetica', 'bold');
+            doc.text("PAQUETES", 134, 47.5);
+            doc.setFontSize(12.5);
+            doc.text(packagesCount, 174, 48);
+
+            doc.setDrawColor(255, 255, 255);
+            doc.setLineWidth(0.3);
+            doc.line(134, 52, 188, 52);
+
+            doc.setFontSize(8.5);
+            doc.text("RETIROS", 134, 60);
+            doc.setFontSize(12.5);
+            doc.text(pickupsCount, 174, 60.5);
+
+            let y = 78;
+            doc.setFontSize(11);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont('helvetica', 'bold');
+            doc.text("Observaciones:", 14, y);
+
+            y += 4;
+            doc.setDrawColor(0, 0, 0);
+            doc.setLineWidth(0.5);
+            doc.rect(14, y, 182, 22, 'D');
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            doc.setTextColor(60, 60, 60);
+            const splitObs = doc.splitTextToSize(observations, 176);
+            doc.text(splitObs, 17, y + 6);
+
+            drawPdfSignatureSection(
+                doc,
+                y + 29,
+                "Conformidad y firma del chófer:",
+                `Firma digitalizada de: ${driverName} - Depo: ${depotName}`,
+                `Documento procesado por DPD Argentina - Recepción de Devoluciones`
+            );
+
+            const pdfName = buildPdfFileName(dateTime, 'recepcion_de_devoluciones', controllerName, tourCode, driverName);
+            await saveBlobToDpdFolder(pdfName, doc.output('blob'));
+
+            await appendAndSaveDailyCsv(
+                'returns',
+                [dateTime, depotName, controllerName, driverName, tourCode, packagesCount, pickupsCount, observations, pdfName],
+                dateTime
+            );
+        }
+
+        async function generateCollectionsOutputs() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+            const depotName = selectedDepot;
+            const dateTime = document.getElementById('colDateTime').value;
+            const controllerName = document.getElementById('colControllerName').value.trim();
+            const driverName = document.getElementById('colDriverName').value.trim();
+            const observations = document.getElementById('colObservations').value.trim() || 'Sin observaciones registradas.';
+
+            await autoRegisterDriver(driverName);
+            setActiveOperator(controllerName);
+
+            drawPdfSection1(doc, `RECEPCIÓN DE COLECTAS (${depotName})`, dateTime, controllerName);
+
+            doc.setDrawColor(0, 0, 0);
+            doc.setLineWidth(0.5);
+            doc.rect(14, 36, 182, 22, 'D');
+
+            doc.setFontSize(10);
+            doc.setTextColor(185, 28, 28);
+            doc.setFont('helvetica', 'bold');
+            doc.text("CHÓFER:", 18, 49);
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(11.5);
+            doc.text(doc.splitTextToSize(`${driverName} (${depotName})`, 88)[0], 45, 49);
+
+            doc.setFillColor(185, 28, 28);
+            doc.rect(132, 39, 58, 16, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(8);
+            doc.setFont('helvetica', 'bold');
+            doc.text("SELLERS EN PLANILLA", 138, 45.5);
+            doc.setFontSize(13);
+            doc.text(`${collectionItems.length}`, 158, 52.5);
+
+            doc.setFontSize(11);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont('helvetica', 'bold');
+            doc.text("Detalle por Seller", 14, 68);
+
+            doc.setFillColor(0, 0, 0);
+            doc.rect(14, 72, 182, 8, 'F');
+            doc.setFontSize(8.5);
+            doc.setTextColor(255, 255, 255);
+            doc.text("SELLER", 18, 77.5);
+            doc.text("ESCANEADA", 112, 77.5);
+            doc.text("CONTROLADA", 142, 77.5);
+            doc.text("DIFERENCIA", 172, 77.5);
+
+            let y = 86;
+            let totalScanned = 0;
+            let totalControlled = 0;
+
+            doc.setDrawColor(200, 200, 200);
+            doc.setLineWidth(0.3);
+
+            collectionItems.forEach((item, idx) => {
+                if (y > 220) {
+                    doc.addPage();
+                    drawPdfSection1(doc, `RECEPCIÓN DE COLECTAS (${depotName})`, dateTime, controllerName);
+                    y = 40;
+                }
+                const diff = item.controlled - item.scanned;
+                totalScanned += item.scanned;
+                totalControlled += item.controlled;
+
+                if (idx % 2 === 0) {
+                    doc.setFillColor(245, 245, 245);
+                    doc.rect(14, y - 5.5, 182, 8, 'F');
+                }
+                doc.rect(14, y - 5.5, 182, 8, 'D');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9);
+                doc.setTextColor(0, 0, 0);
+                const sellerShort = doc.splitTextToSize(item.seller, 90)[0];
+                doc.text(sellerShort, 18, y);
+
+                doc.setFont('helvetica', 'normal');
+                doc.text(String(item.scanned), 118, y);
+                doc.text(String(item.controlled), 149, y);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(diff === 0 ? 0 : 185, diff === 0 ? 0 : 28, diff === 0 ? 0 : 28);
+                doc.text(diff === 0 ? "0" : (diff > 0 ? `+${diff}` : `${diff}`), 178, y);
+
+                y += 8;
+            });
+
+            const totalDiff = totalControlled - totalScanned;
+            doc.setFillColor(235, 235, 235);
+            doc.rect(14, y - 5.5, 182, 8.5, 'F');
+            doc.setDrawColor(0, 0, 0);
+            doc.rect(14, y - 5.5, 182, 8.5, 'D');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9);
+            doc.setTextColor(185, 28, 28);
+            doc.text("TOTAL GENERAL", 18, y);
+            doc.setTextColor(0, 0, 0);
+            doc.text(String(totalScanned), 118, y);
+            doc.text(String(totalControlled), 149, y);
+            doc.setTextColor(185, 28, 28);
+            doc.text(totalDiff === 0 ? "0" : (totalDiff > 0 ? `+${totalDiff}` : `${totalDiff}`), 178, y);
+
+            y += 12;
+            if (y > 195) {
+                doc.addPage();
+                drawPdfSection1(doc, `RECEPCIÓN DE COLECTAS (${depotName})`, dateTime, controllerName);
+                y = 38;
+            }
+
+            doc.setFontSize(11);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont('helvetica', 'bold');
+            doc.text("Observaciones:", 14, y);
+
+            y += 4;
+            doc.setDrawColor(0, 0, 0);
+            doc.rect(14, y, 182, 18, 'D');
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            doc.setTextColor(60, 60, 60);
+            const splitObs = doc.splitTextToSize(observations, 176);
+            doc.text(splitObs, 17, y + 6);
+
+            drawPdfSignatureSection(
+                doc,
+                y + 25,
+                "Conformidad y firma del chófer:",
+                `Firma única de conformidad del chófer: ${driverName} - Depo: ${depotName}`,
+                `Documento procesado por DPD Argentina - Recepción de Colectas`
+            );
+
+            const pdfName = buildPdfFileName(dateTime, 'recepcion_de_colectas', controllerName, 'COLECTA', driverName);
+            await saveBlobToDpdFolder(pdfName, doc.output('blob'));
+
+            const sellersSummary = collectionItems
+                .map(i => `${i.seller} [Esc:${i.scanned}/Ctrl:${i.controlled}/Dif:${i.controlled - i.scanned}]`)
+                .join(' | ');
+
+            await appendAndSaveDailyCsv(
+                'collections',
+                [dateTime, depotName, controllerName, driverName, collectionItems.length, totalScanned, totalControlled, totalDiff, sellersSummary, observations, pdfName],
+                dateTime
+            );
+        }
+    </script>
+</body>
+</html>
