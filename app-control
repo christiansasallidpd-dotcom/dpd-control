@@ -42,9 +42,12 @@
                     <p id="header-subtitle" class="text-xs text-red-500 font-semibold tracking-wider uppercase">Menú principal</p>
                 </div>
             </div>
-            <button id="btn-home" onclick="navTo('menu')" title="Menú principal" class="hidden p-2 text-neutral-400 hover:text-white rounded-lg hover:bg-neutral-800 transition">
-                <i class="fa-solid fa-house text-lg"></i>
-            </button>
+            <div class="flex items-center gap-2">
+                <span id="sync-pill" class="hidden text-[10px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/40 rounded-full px-2 py-1"></span>
+                <button id="btn-home" onclick="navTo('menu')" title="Menú principal" class="hidden p-2 text-neutral-400 hover:text-white rounded-lg hover:bg-neutral-800 transition">
+                    <i class="fa-solid fa-house text-lg"></i>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -155,6 +158,17 @@
                     <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
                 </button>
 
+                <button id="btn-mod-ingresos" onclick="handleModuleClick('ingresos')" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
+                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
+                        <i class="fa-solid fa-clipboard-user text-2xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-white">Control de ingresos</span>
+                        <span id="menu-ingresos-sub" class="block text-xs text-neutral-400">Lista de citados y presentes</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
+                </button>
+
                 <button id="btn-mod-records" onclick="openRecordsView()" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
                     <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
                         <i class="fa-solid fa-table-list text-2xl"></i>
@@ -172,7 +186,7 @@
                     </div>
                     <div class="text-left">
                         <span class="block font-bold text-base text-white">Opciones</span>
-                        <span class="block text-xs text-neutral-400">Carpeta, exportar CSV y listados</span>
+                        <span class="block text-xs text-neutral-400">Sincronización y listados</span>
                     </div>
                     <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
                 </button>
@@ -211,7 +225,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <h2 class="text-xl font-bold text-white">Opciones</h2>
-                    <p class="text-xs text-neutral-400">Carpeta local, exportación CSV y listados</p>
+                    <p class="text-xs text-neutral-400">Sincronización y listados</p>
                 </div>
                 <button onclick="navTo('menu')" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
                     <i class="fa-solid fa-arrow-left mr-1"></i> Volver
@@ -221,38 +235,23 @@
             <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 space-y-4">
                 <div class="flex items-center justify-between gap-2">
                     <div class="text-xs">
-                        <span class="text-neutral-400 block">Carpeta de resguardo: <strong class="text-white">DPD ARGENTINA</strong></span>
-                        <span id="folder-status-text" class="text-[11px] text-neutral-500">Verificando carpeta...</span>
+                        <span class="text-neutral-400 block">Envío a Drive</span>
+                        <span id="sync-status-text" class="text-[11px] text-neutral-500">Verificando...</span>
                     </div>
-                    <button type="button" onclick="selectTargetFolder()" class="shrink-0 px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-xs font-semibold text-white rounded-lg transition">
-                        <i class="fa-solid fa-folder-open text-red-500 mr-1"></i> Carpeta
+                    <button type="button" onclick="flushSyncQueue()" class="shrink-0 px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-xs font-semibold text-white rounded-lg transition">
+                        <i class="fa-solid fa-paper-plane text-red-500 mr-1"></i> Reintentar
                     </button>
                 </div>
 
                 <div class="pt-3 border-t border-neutral-800 flex items-center justify-between gap-2">
                     <div class="text-xs">
-                        <span class="text-neutral-400 block">CSV diario por módulo (1 archivo/día)</span>
-                        <span id="csv-summary-text" class="text-[11px] text-neutral-400">Hoy · Despacho: 0 · Devoluciones: 0 · Colectas: 0</span>
+                        <span class="text-neutral-400 block">Listados (operadores y chóferes citados)</span>
+                        <span id="lists-status-text" class="text-[11px] text-neutral-500">Sin actualizar todavía</span>
                     </div>
-                    <button type="button" onclick="exportTodayCsvRecords()" class="shrink-0 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-xs font-bold text-white rounded-lg transition flex items-center space-x-1.5">
-                        <i class="fa-solid fa-file-csv"></i>
-                        <span>Exportar CSV</span>
+                    <button type="button" onclick="refreshListsManual()" class="shrink-0 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-xs font-bold text-white rounded-lg transition flex items-center space-x-1.5">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>Actualizar</span>
                     </button>
-                </div>
-
-                <div class="pt-3 border-t border-neutral-800 flex items-center justify-between gap-2">
-                    <div class="text-xs">
-                        <span class="text-neutral-400 block">Sincronizar listados con carpeta</span>
-                        <span class="text-[11px] text-neutral-500">Lee o guarda operadores y chóferes en DPD ARGENTINA</span>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="loadListsFromFolder(true)" class="px-2.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-xs font-semibold text-white rounded-lg transition" title="Leer desde carpeta">
-                            <i class="fa-solid fa-download text-red-500"></i>
-                        </button>
-                        <button type="button" onclick="saveListsToFolder(true)" class="px-2.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-xs font-semibold text-white rounded-lg transition" title="Guardar en carpeta">
-                            <i class="fa-solid fa-upload text-red-500"></i>
-                        </button>
-                    </div>
                 </div>
             </div>
 
@@ -264,6 +263,7 @@
                     </h3>
                     <span id="operators-count-badge" class="text-[11px] bg-neutral-800 text-neutral-300 px-2 py-0.5 rounded-full font-semibold">0</span>
                 </div>
+                <p class="text-[11px] text-neutral-500">El listado viene de la planilla central. Si falta alguien podés sumarlo aquí (solo en este celular, por hoy).</p>
 
                 <div class="flex gap-2">
                     <input type="text" id="newOperatorInput" placeholder="Nombre del operador..." class="flex-grow bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2 px-3 text-white text-sm placeholder-neutral-600 outline-none">
@@ -275,15 +275,15 @@
                 <div id="operators-list-box" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
             </div>
 
-            <!-- Listado de Chóferes -->
+            <!-- Listado de Chóferes citados -->
             <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-xs font-bold uppercase tracking-wider text-red-500">
-                        <i class="fa-solid fa-id-card mr-1"></i> Listado de chóferes
+                        <i class="fa-solid fa-id-card mr-1"></i> Chóferes citados de hoy
                     </h3>
                     <span id="drivers-count-badge" class="text-[11px] bg-neutral-800 text-neutral-300 px-2 py-0.5 rounded-full font-semibold">0</span>
                 </div>
-                <p class="text-[11px] text-neutral-500">Si ingresás un chófer nuevo durante un conteo, se suma automáticamente aquí.</p>
+                <p class="text-[11px] text-neutral-500">Es la lista que el administrativo carga cada día. Si ingresás un chófer que no figura, se suma aquí solo en este celular, por hoy.</p>
 
                 <div class="flex gap-2">
                     <input type="text" id="newDriverInput" placeholder="Nombre del chófer..." class="flex-grow bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2 px-3 text-white text-sm placeholder-neutral-600 outline-none">
@@ -293,6 +293,36 @@
                 </div>
 
                 <div id="drivers-list-box" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+            </div>
+        </section>
+
+        <!-- VISTA 1D: CONTROL DE INGRESOS -->
+        <section id="view-ingresos" class="hidden space-y-3 py-3 pb-8">
+            <div class="flex items-center justify-between">
+                <div class="min-w-0 pr-2">
+                    <h2 class="text-xl font-bold text-white">Control de ingresos</h2>
+                    <p id="ingresos-sub" class="text-[11px] text-neutral-400 truncate"></p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="fetchListas(true)" title="Actualizar lista" class="text-neutral-300 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
+                        <i class="fa-solid fa-rotate"></i>
+                    </button>
+                    <button onclick="navTo('menu')" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Volver
+                    </button>
+                </div>
+            </div>
+
+            <div id="ingresos-warning" class="hidden bg-amber-600/15 border border-amber-500/40 text-amber-300 text-xs rounded-xl px-3 py-2 font-semibold"></div>
+
+            <div class="flex items-center gap-2">
+                <input type="text" id="ingresosSearch" oninput="renderIngresos()" placeholder="Buscar chófer..." class="flex-grow bg-neutral-900 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
+                <span id="ingresos-counter" class="shrink-0 text-xs font-bold text-white bg-neutral-800 border border-neutral-700 rounded-xl px-3 py-2.5">0 / 0</span>
+            </div>
+
+            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl overflow-hidden">
+                <div id="ingresos-head" class="grid gap-2 px-3 py-2 bg-neutral-950 text-[10px] font-bold uppercase tracking-wider text-neutral-400"></div>
+                <div id="ingresos-body"></div>
             </div>
         </section>
 
@@ -369,6 +399,8 @@
                 </div>
                 <span class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold">Paso 1 de 2</span>
             </div>
+
+            <div id="edit-banner-dispatch" class="hidden bg-amber-600/15 border border-amber-500/40 text-amber-300 text-xs rounded-xl px-3 py-2 font-semibold"></div>
 
             <form id="dispatchForm" onsubmit="event.preventDefault();" class="space-y-4">
                 <div>
@@ -543,6 +575,8 @@
                 <span class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold">Paso 1 de 2</span>
             </div>
 
+            <div id="edit-banner-returns" class="hidden bg-amber-600/15 border border-amber-500/40 text-amber-300 text-xs rounded-xl px-3 py-2 font-semibold"></div>
+
             <form id="returnsForm" onsubmit="event.preventDefault();" class="space-y-4">
                 <div>
                     <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Fecha y Hora</label>
@@ -629,6 +663,8 @@
                 </div>
                 <span class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold">Paso 1 de 2</span>
             </div>
+
+            <div id="edit-banner-collections" class="hidden bg-amber-600/15 border border-amber-500/40 text-amber-300 text-xs rounded-xl px-3 py-2 font-semibold"></div>
 
             <form id="collectionsForm" onsubmit="event.preventDefault();" class="space-y-4">
                 <div>
@@ -740,6 +776,17 @@
         <datalist id="driversDatalist"></datalist>
     </main>
 
+    <!-- Vista previa de PDF -->
+    <div id="pdf-modal" class="hidden fixed inset-0 z-50 bg-black/90 flex flex-col">
+        <div class="flex items-center justify-between px-4 py-3 bg-neutral-900 border-b border-neutral-800">
+            <span id="pdf-modal-title" class="text-sm font-bold text-white truncate pr-3"></span>
+            <button type="button" onclick="closePdfPreview()" class="shrink-0 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg">
+                <i class="fa-solid fa-xmark mr-1"></i> Cerrar
+            </button>
+        </div>
+        <div id="pdf-modal-body" class="flex-grow overflow-y-auto p-3 space-y-3"></div>
+    </div>
+
     <!-- Footer -->
     <footer class="py-3 text-center text-xs text-neutral-600 border-t border-neutral-900">
         DPD ARGENTINA APP &copy; 2026 - Desarrollado por Operaciones
@@ -747,10 +794,6 @@
 
     <!-- LÓGICA JAVASCRIPT -->
     <script>
-        const TARGET_FOLDER_NAME = 'DPD ARGENTINA';
-        const OPERATORS_FILE_NAME = 'listado_operadores.json';
-        const DRIVERS_FILE_NAME = 'listado_choferes.json';
-
         const CSV_STORAGE_KEY = 'dpd_argentina_csv_rows_by_day_v1';
         const DEPOT_STORAGE_KEY = 'dpd_argentina_selected_depot_v1';
         const OPERATOR_STORAGE_KEY = 'dpd_argentina_active_operator_v1';
@@ -771,7 +814,6 @@
         let isDrawing = false;
         let hasSigned = false;
         let collectionItems = [];
-        let dpdFolderHandle = null;
         let recordsByDate = {};
 
         const MODULE_CSV_CONFIG = {
@@ -798,6 +840,7 @@
             'options': 'Opciones',
             'dispatch-mode': 'Control de despacho',
             'dispatch-advanced': 'Control de despacho avanzado',
+            'ingresos': 'Control de ingresos',
             'dispatch-form': 'Control de despacho simple',
             'returns-mode': 'Recepción de devoluciones',
             'returns-advanced': 'Recepción avanzada',
@@ -818,9 +861,13 @@
             validateReturnsForm();
             validateCollectionsForm();
             renderCollectionsList();
-            renderListsUI();
+            recomposeLists();
             updateSummaryCounters();
-            await initFolderStatus();
+            purgeOldRecs();
+            updateSyncStatus();
+            fetchListas(false);
+            flushSyncQueue();
+            setInterval(() => fetchListas(false), 300000);
         };
 
         function getTodayKey() {
@@ -857,26 +904,22 @@
             updateSummaryCounters();
         }
 
-        function loadPersistedLists() {
-            try {
-                const opRaw = localStorage.getItem(OPERATORS_LIST_KEY);
-                const drRaw = localStorage.getItem(DRIVERS_LIST_KEY);
-                operatorsList = opRaw ? JSON.parse(opRaw) : [];
-                driversList = drRaw ? JSON.parse(drRaw) : [];
-                if (!Array.isArray(operatorsList)) operatorsList = [];
-                if (!Array.isArray(driversList)) driversList = [];
-            } catch (_) {
-                operatorsList = [];
-                driversList = [];
-            }
+        // ===== Listados: operadores y choferes citados (desde la planilla central) =====
+        const LISTS_CACHE_KEY = 'dpd_lists_cache_v2';
+        const EXTRAS_KEY = 'dpd_extras_v2';
+        let operatorsServer = [];
+        let listsCache = { fechaLocal: '', operadores: [], citados: {} };
+        let citadosData = { headers: ['', '', ''], filas: [], actualizado: '', hoy: '', fetchedAt: 0 };
+        let extras = { date: '', ops: [], drivers: [] };
+        let listsStatus = { ok: null, msg: 'Sin actualizar todavía', at: '' };
+        let listsFetching = false;
+
+        function emptyCitados() {
+            return { headers: ['', '', ''], filas: [], actualizado: '', hoy: '', fetchedAt: 0 };
         }
 
-        function persistListsLocal() {
-            try {
-                localStorage.setItem(OPERATORS_LIST_KEY, JSON.stringify(operatorsList));
-                localStorage.setItem(DRIVERS_LIST_KEY, JSON.stringify(driversList));
-            } catch (_) {}
-            renderListsUI();
+        function cleanName(name) {
+            return String(name || '').replace(/\s+/g, ' ').trim();
         }
 
         function normalizeNameKey(name) {
@@ -888,17 +931,87 @@
                 .toLowerCase();
         }
 
-        function addNameToList(listArr, rawName) {
-            const clean = String(rawName || '').replace(/\s+/g, ' ').trim();
+        function loadPersistedLists() {
+            const today = getTodayKey();
+            try {
+                const rawEx = localStorage.getItem(EXTRAS_KEY);
+                if (rawEx) {
+                    const parsed = JSON.parse(rawEx);
+                    if (parsed && parsed.date === today) extras = parsed;
+                }
+            } catch (_) {}
+            if (!extras || extras.date !== today) extras = { date: today, ops: [], drivers: [] };
+            if (!Array.isArray(extras.ops)) extras.ops = [];
+            if (!Array.isArray(extras.drivers)) extras.drivers = [];
+
+            try {
+                const rawC = localStorage.getItem(LISTS_CACHE_KEY);
+                if (rawC) {
+                    const c = JSON.parse(rawC);
+                    if (c && c.fechaLocal === today) {
+                        listsCache = c;
+                        operatorsServer = Array.isArray(c.operadores) ? c.operadores : [];
+                    }
+                }
+            } catch (_) {}
+            if (!listsCache.citados) listsCache.citados = {};
+        }
+
+        function persistExtras() {
+            try { localStorage.setItem(EXTRAS_KEY, JSON.stringify(extras)); } catch (_) {}
+        }
+
+        function persistListsCache() {
+            try { localStorage.setItem(LISTS_CACHE_KEY, JSON.stringify(listsCache)); } catch (_) {}
+        }
+
+        function recomposeLists() {
+            const key = selectedDepot || '_';
+            citadosData = (listsCache.citados && listsCache.citados[key]) || emptyCitados();
+
+            const ops = new Map();
+            const drs = new Map();
+            const add = (map, n) => {
+                const clean = cleanName(n);
+                if (clean.length < 2) return;
+                const k = normalizeNameKey(clean);
+                if (!map.has(k)) map.set(k, clean);
+            };
+            operatorsServer.forEach(n => add(ops, n));
+            extras.ops.forEach(n => add(ops, n));
+            citadosData.filas.forEach(f => add(drs, f.c[0]));
+            extras.drivers.forEach(n => add(drs, n));
+
+            const sortFn = (a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' });
+            operatorsList = Array.from(ops.values()).sort(sortFn);
+            driversList = Array.from(drs.values()).sort(sortFn);
+
+            renderListsUI();
+            updateIngresosMenuSub();
+            if (currentView === 'ingresos') renderIngresos();
+        }
+
+        function addExtra(kind, rawName) {
+            const clean = cleanName(rawName);
             if (clean.length < 2) return false;
-            const key = normalizeNameKey(clean);
-            const exists = listArr.some(item => normalizeNameKey(item) === key);
-            if (!exists) {
-                listArr.push(clean);
-                listArr.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
-                return true;
-            }
-            return false;
+            const list = kind === 'ops' ? operatorsList : driversList;
+            const k = normalizeNameKey(clean);
+            if (list.some(n => normalizeNameKey(n) === k)) return false;
+            extras.date = getTodayKey();
+            (kind === 'ops' ? extras.ops : extras.drivers).push(clean);
+            persistExtras();
+            recomposeLists();
+            return true;
+        }
+
+        function isExtraName(kind, name) {
+            const k = normalizeNameKey(name);
+            const arr = kind === 'ops' ? extras.ops : extras.drivers;
+            const server = kind === 'ops'
+                ? operatorsServer
+                : citadosData.filas.map(f => f.c[0]);
+            const inServer = server.some(n => normalizeNameKey(n) === k);
+            return !inServer && arr.some(n => normalizeNameKey(n) === k);
         }
 
         function renderListsUI() {
@@ -916,171 +1029,134 @@
             if (opBadge) opBadge.textContent = String(operatorsList.length);
             if (drBadge) drBadge.textContent = String(driversList.length);
 
+            const rowHtml = (name, idx, kind) => {
+                const extra = isExtraName(kind, name);
+                const fn = kind === 'ops' ? 'removeOperatorAt' : 'removeDriverAt';
+                return `
+                    <div class="flex items-center justify-between bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-1.5 text-xs">
+                        <span class="text-white font-medium truncate pr-2">${escapeHtml(name)}${extra ? ' <span class="text-[10px] text-amber-400 font-normal">· agregado aquí</span>' : ''}</span>
+                        ${extra ? `<button type="button" onclick="${fn}(${idx})" class="text-neutral-500 hover:text-red-500 p-1 transition" title="Quitar"><i class="fa-solid fa-xmark"></i></button>` : ''}
+                    </div>
+                `;
+            };
+
             const opBox = document.getElementById('operators-list-box');
             if (opBox) {
-                if (operatorsList.length === 0) {
-                    opBox.innerHTML = `<p class="text-xs text-neutral-500 py-1">Sin operadores cargados.</p>`;
-                } else {
-                    opBox.innerHTML = operatorsList.map((op, idx) => `
-                        <div class="flex items-center justify-between bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-1.5 text-xs">
-                            <span class="text-white font-medium truncate pr-2">${escapeHtml(op)}</span>
-                            <button type="button" onclick="removeOperatorAt(${idx})" class="text-neutral-500 hover:text-red-500 p-1 transition" title="Quitar">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                        </div>
-                    `).join('');
-                }
+                opBox.innerHTML = operatorsList.length === 0
+                    ? `<p class="text-xs text-neutral-500 py-1">Sin operadores cargados.</p>`
+                    : operatorsList.map((n, i) => rowHtml(n, i, 'ops')).join('');
             }
-
             const drBox = document.getElementById('drivers-list-box');
             if (drBox) {
-                if (driversList.length === 0) {
-                    drBox.innerHTML = `<p class="text-xs text-neutral-500 py-1">Sin chóferes cargados.</p>`;
-                } else {
-                    drBox.innerHTML = driversList.map((dr, idx) => `
-                        <div class="flex items-center justify-between bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-1.5 text-xs">
-                            <span class="text-white font-medium truncate pr-2">${escapeHtml(dr)}</span>
-                            <button type="button" onclick="removeDriverAt(${idx})" class="text-neutral-500 hover:text-red-500 p-1 transition" title="Quitar">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                        </div>
-                    `).join('');
-                }
+                drBox.innerHTML = driversList.length === 0
+                    ? `<p class="text-xs text-neutral-500 py-1">Sin chóferes citados cargados para hoy.</p>`
+                    : driversList.map((n, i) => rowHtml(n, i, 'drivers')).join('');
             }
+            updateListsStatusUI();
+        }
+
+        function updateListsStatusUI() {
+            const el = document.getElementById('lists-status-text');
+            if (!el) return;
+            el.textContent = listsStatus.msg;
+            el.className = listsStatus.ok === false
+                ? 'text-[11px] text-amber-400'
+                : listsStatus.ok === true
+                    ? 'text-[11px] text-emerald-400'
+                    : 'text-[11px] text-neutral-500';
         }
 
         async function addOperatorManual() {
             const input = document.getElementById('newOperatorInput');
             if (!input) return;
             const val = input.value.trim();
-            const added = addNameToList(operatorsList, val);
-            if (added) {
-                if (!activeOperator) {
-                    setActiveOperator(val);
-                }
-                persistListsLocal();
-                await saveListsToFolder(false);
-            }
+            if (addExtra('ops', val) && !activeOperator) setActiveOperator(val);
             input.value = '';
             input.focus();
         }
 
         async function removeOperatorAt(idx) {
-            operatorsList.splice(idx, 1);
-            persistListsLocal();
-            await saveListsToFolder(false);
+            const name = operatorsList[idx];
+            if (name === undefined || !isExtraName('ops', name)) return;
+            const k = normalizeNameKey(name);
+            extras.ops = extras.ops.filter(n => normalizeNameKey(n) !== k);
+            persistExtras();
+            recomposeLists();
         }
 
         async function addDriverManual() {
             const input = document.getElementById('newDriverInput');
             if (!input) return;
-            const added = addNameToList(driversList, input.value);
-            if (added) {
-                persistListsLocal();
-                await saveListsToFolder(false);
-            }
+            addExtra('drivers', input.value);
             input.value = '';
             input.focus();
         }
 
         async function removeDriverAt(idx) {
-            driversList.splice(idx, 1);
-            persistListsLocal();
-            await saveListsToFolder(false);
+            const name = driversList[idx];
+            if (name === undefined || !isExtraName('drivers', name)) return;
+            const k = normalizeNameKey(name);
+            extras.drivers = extras.drivers.filter(n => normalizeNameKey(n) !== k);
+            persistExtras();
+            recomposeLists();
         }
 
         async function autoRegisterDriver(driverName) {
-            const added = addNameToList(driversList, driverName);
-            if (added) {
-                persistListsLocal();
-                await saveListsToFolder(false);
-            }
+            addExtra('drivers', driverName);
         }
 
-        async function readJsonFromFolder(filename) {
-            if (!dpdFolderHandle) return null;
-            try {
-                const perm = await dpdFolderHandle.queryPermission({ mode: 'readwrite' });
-                if (perm !== 'granted') {
-                    const req = await dpdFolderHandle.requestPermission({ mode: 'readwrite' });
-                    if (req !== 'granted') return null;
-                }
-                const fh = await dpdFolderHandle.getFileHandle(filename, { create: false });
-                const file = await fh.getFile();
-                const text = await file.text();
-                const parsed = JSON.parse(text);
-                return Array.isArray(parsed) ? parsed : null;
-            } catch (_) {
-                return null;
-            }
-        }
-
-        async function writeJsonToFolder(filename, dataArray) {
-            if (!dpdFolderHandle) return false;
-            try {
-                const perm = await dpdFolderHandle.queryPermission({ mode: 'readwrite' });
-                if (perm !== 'granted') {
-                    const req = await dpdFolderHandle.requestPermission({ mode: 'readwrite' });
-                    if (req !== 'granted') return false;
-                }
-                const fh = await dpdFolderHandle.getFileHandle(filename, { create: true });
-                const writable = await fh.createWritable();
-                await writable.write(JSON.stringify(dataArray, null, 2));
-                await writable.close();
-                return true;
-            } catch (_) {
-                return false;
-            }
-        }
-
-        async function loadListsFromFolder(showFeedback) {
-            if (!dpdFolderHandle) {
-                if (showFeedback) alert('Primero vinculá la carpeta "DPD ARGENTINA" con el botón Carpeta.');
+        async function fetchListas(manual) {
+            if (listsFetching) return;
+            if (!navigator.onLine) {
+                listsStatus = { ok: false, msg: 'Sin conexión: se usa el último listado guardado', at: '' };
+                updateListsStatusUI();
                 return;
             }
-            const ops = await readJsonFromFolder(OPERATORS_FILE_NAME);
-            const drs = await readJsonFromFolder(DRIVERS_FILE_NAME);
-            let loadedAny = false;
+            listsFetching = true;
+            try {
+                const url = `${SYNC_URL}?accion=listas&token=${encodeURIComponent(SYNC_TOKEN)}&depo=${encodeURIComponent(selectedDepot || '')}`;
+                const r = await fetch(url);
+                const j = await r.json();
+                if (!j || !j.ok) throw new Error((j && j.error) || 'respuesta inválida');
 
-            if (Array.isArray(ops)) {
-                operatorsList = [];
-                ops.forEach(n => addNameToList(operatorsList, n));
-                loadedAny = true;
-            }
-            if (Array.isArray(drs)) {
-                driversList = [];
-                drs.forEach(n => addNameToList(driversList, n));
-                loadedAny = true;
-            }
+                const cit = {
+                    headers: (j.citados && j.citados.headers) || ['', '', ''],
+                    filas: ((j.citados && j.citados.filas) || []).map(f => ({
+                        k: f.k, c: f.c, presente: !!f.presente, hora: f.hora || '', operador: f.operador || ''
+                    })),
+                    actualizado: (j.citados && j.citados.actualizado) || '',
+                    hoy: j.hoy || '',
+                    fetchedAt: Date.now()
+                };
+                await applyPendingPresence(cit);
 
-            if (loadedAny) {
-                persistListsLocal();
-                if (!activeOperator && operatorsList.length > 0) {
-                    setActiveOperator(operatorsList[0]);
-                } else {
-                    applyOperatorPrefill();
-                }
-                if (showFeedback) alert('Listados cargados desde la carpeta "DPD ARGENTINA".');
-            } else if (showFeedback) {
-                alert('No se encontraron archivos de listado en la carpeta "DPD ARGENTINA" todavía.');
+                const today = getTodayKey();
+                if (listsCache.fechaLocal !== today) listsCache = { fechaLocal: today, operadores: [], citados: {} };
+                listsCache.operadores = j.operadores || [];
+                listsCache.citados[selectedDepot || '_'] = cit;
+                operatorsServer = listsCache.operadores;
+                persistListsCache();
+
+                const now = getFormattedNow().split(' ')[1].slice(0, 5);
+                listsStatus = { ok: true, msg: `Actualizado a las ${now}`, at: now };
+                recomposeLists();
+            } catch (err) {
+                listsStatus = { ok: false, msg: 'No se pudo actualizar: se usa el último listado guardado', at: '' };
+            } finally {
+                listsFetching = false;
+                updateListsStatusUI();
+                if (currentView === 'ingresos') renderIngresos();
             }
         }
 
-        async function saveListsToFolder(showFeedback) {
-            if (!dpdFolderHandle) {
-                if (showFeedback) alert('Primero vinculá la carpeta "DPD ARGENTINA" con el botón Carpeta.');
-                return;
-            }
-            const okOps = await writeJsonToFolder(OPERATORS_FILE_NAME, operatorsList);
-            const okDrs = await writeJsonToFolder(DRIVERS_FILE_NAME, driversList);
-            if (showFeedback) {
-                if (okOps || okDrs) {
-                    alert('Listados guardados en la carpeta "DPD ARGENTINA".');
-                } else {
-                    alert('No se pudieron guardar los listados en la carpeta.');
-                }
-            }
+        async function refreshListsManual() {
+            listsStatus = { ok: null, msg: 'Actualizando...', at: '' };
+            updateListsStatusUI();
+            await fetchListas(true);
+            await flushSyncQueue();
+            updateSyncStatus();
         }
+        // ===== Fin listados =====
 
         function loadPersistedDepot() {
             try {
@@ -1099,6 +1175,8 @@
                 localStorage.setItem(DEPOT_STORAGE_KEY, depotName);
             } catch (_) {}
             renderDepotUI();
+            recomposeLists();
+            fetchListas(false);
         }
 
         function loadPersistedOperator() {
@@ -1121,6 +1199,7 @@
             }
             activeOperator = name;
             isOperatorConfirmed = true;
+            addExtra('ops', name);
             try {
                 localStorage.setItem(OPERATOR_STORAGE_KEY, activeOperator);
                 localStorage.setItem(OPERATOR_CONFIRMED_KEY, 'true');
@@ -1199,6 +1278,7 @@
                 document.getElementById('btn-mod-dispatch'),
                 document.getElementById('btn-mod-returns'),
                 document.getElementById('btn-mod-collections'),
+                document.getElementById('btn-mod-ingresos'),
                 document.getElementById('btn-mod-records')
             ];
 
@@ -1245,8 +1325,7 @@
 
         function openOptionsView() {
             renderListsUI();
-            updateSummaryCounters();
-            updateFolderStatusLabel();
+            updateSyncStatus();
             navTo('options');
         }
 
@@ -1311,50 +1390,44 @@
                 return;
             }
 
+            const flow = activeRecordsModule;
             container.innerHTML = rows.map((r, idx) => {
-                if (activeRecordsModule === 'dispatch') {
-                    return `
-                        <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-3.5 text-xs space-y-1">
-                            <div class="flex items-center justify-between">
-                                <span class="font-bold text-white text-sm">#${idx + 1} · ${escapeHtml(r[3] || '')}</span>
-                                <span class="text-[11px] font-mono text-neutral-400">${escapeHtml((r[0] || '').split(' ')[1] || '')}</span>
-                            </div>
-                            <div class="flex flex-wrap gap-3 text-neutral-300 pt-0.5">
-                                <span>Paquetes: <strong class="text-red-400">${escapeHtml(r[8] || '0')}</strong></span>
-                                <span>Paradas: <strong class="text-red-400">${escapeHtml(r[7] || '0')}</strong></span>
-                                <span>Tour: <strong class="text-white">${escapeHtml(r[5] || '')}</strong></span>
-                                <span>Depo: <strong class="text-neutral-200">${escapeHtml(r[1] || '')}</strong></span>
-                            </div>
-                        </div>
-                    `;
-                }
-                if (activeRecordsModule === 'returns') {
-                    return `
-                        <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-3.5 text-xs space-y-1">
-                            <div class="flex items-center justify-between">
-                                <span class="font-bold text-white text-sm">#${idx + 1} · ${escapeHtml(r[3] || '')}</span>
-                                <span class="text-[11px] font-mono text-neutral-400">${escapeHtml((r[0] || '').split(' ')[1] || '')}</span>
-                            </div>
-                            <div class="flex flex-wrap gap-3 text-neutral-300 pt-0.5">
-                                <span>Paquetes: <strong class="text-red-400">${escapeHtml(r[5] || '0')}</strong></span>
-                                <span>Retiros: <strong class="text-red-400">${escapeHtml(r[6] || '0')}</strong></span>
-                                <span>Tour: <strong class="text-white">#${escapeHtml(r[4] || '')}</strong></span>
-                                <span>Depo: <strong class="text-neutral-200">${escapeHtml(r[1] || '')}</strong></span>
-                            </div>
-                        </div>
-                    `;
+                const obsCol = flow === 'dispatch' ? 9 : flow === 'returns' ? 7 : 9;
+                const edited = String(r[obsCol] || '').includes('[EDITADO]');
+                let stats = '';
+                if (flow === 'dispatch') {
+                    stats = `
+                        <span>Paquetes: <strong class="text-red-400">${escapeHtml(r[8] || '0')}</strong></span>
+                        <span>Paradas: <strong class="text-red-400">${escapeHtml(r[7] || '0')}</strong></span>
+                        <span>Tour: <strong class="text-white">${escapeHtml(r[5] || '')}</strong></span>
+                        <span>Depo: <strong class="text-neutral-200">${escapeHtml(r[1] || '')}</strong></span>`;
+                } else if (flow === 'returns') {
+                    stats = `
+                        <span>Paquetes: <strong class="text-red-400">${escapeHtml(r[5] || '0')}</strong></span>
+                        <span>Retiros: <strong class="text-red-400">${escapeHtml(r[6] || '0')}</strong></span>
+                        <span>Tour: <strong class="text-white">#${escapeHtml(r[4] || '')}</strong></span>
+                        <span>Depo: <strong class="text-neutral-200">${escapeHtml(r[1] || '')}</strong></span>`;
+                } else {
+                    stats = `
+                        <span>Sellers: <strong class="text-white">${escapeHtml(r[4] || '0')}</strong></span>
+                        <span>Esc: <strong class="text-neutral-200">${escapeHtml(r[5] || '0')}</strong></span>
+                        <span>Ctrl: <strong class="text-red-400">${escapeHtml(r[6] || '0')}</strong></span>
+                        <span>Dif: <strong class="text-white">${escapeHtml(r[7] || '0')}</strong></span>`;
                 }
                 return `
                     <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-3.5 text-xs space-y-1">
                         <div class="flex items-center justify-between">
-                            <span class="font-bold text-white text-sm">#${idx + 1} · ${escapeHtml(r[3] || '')}</span>
+                            <span class="font-bold text-white text-sm">#${idx + 1} · ${escapeHtml(r[3] || '')}${edited ? ' <span class="ml-1 text-[10px] font-bold text-amber-400 border border-amber-500/40 rounded px-1.5 py-0.5">EDITADO</span>' : ''}</span>
                             <span class="text-[11px] font-mono text-neutral-400">${escapeHtml((r[0] || '').split(' ')[1] || '')}</span>
                         </div>
-                        <div class="flex flex-wrap gap-3 text-neutral-300 pt-0.5">
-                            <span>Sellers: <strong class="text-white">${escapeHtml(r[4] || '0')}</strong></span>
-                            <span>Esc: <strong class="text-neutral-200">${escapeHtml(r[5] || '0')}</strong></span>
-                            <span>Ctrl: <strong class="text-red-400">${escapeHtml(r[6] || '0')}</strong></span>
-                            <span>Dif: <strong class="text-white">${escapeHtml(r[7] || '0')}</strong></span>
+                        <div class="flex flex-wrap gap-3 text-neutral-300 pt-0.5">${stats}</div>
+                        <div class="flex gap-2 pt-2">
+                            <button type="button" onclick="previewRecordPdf('${flow}', ${idx})" class="flex-1 py-2 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-white text-xs font-semibold rounded-lg transition flex items-center justify-center space-x-1.5">
+                                <i class="fa-solid fa-file-pdf text-red-500"></i><span>Ver PDF</span>
+                            </button>
+                            <button type="button" onclick="startEditRecord('${flow}', ${idx})" class="flex-1 py-2 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-white text-xs font-semibold rounded-lg transition flex items-center justify-center space-x-1.5">
+                                <i class="fa-solid fa-pen text-red-500"></i><span>Editar</span>
+                            </button>
                         </div>
                     </div>
                 `;
@@ -1382,119 +1455,60 @@
             }
         }
 
-        function buildCsvBlob(headers, rows) {
-            const lines = [
-                headers.map(escapeCsvCell).join(';'),
-                ...rows.map(r => r.map(escapeCsvCell).join(';'))
-            ];
-            const csvContent = '\uFEFF' + lines.join('\r\n');
-            return new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        }
-
-        async function exportTodayCsvRecords() {
-            const today = getTodayKey();
-            const bucket = ensureDateBucket(today);
-            let exportedCount = 0;
-
-            for (const flowKey of ['dispatch', 'returns', 'collections']) {
-                const rows = bucket[flowKey] || [];
-                if (rows.length === 0) continue;
-                const cfg = MODULE_CSV_CONFIG[flowKey];
-                const csvName = buildDailyCsvFileName(cfg.slug, today);
-                const blob = buildCsvBlob(cfg.headers, rows);
-                await saveBlobToDpdFolder(csvName, blob);
-                exportedCount++;
-            }
-
-            if (exportedCount === 0) {
-                alert(`No hay registros de hoy (${today}) para exportar en CSV.`);
-            }
-        }
-
-        function updateFolderStatusLabel() {
-            const statusEl = document.getElementById('folder-status-text');
-            if (!statusEl) return;
-
-            if (dpdFolderHandle) {
-                statusEl.textContent = `Escritura directa activa en "${dpdFolderHandle.name}"`;
-                statusEl.className = 'text-[11px] text-emerald-400 font-semibold';
-                return;
-            }
-
-            if (typeof window.showDirectoryPicker === 'function') {
-                statusEl.textContent = 'Sin vincular: se guardará en Descargas hasta tocar Carpeta';
-                statusEl.className = 'text-[11px] text-amber-400';
-            } else {
-                statusEl.textContent = 'Navegador sin escritura directa: va a Descargas (mover a DPD ARGENTINA)';
-                statusEl.className = 'text-[11px] text-neutral-400';
-            }
-        }
-
-        async function initFolderStatus() {
-            updateFolderStatusLabel();
-        }
-
-        async function selectTargetFolder() {
-            if (typeof window.showDirectoryPicker !== 'function') {
-                alert('Este navegador no permite escritura directa a carpetas locales (por seguridad del navegador). Los archivos se descargan en Descargas para moverlos a "DPD ARGENTINA".');
-                updateFolderStatusLabel();
-                return;
-            }
-            try {
-                const picked = await window.showDirectoryPicker({ mode: 'readwrite' });
-                if (picked.name && picked.name.toUpperCase() === TARGET_FOLDER_NAME) {
-                    dpdFolderHandle = picked;
-                } else {
-                    dpdFolderHandle = await picked.getDirectoryHandle(TARGET_FOLDER_NAME, { create: true });
-                }
-                updateFolderStatusLabel();
-                await loadListsFromFolder(false);
-            } catch (err) {
-                if (err && err.name !== 'AbortError') {
-                    alert('No se pudo vincular la carpeta "DPD ARGENTINA". Se usará Descargas como respaldo.');
-                }
-                updateFolderStatusLabel();
-            }
-        }
-
         // ===== Sincronización automática con Google Drive (Apps Script) =====
         const SYNC_URL   = 'https://script.google.com/macros/s/AKfycbxXzIJIz-47bLdPRukZzLK4RSLuSp5JBzi8nShjHr7PHk14kTYZYMR7aFSLKHGj-dzu/exec';
         const SYNC_TOKEN = 'Dpd#123456';
 
         function qdb() {
             return new Promise((res, rej) => {
-                const r = indexedDB.open('dpd_sync_queue', 1);
-                r.onupgradeneeded = () => r.result.createObjectStore('q', { keyPath: 'id' });
+                const r = indexedDB.open('dpd_sync_queue', 2);
+                r.onupgradeneeded = () => {
+                    const db = r.result;
+                    if (!db.objectStoreNames.contains('q')) db.createObjectStore('q', { keyPath: 'id' });
+                    if (!db.objectStoreNames.contains('recs')) db.createObjectStore('recs', { keyPath: 'id' });
+                };
                 r.onsuccess = () => res(r.result);
                 r.onerror = () => rej(r.error);
             });
         }
-        async function qPut(item) {
+        async function idbPut(store, item) {
             const db = await qdb();
             return new Promise((res, rej) => {
-                const tx = db.transaction('q', 'readwrite');
-                tx.objectStore('q').put(item);
-                tx.oncomplete = res;
+                const tx = db.transaction(store, 'readwrite');
+                tx.objectStore(store).put(item);
+                tx.oncomplete = () => res();
                 tx.onerror = () => rej(tx.error);
             });
         }
-        async function qDel(id) {
+        async function idbDel(store, id) {
             const db = await qdb();
             return new Promise((res, rej) => {
-                const tx = db.transaction('q', 'readwrite');
-                tx.objectStore('q').delete(id);
-                tx.oncomplete = res;
+                const tx = db.transaction(store, 'readwrite');
+                tx.objectStore(store).delete(id);
+                tx.oncomplete = () => res();
                 tx.onerror = () => rej(tx.error);
             });
         }
-        async function qAll() {
+        async function idbGet(store, id) {
             const db = await qdb();
             return new Promise((res, rej) => {
-                const rq = db.transaction('q').objectStore('q').getAll();
-                rq.onsuccess = () => res(rq.result);
+                const rq = db.transaction(store).objectStore(store).get(id);
+                rq.onsuccess = () => res(rq.result || null);
                 rq.onerror = () => rej(rq.error);
             });
         }
+        async function idbAll(store) {
+            const db = await qdb();
+            return new Promise((res, rej) => {
+                const rq = db.transaction(store).objectStore(store).getAll();
+                rq.onsuccess = () => res(rq.result || []);
+                rq.onerror = () => rej(rq.error);
+            });
+        }
+        const qPut = item => idbPut('q', item);
+        const qDel = id => idbDel('q', id);
+        const qAll = () => idbAll('q');
+
         function blobToBase64(blob) {
             return new Promise((res, rej) => {
                 const fr = new FileReader();
@@ -1503,15 +1517,32 @@
                 fr.readAsDataURL(blob);
             });
         }
+
+        let lastSyncOk = '';
         async function syncEnqueue(id, payload) {
-            try { await qPut({ id, payload }); } catch (_) {}
+            try { await qPut({ id, payload, fails: 0 }); } catch (_) {}
+            updateSyncStatus();
             flushSyncQueue();
         }
+
         let syncFlushing = false;
+        let syncAgain = false;
         async function flushSyncQueue() {
-            if (syncFlushing || !navigator.onLine) return;
+            if (!navigator.onLine) return;
+            if (syncFlushing) { syncAgain = true; return; }
             syncFlushing = true;
             try {
+                do {
+                    syncAgain = false;
+                    await flushPass();
+                } while (syncAgain);
+            } finally {
+                syncFlushing = false;
+                updateSyncStatus();
+            }
+        }
+        async function flushPass() {
+            {
                 for (const it of await qAll()) {
                     try {
                         const r = await fetch(SYNC_URL, {
@@ -1519,50 +1550,428 @@
                             body: JSON.stringify({ token: SYNC_TOKEN, ...it.payload })
                         });
                         const j = await r.json();
-                        if (!j.ok) throw new Error(j.error);
+                        if (!j.ok) {
+                            // Error del servidor (no de red): se cuenta y se sigue con el siguiente
+                            it.fails = (it.fails || 0) + 1;
+                            it.lastError = String(j.error || 'error');
+                            try { await qPut(it); } catch (_) {}
+                            continue;
+                        }
                         await qDel(it.id);
-                    } catch (_) { break; }
+                        lastSyncOk = getFormattedNow().split(' ')[1].slice(0, 5);
+                    } catch (_) { return; }
                 }
-            } finally { syncFlushing = false; }
+            }
         }
-        window.addEventListener('online', flushSyncQueue);
+        window.addEventListener('online', () => { flushSyncQueue(); fetchListas(false); });
         window.addEventListener('load', flushSyncQueue);
         setInterval(flushSyncQueue, 60000);
-        // ===== Fin sincronización =====
 
-        async function saveBlobToDpdFolder(filename, blob) {
-            if (String(filename).toLowerCase().endsWith('.pdf')) {
-                blobToBase64(blob).then(b64 =>
-                    syncEnqueue('pdf:' + filename, { tipo: 'pdf', nombre: filename, base64: b64 }));
-            }
-            if (dpdFolderHandle) {
-                try {
-                    const perm = await dpdFolderHandle.queryPermission({ mode: 'readwrite' });
-                    if (perm !== 'granted') {
-                        const req = await dpdFolderHandle.requestPermission({ mode: 'readwrite' });
-                        if (req !== 'granted') throw new Error('Permiso denegado');
-                    }
-                    const fileHandle = await dpdFolderHandle.getFileHandle(filename, { create: true });
-                    const writable = await fileHandle.createWritable();
-                    await writable.write(blob);
-                    await writable.close();
-                    return true;
-                } catch (_) {
-                    dpdFolderHandle = null;
-                    updateFolderStatusLabel();
+        async function updateSyncStatus() {
+            let pending = [];
+            try { pending = await qAll(); } catch (_) {}
+            const pill = document.getElementById('sync-pill');
+            if (pill) {
+                if (pending.length > 0) {
+                    pill.textContent = `⟳ ${pending.length} sin enviar`;
+                    pill.classList.remove('hidden');
+                } else {
+                    pill.classList.add('hidden');
                 }
             }
-
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1500);
-            return false;
+            const el = document.getElementById('sync-status-text');
+            if (el) {
+                if (pending.length === 0) {
+                    el.textContent = lastSyncOk ? `Todo enviado (último envío ${lastSyncOk})` : 'Todo enviado';
+                    el.className = 'text-[11px] text-emerald-400';
+                } else {
+                    const failed = pending.filter(p => (p.fails || 0) > 0).length;
+                    el.textContent = `${pending.length} registro${pending.length === 1 ? '' : 's'} pendiente${pending.length === 1 ? '' : 's'} de envío` + (failed ? ` (${failed} con error del servidor)` : '');
+                    el.className = 'text-[11px] text-amber-400';
+                }
+            }
         }
+        // ===== Fin sincronización =====
+
+        // ===== Registros locales (PDF para vista previa y datos para editar) =====
+        async function recGet(id) {
+            try { return await idbGet('recs', id); } catch (_) { return null; }
+        }
+
+        async function purgeOldRecs() {
+            try {
+                const all = await idbAll('recs');
+                const limit = new Date();
+                limit.setDate(limit.getDate() - 3);
+                const y = limit.getFullYear();
+                const m = String(limit.getMonth() + 1).padStart(2, '0');
+                const d = String(limit.getDate()).padStart(2, '0');
+                const minKey = `${y}-${m}-${d}`;
+                for (const r of all) {
+                    if (r.dateKey && r.dateKey < minKey) await idbDel('recs', r.id);
+                }
+            } catch (_) {}
+        }
+
+        async function storeRecordPdf(pdfName, blob, flowKey, dateTime, depo) {
+            try {
+                const buf = await blob.arrayBuffer();
+                await idbPut('recs', {
+                    id: pdfName,
+                    flow: flowKey,
+                    dateKey: String(dateTime).split(' ')[0],
+                    depo,
+                    signature: getSignatureDataUrl(),
+                    items: flowKey === 'collections' ? collectionItems.map(i => ({ seller: i.seller, scanned: i.scanned, controlled: i.controlled })) : null,
+                    pdf: buf
+                });
+            } catch (_) {}
+            try {
+                const b64 = await blobToBase64(blob);
+                await syncEnqueue('pdf:' + pdfName, { tipo: 'pdf', nombre: pdfName, base64: b64 });
+            } catch (_) {}
+        }
+
+        async function commitRecord(flowKey, rowValues, dateTimeStr) {
+            const cfg = MODULE_CSV_CONFIG[flowKey];
+            if (!cfg) return;
+            const dateKey = String(dateTimeStr || '').split(' ')[0] || getTodayKey();
+            const bucket = ensureDateBucket(dateKey);
+            const pdfName = rowValues[rowValues.length - 1];
+            const idx = bucket[flowKey].findIndex(r => r[r.length - 1] === pdfName);
+            if (idx >= 0) bucket[flowKey][idx] = rowValues;
+            else bucket[flowKey].push(rowValues);
+            persistRecords();
+            await syncEnqueue('row:' + cfg.slug + ':' + pdfName,
+                { tipo: 'row', modulo: cfg.slug, headers: cfg.headers, row: rowValues });
+        }
+
+        // ----- Vista previa del PDF -----
+        let pdfJsPromise = null;
+        function loadPdfJs() {
+            if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+            if (pdfJsPromise) return pdfJsPromise;
+            pdfJsPromise = new Promise((res, rej) => {
+                const s = document.createElement('script');
+                s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+                s.onload = () => {
+                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                    res(window.pdfjsLib);
+                };
+                const fail = () => { pdfJsPromise = null; rej(new Error('No se pudo cargar el visor')); };
+                s.onerror = fail;
+                setTimeout(() => { if (!window.pdfjsLib) fail(); }, 15000);
+                document.head.appendChild(s);
+            });
+            return pdfJsPromise;
+        }
+
+        async function previewRecordPdf(flow, idx) {
+            const bucket = ensureDateBucket(getTodayKey());
+            const row = (bucket[flow] || [])[idx];
+            if (!row) return;
+            const pdfName = row[row.length - 1];
+            const modal = document.getElementById('pdf-modal');
+            const body = document.getElementById('pdf-modal-body');
+            const title = document.getElementById('pdf-modal-title');
+            title.textContent = `${row[3] || ''} · ${(row[0] || '').split(' ')[1] || ''}`;
+            body.innerHTML = '<p class="text-center text-sm text-neutral-300 py-10">Cargando PDF...</p>';
+            modal.classList.remove('hidden');
+
+            const rec = await recGet(pdfName);
+            if (!rec || !rec.pdf) {
+                body.innerHTML = '<p class="text-center text-sm text-amber-300 py-10 px-6">Este PDF no está guardado en este celular (se creó antes de esta versión o en otro dispositivo). Está disponible en la carpeta de Drive.</p>';
+                return;
+            }
+            try {
+                const pdfjsLib = await loadPdfJs();
+                const doc = await pdfjsLib.getDocument({ data: new Uint8Array(rec.pdf.slice(0)) }).promise;
+                body.innerHTML = '';
+                const cssWidth = Math.max(280, body.clientWidth - 24);
+                const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+                for (let p = 1; p <= doc.numPages; p++) {
+                    const page = await doc.getPage(p);
+                    const base = page.getViewport({ scale: 1 });
+                    const scale = (cssWidth / base.width) * dpr;
+                    const vp = page.getViewport({ scale });
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.floor(vp.width);
+                    canvas.height = Math.floor(vp.height);
+                    canvas.style.width = '100%';
+                    canvas.style.height = 'auto';
+                    canvas.className = 'bg-white rounded-lg shadow-lg block';
+                    body.appendChild(canvas);
+                    await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+                }
+            } catch (err) {
+                body.innerHTML = '<p class="text-center text-sm text-amber-300 py-10 px-6">No se pudo abrir el visor de PDF (se necesita conexión la primera vez). Probá de nuevo con internet.</p>';
+            }
+        }
+
+        function closePdfPreview() {
+            const modal = document.getElementById('pdf-modal');
+            const body = document.getElementById('pdf-modal-body');
+            if (modal) modal.classList.add('hidden');
+            if (body) body.innerHTML = '';
+        }
+
+        // ----- Edición de registros del día -----
+        let editCtx = null;
+        let editSigKeep = false;
+        const EDIT_VIEWS = ['dispatch-form', 'returns-form', 'collections-form', 'signature'];
+        const DEFAULT_OBS = 'Sin observaciones registradas.';
+
+        function stripObs(text) {
+            let t = String(text || '').replace(/\s*\[EDITADO\]\s*$/, '').trim();
+            if (t === DEFAULT_OBS) t = '';
+            return t;
+        }
+
+        function applyEditedMark(text) {
+            if (!editCtx) return text;
+            return String(text).replace(/\s*\[EDITADO\]\s*$/, '') + ' [EDITADO]';
+        }
+
+        function setEditBanners(text) {
+            ['dispatch', 'returns', 'collections'].forEach(k => {
+                const el = document.getElementById('edit-banner-' + k);
+                if (!el) return;
+                if (editCtx && editCtx.flow === k && text) {
+                    el.textContent = text;
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        function resetFormsOnly() {
+            ['dispatchForm', 'returnsForm', 'collectionsForm'].forEach(id => {
+                const f = document.getElementById(id);
+                if (f) f.reset();
+            });
+            collectionItems = [];
+            renderCollectionsList();
+            validateDispatchForm();
+            validateReturnsForm();
+            validateCollectionsForm();
+        }
+
+        function cancelEdit() {
+            editCtx = null;
+            editSigKeep = false;
+            setEditBanners('');
+            resetFormsOnly();
+            applyOperatorPrefill();
+            updateAllDateTimes();
+        }
+
+        function getSignatureDataUrl() {
+            if (editSigKeep && editCtx && editCtx.signature) return editCtx.signature;
+            return signatureCanvas.toDataURL('image/png');
+        }
+
+        function applyEditSignature() {
+            if (!editCtx || !editCtx.signature) return;
+            editSigKeep = true;
+            hasSigned = true;
+            const img = new Image();
+            img.onload = () => {
+                const cw = signatureCanvas.width;
+                const ch = signatureCanvas.height;
+                const scale = Math.min(cw / img.width, ch / img.height);
+                const w = img.width * scale;
+                const h = img.height * scale;
+                signatureCtx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+            };
+            img.src = editCtx.signature;
+            const sub = document.getElementById('sig-subtitle');
+            if (sub) sub.textContent = 'Se conserva la firma original. Tocá Limpiar solo si el chófer debe firmar de nuevo.';
+        }
+
+        async function startEditRecord(flow, idx) {
+            const bucket = ensureDateBucket(getTodayKey());
+            const row = (bucket[flow] || [])[idx];
+            if (!row) return;
+            if (row[1] !== selectedDepot) {
+                alert(`Este registro es de ${row[1]}. Cambiá el depósito en el menú principal para poder editarlo.`);
+                return;
+            }
+            const pdfName = row[row.length - 1];
+            const rec = await recGet(pdfName);
+
+            resetFormsOnly();
+            editCtx = { flow, pdfName, dateTime: row[0], signature: rec && rec.signature ? rec.signature : null };
+            const val = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+
+            if (flow === 'dispatch') {
+                val('driverName', row[3]);
+                val('driverDni', row[4] === 'No informado' ? '' : row[4]);
+                val('tourCode', row[5]);
+                const m = String(row[6] || '').match(/(\d+)/);
+                val('dockNum', m ? m[1] : '');
+                val('controllerName', row[2]);
+                val('stopsCount', row[7]);
+                val('packagesCount', row[8]);
+                val('observations', stripObs(row[9]));
+                validateDispatchForm();
+            } else if (flow === 'returns') {
+                val('retControllerName', row[2]);
+                val('retDriverName', row[3]);
+                val('retTourCode', row[4]);
+                val('retPackagesCount', row[5]);
+                val('retPickupsCount', row[6]);
+                val('retObservations', stripObs(row[7]));
+                validateReturnsForm();
+            } else {
+                val('colControllerName', row[2]);
+                val('colDriverName', row[3]);
+                let items = rec && Array.isArray(rec.items) ? rec.items : null;
+                if (!items) {
+                    items = String(row[8] || '').split(' | ').map(s => {
+                        const m = s.match(/^(.*) \[Esc:(\d+)\/Ctrl:(\d+)\/Dif:-?\d+\]$/);
+                        return m ? { seller: m[1], scanned: parseInt(m[2], 10), controlled: parseInt(m[3], 10) } : null;
+                    }).filter(Boolean);
+                }
+                collectionItems = items.map(i => ({ seller: i.seller, scanned: i.scanned, controlled: i.controlled }));
+                renderCollectionsList();
+                val('colObservations', stripObs(row[9]));
+                validateCollectionsForm();
+            }
+
+            setEditBanners(`Editando registro #${idx + 1} · ${row[3] || ''}. Al guardar se agrega [EDITADO] a las observaciones.`);
+            activeFlow = flow;
+            navTo(flow === 'dispatch' ? 'dispatch-form' : flow === 'returns' ? 'returns-form' : 'collections-form');
+        }
+        // ===== Fin registros locales =====
+
+        // ===== Control de ingresos =====
+        let ingresosTimer = null;
+
+        function fmtFechaCorta(iso) {
+            const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+            return m ? `${m[3]}/${m[2]}` : '';
+        }
+
+        function updateIngresosMenuSub() {
+            const el = document.getElementById('menu-ingresos-sub');
+            if (!el) return;
+            const total = citadosData.filas.length;
+            if (total === 0) {
+                el.textContent = 'Lista de citados y presentes';
+            } else {
+                const pres = citadosData.filas.filter(f => f.presente).length;
+                el.textContent = `Hoy: ${pres} presentes de ${total} citados`;
+            }
+        }
+
+        function onEnterIngresos() {
+            renderIngresos();
+            fetchListas(true);
+            stopIngresosPoll();
+            ingresosTimer = setInterval(() => fetchListas(false), 30000);
+        }
+
+        function stopIngresosPoll() {
+            if (ingresosTimer) {
+                clearInterval(ingresosTimer);
+                ingresosTimer = null;
+            }
+        }
+
+        async function applyPendingPresence(cit) {
+            try {
+                const pend = (await qAll()).filter(i => String(i.id).startsWith('pres:'));
+                pend.forEach(p => {
+                    const f = cit.filas.find(x => x.k === p.payload.k);
+                    if (f) {
+                        f.presente = !!p.payload.valor;
+                        f.hora = p.payload.valor ? String(p.payload.hora || '').slice(0, 5) : '';
+                        f.operador = p.payload.operador || '';
+                    }
+                });
+            } catch (_) {}
+        }
+
+        async function togglePresente(idx) {
+            const f = citadosData.filas[idx];
+            if (!f) return;
+            const nuevo = !f.presente;
+            if (!nuevo && !confirm(`¿Quitar la presencia de ${f.c[0]}?`)) {
+                renderIngresos();
+                return;
+            }
+            const [fecha, hora] = getFormattedNow().split(' ');
+            f.presente = nuevo;
+            f.hora = nuevo ? hora.slice(0, 5) : '';
+            f.operador = activeOperator || '';
+            persistListsCache();
+            renderIngresos();
+            updateIngresosMenuSub();
+            await syncEnqueue(`pres:${selectedDepot}:${fecha}:${f.k}`, {
+                tipo: 'presente', depo: selectedDepot, fecha, hora, c: f.c, k: f.k,
+                valor: nuevo, operador: activeOperator || ''
+            });
+        }
+
+        function renderIngresos() {
+            const head = document.getElementById('ingresos-head');
+            const body = document.getElementById('ingresos-body');
+            if (!head || !body) return;
+
+            const filas = citadosData.filas;
+            const hdr = citadosData.headers;
+            const gridStyle = 'grid-template-columns: 1.7fr 1fr 1fr 3.4rem;';
+
+            head.setAttribute('style', gridStyle);
+            head.innerHTML = [0, 1, 2].map(i => `<span class="truncate">${escapeHtml(hdr[i] || '')}</span>`).join('') +
+                '<span class="text-center">Presente</span>';
+
+            const pres = filas.filter(f => f.presente).length;
+            const counter = document.getElementById('ingresos-counter');
+            if (counter) counter.textContent = `${pres} / ${filas.length}`;
+
+            const sub = document.getElementById('ingresos-sub');
+            if (sub) sub.textContent = `${selectedDepot || 'Sin depósito'} · ${listsStatus.msg}`;
+
+            const warn = document.getElementById('ingresos-warning');
+            if (warn) {
+                let msg = '';
+                const hoy = citadosData.hoy || getTodayKey();
+                const act = String(citadosData.actualizado || '').substring(0, 10);
+                if (filas.length === 0) {
+                    msg = 'No hay lista de citados cargada para este depósito. Pedile al administrativo que pegue la lista de hoy en la planilla.';
+                } else if (act && act !== hoy) {
+                    msg = `La lista fue cargada el ${fmtFechaCorta(act)}: puede estar desactualizada. Confirmá con el administrativo.`;
+                } else if (listsStatus.ok === false) {
+                    msg = 'Sin conexión con la planilla: los cambios se guardan y se envían al reconectar.';
+                }
+                warn.textContent = msg;
+                warn.classList.toggle('hidden', !msg);
+            }
+
+            const q = normalizeNameKey((document.getElementById('ingresosSearch') || {}).value || '');
+            const rows = [];
+            filas.forEach((f, idx) => {
+                if (q && !normalizeNameKey(f.c.join(' ')).includes(q)) return;
+                rows.push(`
+                    <div class="grid items-center gap-2 px-3 py-2.5 border-t border-neutral-800 text-xs ${f.presente ? 'bg-emerald-900/20' : ''}" style="${gridStyle}">
+                        <span class="font-bold text-white truncate">${escapeHtml(f.c[0])}</span>
+                        <span class="text-neutral-300 truncate">${escapeHtml(f.c[1])}</span>
+                        <span class="text-neutral-300 truncate">${escapeHtml(f.c[2])}</span>
+                        <label class="flex flex-col items-center justify-center cursor-pointer">
+                            <input type="checkbox" class="w-6 h-6 accent-red-600" ${f.presente ? 'checked' : ''} onchange="togglePresente(${idx})">
+                            ${f.presente && f.hora ? `<span class="text-[9px] text-emerald-400 leading-none mt-0.5">${escapeHtml(f.hora)}</span>` : ''}
+                        </label>
+                    </div>
+                `);
+            });
+            body.innerHTML = rows.length
+                ? rows.join('')
+                : `<p class="text-xs text-neutral-500 text-center py-6">${filas.length ? 'Sin coincidencias.' : 'Sin datos.'}</p>`;
+        }
+        // ===== Fin control de ingresos =====
+
 
         function sanitizeSlug(str) {
             return String(str || '')
@@ -1597,27 +2006,15 @@
             return `"${s.replace(/"/g, '""')}"`;
         }
 
-        async function appendAndSaveDailyCsv(flowKey, rowValues, dateTimeStr) {
-            const cfg = MODULE_CSV_CONFIG[flowKey];
-            if (!cfg) return;
-            const dateKey = String(dateTimeStr || '').split(' ')[0] || getTodayKey();
-            const bucket = ensureDateBucket(dateKey);
-            bucket[flowKey].push(rowValues);
-            persistRecords();
-            syncEnqueue('row:' + cfg.slug + ':' + rowValues[rowValues.length - 1],
-                { tipo: 'row', modulo: cfg.slug, headers: cfg.headers, row: rowValues });
-
-            const csvBlob = buildCsvBlob(cfg.headers, bucket[flowKey]);
-            const csvFileName = buildDailyCsvFileName(cfg.slug, dateKey);
-            await saveBlobToDpdFolder(csvFileName, csvBlob);
-        }
-
         function navTo(viewId) {
+            if (editCtx && !EDIT_VIEWS.includes(viewId)) cancelEdit();
+            if (viewId !== 'ingresos') stopIngresosPoll();
             currentView = viewId;
             const views = [
                 'view-menu',
                 'view-records',
                 'view-options',
+                'view-ingresos',
                 'view-dispatch-mode',
                 'view-dispatch-advanced',
                 'view-dispatch-form',
@@ -1648,6 +2045,7 @@
                         : 'Recepción de colectas';
                 subtitle.textContent = `${flowLabel} · ${selectedDepot} · Firma`;
                 resizeCanvas();
+                applyEditSignature();
             } else {
                 btnHome.classList.remove('hidden');
                 const baseSub = VIEW_SUBTITLES[viewId] || 'Menú principal';
@@ -1655,9 +2053,14 @@
                 updateAllDateTimes();
                 applyOperatorPrefill();
             }
+            if (editCtx && subtitle) subtitle.textContent += ' · EDICIÓN';
+            if (viewId === 'ingresos') onEnterIngresos();
         }
 
         function resetAllFormsAndReturnMenu() {
+            editCtx = null;
+            editSigKeep = false;
+            setEditBanners('');
             const df = document.getElementById('dispatchForm');
             const rf = document.getElementById('returnsForm');
             const cf = document.getElementById('collectionsForm');
@@ -1689,7 +2092,7 @@
         }
 
         function updateAllDateTimes() {
-            const formatted = getFormattedNow();
+            const formatted = editCtx ? editCtx.dateTime : getFormattedNow();
             const d1 = document.getElementById('controlDateTime');
             const d2 = document.getElementById('retDateTime');
             const d3 = document.getElementById('colDateTime');
@@ -1870,6 +2273,7 @@
         }
 
         function startDrawing(e) {
+            if (editSigKeep) return;
             isDrawing = true;
             hasSigned = true;
             const pos = getCanvasCoordinates(e);
@@ -1902,6 +2306,7 @@
             signatureCtx.fillStyle = '#ffffff';
             signatureCtx.fillRect(0, 0, signatureCanvas.width, signatureCanvas.height);
             hasSigned = false;
+            editSigKeep = false;
         }
 
         function drawPdfLogo(doc, x, y, s) {
@@ -1983,7 +2388,7 @@
             doc.setLineWidth(0.6);
             doc.rect(14, y, 110, 40, 'D');
 
-            const signatureDataUrl = signatureCanvas.toDataURL('image/png');
+            const signatureDataUrl = getSignatureDataUrl();
             doc.addImage(signatureDataUrl, 'PNG', 15, y + 1, 108, 38);
 
             doc.setFontSize(8);
@@ -2030,7 +2435,7 @@
             const controlDateTime = document.getElementById('controlDateTime').value;
             const stopsCount = document.getElementById('stopsCount').value.trim();
             const packagesCount = document.getElementById('packagesCount').value.trim();
-            const observations = document.getElementById('observations').value.trim() || 'Sin observaciones registradas.';
+            const observations = applyEditedMark(document.getElementById('observations').value.trim() || 'Sin observaciones registradas.');
 
             await autoRegisterDriver(driverName);
             setActiveOperator(controllerName);
@@ -2121,10 +2526,10 @@
             doc.setLineWidth(0.5);
             doc.rect(14, y, 182, 24, 'D');
 
-            const pdfName = buildPdfFileName(controlDateTime, 'control_de_despacho', controllerName, tourCode, driverName);
-            await saveBlobToDpdFolder(pdfName, doc.output('blob'));
+            const pdfName = editCtx ? editCtx.pdfName : buildPdfFileName(controlDateTime, 'control_de_despacho', controllerName, tourCode, driverName);
+            await storeRecordPdf(pdfName, doc.output('blob'), 'dispatch', controlDateTime, depotName);
 
-            await appendAndSaveDailyCsv(
+            await commitRecord(
                 'dispatch',
                 [controlDateTime, depotName, controllerName, driverName, driverDni, tourCode, dockLabel, stopsCount, packagesCount, observations, pdfName],
                 controlDateTime
@@ -2142,7 +2547,7 @@
             const tourCode = document.getElementById('retTourCode').value.trim();
             const packagesCount = document.getElementById('retPackagesCount').value.trim();
             const pickupsCount = document.getElementById('retPickupsCount').value.trim();
-            const observations = document.getElementById('retObservations').value.trim() || 'Sin observaciones registradas.';
+            const observations = applyEditedMark(document.getElementById('retObservations').value.trim() || 'Sin observaciones registradas.');
 
             await autoRegisterDriver(driverName);
             setActiveOperator(controllerName);
@@ -2209,10 +2614,10 @@
                 `Documento procesado por DPD Argentina - Recepción de Devoluciones`
             );
 
-            const pdfName = buildPdfFileName(dateTime, 'recepcion_de_devoluciones', controllerName, tourCode, driverName);
-            await saveBlobToDpdFolder(pdfName, doc.output('blob'));
+            const pdfName = editCtx ? editCtx.pdfName : buildPdfFileName(dateTime, 'recepcion_de_devoluciones', controllerName, tourCode, driverName);
+            await storeRecordPdf(pdfName, doc.output('blob'), 'returns', dateTime, depotName);
 
-            await appendAndSaveDailyCsv(
+            await commitRecord(
                 'returns',
                 [dateTime, depotName, controllerName, driverName, tourCode, packagesCount, pickupsCount, observations, pdfName],
                 dateTime
@@ -2227,7 +2632,7 @@
             const dateTime = document.getElementById('colDateTime').value;
             const controllerName = document.getElementById('colControllerName').value.trim();
             const driverName = document.getElementById('colDriverName').value.trim();
-            const observations = document.getElementById('colObservations').value.trim() || 'Sin observaciones registradas.';
+            const observations = applyEditedMark(document.getElementById('colObservations').value.trim() || 'Sin observaciones registradas.');
 
             await autoRegisterDriver(driverName);
             setActiveOperator(controllerName);
@@ -2353,14 +2758,14 @@
                 `Documento procesado por DPD Argentina - Recepción de Colectas`
             );
 
-            const pdfName = buildPdfFileName(dateTime, 'recepcion_de_colectas', controllerName, 'COLECTA', driverName);
-            await saveBlobToDpdFolder(pdfName, doc.output('blob'));
+            const pdfName = editCtx ? editCtx.pdfName : buildPdfFileName(dateTime, 'recepcion_de_colectas', controllerName, 'COLECTA', driverName);
+            await storeRecordPdf(pdfName, doc.output('blob'), 'collections', dateTime, depotName);
 
             const sellersSummary = collectionItems
                 .map(i => `${i.seller} [Esc:${i.scanned}/Ctrl:${i.controlled}/Dif:${i.controlled - i.scanned}]`)
                 .join(' | ');
 
-            await appendAndSaveDailyCsv(
+            await commitRecord(
                 'collections',
                 [dateTime, depotName, controllerName, driverName, collectionItems.length, totalScanned, totalControlled, totalDiff, sellersSummary, observations, pdfName],
                 dateTime
