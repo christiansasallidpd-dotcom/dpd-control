@@ -316,12 +316,21 @@
             <div id="ingresos-warning" class="hidden bg-amber-600/15 border border-amber-500/40 text-amber-300 text-xs rounded-xl px-3 py-2 font-semibold"></div>
 
             <div class="flex items-center gap-2">
-                <input type="text" id="ingresosSearch" oninput="renderIngresos()" placeholder="Buscar chófer..." class="flex-grow bg-neutral-900 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
+                <input type="text" id="ingresosSearch" oninput="renderIngresos()" placeholder="Buscar ruta o chófer..." class="flex-grow min-w-0 bg-neutral-900 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
                 <span id="ingresos-counter" class="shrink-0 text-xs font-bold text-white bg-neutral-800 border border-neutral-700 rounded-xl px-3 py-2.5">0 / 0</span>
             </div>
 
+            <div class="flex items-center gap-2">
+                <span class="text-[11px] text-neutral-400 shrink-0">Ordenar:</span>
+                <button type="button" id="sort-ruta" onclick="setIngresosSort('ruta')">Ruta</button>
+                <button type="button" id="sort-dk" onclick="setIngresosSort('dk')">DK</button>
+                <button type="button" id="sort-chofer" onclick="setIngresosSort('chofer')">Chófer</button>
+            </div>
+
             <div class="bg-neutral-900 border border-neutral-800 rounded-2xl overflow-hidden">
-                <div id="ingresos-head" class="grid gap-2 px-3 py-2 bg-neutral-950 text-[10px] font-bold uppercase tracking-wider text-neutral-400"></div>
+                <div class="grid gap-1.5 px-2.5 py-2 bg-neutral-950 text-[10px] font-bold uppercase tracking-wider text-neutral-400" style="grid-template-columns: 4.6rem 2.4rem 1fr 2.7rem 2rem;">
+                    <span>Ruta</span><span>DK</span><span>Chófer</span><span class="text-center">Pres.</span><span class="text-center">Obs</span>
+                </div>
                 <div id="ingresos-body"></div>
             </div>
         </section>
@@ -787,6 +796,24 @@
         <div id="pdf-modal-body" class="flex-grow overflow-y-auto p-3 space-y-3"></div>
     </div>
 
+
+    <!-- Observación de ingreso -->
+    <div id="obs-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-neutral-900 border border-neutral-700 rounded-2xl p-4 space-y-3">
+            <div>
+                <h3 class="text-sm font-bold text-white">Observación</h3>
+                <p id="obs-modal-title" class="text-[11px] text-neutral-400 truncate"></p>
+            </div>
+            <input type="text" id="obsInput" maxlength="50" oninput="updateObsCounter()" placeholder="Máximo 50 caracteres" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
+            <div class="text-right text-[11px] text-neutral-500"><span id="obs-counter">0/50</span></div>
+            <div class="flex gap-2">
+                <button type="button" onclick="saveObs(true)" class="px-3 py-2.5 bg-neutral-800 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-xl">Borrar</button>
+                <button type="button" onclick="closeObs()" class="flex-1 py-2.5 bg-neutral-800 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-xl">Cancelar</button>
+                <button type="button" onclick="saveObs(false)" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl">Guardar</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer class="py-3 text-center text-xs text-neutral-600 border-t border-neutral-900">
         DPD ARGENTINA APP &copy; 2026 - Desarrollado por Operaciones
@@ -909,13 +936,14 @@
         const EXTRAS_KEY = 'dpd_extras_v2';
         let operatorsServer = [];
         let listsCache = { fechaLocal: '', operadores: [], citados: {} };
-        let citadosData = { headers: ['', '', ''], filas: [], actualizado: '', hoy: '', fetchedAt: 0 };
+        let citadosData = { filas: [], actualizado: '', hoy: '', fetchedAt: 0 };
         let extras = { date: '', ops: [], drivers: [] };
         let listsStatus = { ok: null, msg: 'Sin actualizar todavía', at: '' };
         let listsFetching = false;
+        let listsFetchingDepo = '';
 
         function emptyCitados() {
-            return { headers: ['', '', ''], filas: [], actualizado: '', hoy: '', fetchedAt: 0 };
+            return { filas: [], actualizado: '', hoy: '', fetchedAt: 0 };
         }
 
         function cleanName(name) {
@@ -979,7 +1007,7 @@
             };
             operatorsServer.forEach(n => add(ops, n));
             extras.ops.forEach(n => add(ops, n));
-            citadosData.filas.forEach(f => add(drs, f.c[0]));
+            citadosData.filas.forEach(f => add(drs, f.chofer));
             extras.drivers.forEach(n => add(drs, n));
 
             const sortFn = (a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' });
@@ -1009,7 +1037,7 @@
             const arr = kind === 'ops' ? extras.ops : extras.drivers;
             const server = kind === 'ops'
                 ? operatorsServer
-                : citadosData.filas.map(f => f.c[0]);
+                : citadosData.filas.map(f => f.chofer);
             const inServer = server.some(n => normalizeNameKey(n) === k);
             return !inServer && arr.some(n => normalizeNameKey(n) === k);
         }
@@ -1106,34 +1134,38 @@
         }
 
         async function fetchListas(manual) {
-            if (listsFetching) return;
+            const depo = selectedDepot || '';
+            if (listsFetching && listsFetchingDepo === depo) return;
             if (!navigator.onLine) {
                 listsStatus = { ok: false, msg: 'Sin conexión: se usa el último listado guardado', at: '' };
                 updateListsStatusUI();
                 return;
             }
             listsFetching = true;
+            listsFetchingDepo = depo;
             try {
-                const url = `${SYNC_URL}?accion=listas&token=${encodeURIComponent(SYNC_TOKEN)}&depo=${encodeURIComponent(selectedDepot || '')}`;
+                const url = `${SYNC_URL}?accion=listas&token=${encodeURIComponent(SYNC_TOKEN)}&depo=${encodeURIComponent(depo)}`;
                 const r = await fetch(url);
                 const j = await r.json();
                 if (!j || !j.ok) throw new Error((j && j.error) || 'respuesta inválida');
 
                 const cit = {
-                    headers: (j.citados && j.citados.headers) || ['', '', ''],
                     filas: ((j.citados && j.citados.filas) || []).map(f => ({
-                        k: f.k, c: f.c, presente: !!f.presente, hora: f.hora || '', operador: f.operador || ''
+                        k: String(f.k || ''),
+                        ruta: String(f.ruta || ''), dk: String(f.dk || ''), chofer: String(f.chofer || ''),
+                        presente: !!f.presente, hora: String(f.hora || '').slice(0, 5),
+                        operador: f.operador || '', obs: f.obs || ''
                     })),
                     actualizado: (j.citados && j.citados.actualizado) || '',
                     hoy: j.hoy || '',
                     fetchedAt: Date.now()
                 };
-                await applyPendingPresence(cit);
+                await applyPendingPresence(cit, depo);
 
                 const today = getTodayKey();
                 if (listsCache.fechaLocal !== today) listsCache = { fechaLocal: today, operadores: [], citados: {} };
                 listsCache.operadores = j.operadores || [];
-                listsCache.citados[selectedDepot || '_'] = cit;
+                listsCache.citados[depo || '_'] = cit;
                 operatorsServer = listsCache.operadores;
                 persistListsCache();
 
@@ -1845,12 +1877,75 @@
         }
         // ===== Fin registros locales =====
 
-        // ===== Control de ingresos =====
+        // ===== Control de ingresos (por ruta) =====
         let ingresosTimer = null;
+        let obsEditKey = null;
+        let lastIngresosSig = '';
+        const OBS_MAX = 50;
+        const INGRESOS_SORT_KEY = 'dpd_ingresos_sort_v3';
+        const INGRESOS_GRID = 'grid-template-columns: 4.6rem 2.4rem 1fr 2.7rem 2rem;';
+        let ingresosSort = { key: 'ruta', dir: 1 };
+        try {
+            const sv = JSON.parse(localStorage.getItem(INGRESOS_SORT_KEY) || 'null');
+            if (sv && ['ruta', 'dk', 'chofer'].includes(sv.key)) ingresosSort = { key: sv.key, dir: sv.dir === -1 ? -1 : 1 };
+        } catch (_) {}
 
         function fmtFechaCorta(iso) {
             const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
             return m ? `${m[3]}/${m[2]}` : '';
+        }
+
+        function plainKey(s) {
+            return String(s || '')
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        }
+
+        // "sur-09", "sur09", "sur 9" => zona "sur", número 9
+        function routeParts(r) {
+            const m = plainKey(r).replace(/\s+/g, '').match(/^([a-z]*)0*(\d*)(.*)$/);
+            return { z: m[1], n: m[2] === '' ? 0 : parseInt(m[2], 10), rest: m[3] };
+        }
+
+        function cmpText(a, b) {
+            return a.localeCompare(b, 'es', { sensitivity: 'base', numeric: true });
+        }
+
+        function cmpRuta(a, b) {
+            const pa = routeParts(a.ruta), pb = routeParts(b.ruta);
+            return cmpText(pa.z, pb.z) || (pa.n - pb.n) || cmpText(pa.rest, pb.rest);
+        }
+
+        function cmpDk(a, b) {
+            return cmpText(plainKey(a.dk), plainKey(b.dk));
+        }
+
+        function cmpChofer(a, b) {
+            return cmpText(plainKey(a.chofer), plainKey(b.chofer));
+        }
+
+        // Los vacíos (sin ruta / sin dock / sin chófer) van siempre al final
+        function sortedRows(filas) {
+            const key = ingresosSort.key;
+            const dir = ingresosSort.dir;
+            const field = key;
+            const main = key === 'ruta' ? cmpRuta : key === 'dk' ? cmpDk : cmpChofer;
+            const rows = filas.map((f, idx) => ({ f, idx }));
+            rows.sort((x, y) => {
+                const ex = !String(x.f[field] || '').trim();
+                const ey = !String(y.f[field] || '').trim();
+                if (ex !== ey) return ex ? 1 : -1;
+                const r = ex ? 0 : main(x.f, y.f) * dir;
+                return r || cmpRuta(x.f, y.f) || cmpChofer(x.f, y.f) || (x.idx - y.idx);
+            });
+            return rows;
+        }
+
+        function setIngresosSort(key) {
+            if (ingresosSort.key === key) ingresosSort.dir = -ingresosSort.dir;
+            else ingresosSort = { key, dir: 1 };
+            try { localStorage.setItem(INGRESOS_SORT_KEY, JSON.stringify(ingresosSort)); } catch (_) {}
+            renderIngresos(true);
         }
 
         function updateIngresosMenuSub() {
@@ -1858,15 +1953,15 @@
             if (!el) return;
             const total = citadosData.filas.length;
             if (total === 0) {
-                el.textContent = 'Lista de citados y presentes';
+                el.textContent = 'Lista del día y presentes';
             } else {
                 const pres = citadosData.filas.filter(f => f.presente).length;
-                el.textContent = `Hoy: ${pres} presentes de ${total} citados`;
+                el.textContent = `Hoy: ${pres} presentes de ${total}`;
             }
         }
 
         function onEnterIngresos() {
-            renderIngresos();
+            renderIngresos(true);
             fetchListas(true);
             stopIngresosPoll();
             ingresosTimer = setInterval(() => fetchListas(false), 30000);
@@ -1879,53 +1974,99 @@
             }
         }
 
-        async function applyPendingPresence(cit) {
+        async function applyPendingPresence(cit, depo) {
             try {
-                const pend = (await qAll()).filter(i => String(i.id).startsWith('pres:'));
+                const today = getTodayKey();
+                const pend = (await qAll()).filter(i =>
+                    String(i.id).startsWith('ing-') && i.payload && i.payload.depo === depo && i.payload.fecha === today);
                 pend.forEach(p => {
                     const f = cit.filas.find(x => x.k === p.payload.k);
-                    if (f) {
-                        f.presente = !!p.payload.valor;
-                        f.hora = p.payload.valor ? String(p.payload.hora || '').slice(0, 5) : '';
+                    if (!f) return;
+                    if (typeof p.payload.presente === 'boolean') {
+                        f.presente = p.payload.presente;
+                        f.hora = f.presente ? String(p.payload.hora || '').slice(0, 5) : '';
                         f.operador = p.payload.operador || '';
                     }
+                    if (typeof p.payload.obs === 'string') f.obs = p.payload.obs;
                 });
             } catch (_) {}
+        }
+
+        function ingresoPayload(f, extra) {
+            const [fecha, hora] = getFormattedNow().split(' ');
+            return Object.assign({
+                tipo: 'ingreso', depo: selectedDepot, fecha, hora,
+                k: f.k, ruta: f.ruta, dk: f.dk, chofer: f.chofer,
+                operador: activeOperator || ''
+            }, extra);
         }
 
         async function togglePresente(idx) {
             const f = citadosData.filas[idx];
             if (!f) return;
             const nuevo = !f.presente;
-            if (!nuevo && !confirm(`¿Quitar la presencia de ${f.c[0]}?`)) {
-                renderIngresos();
+            if (!nuevo && !confirm(`¿Quitar la presencia de ${f.chofer || f.ruta}?`)) {
+                renderIngresos(true);
                 return;
             }
-            const [fecha, hora] = getFormattedNow().split(' ');
+            const payload = ingresoPayload(f, { presente: nuevo });
             f.presente = nuevo;
-            f.hora = nuevo ? hora.slice(0, 5) : '';
+            f.hora = nuevo ? payload.hora.slice(0, 5) : '';
             f.operador = activeOperator || '';
             persistListsCache();
-            renderIngresos();
+            renderIngresos(true);
             updateIngresosMenuSub();
-            await syncEnqueue(`pres:${selectedDepot}:${fecha}:${f.k}`, {
-                tipo: 'presente', depo: selectedDepot, fecha, hora, c: f.c, k: f.k,
-                valor: nuevo, operador: activeOperator || ''
-            });
+            await syncEnqueue(`ing-p:${selectedDepot}:${payload.fecha}:${f.k}`, payload);
         }
 
-        function renderIngresos() {
-            const head = document.getElementById('ingresos-head');
+        // ----- Observación (lápiz) -----
+        function openObs(idx) {
+            const f = citadosData.filas[idx];
+            if (!f) return;
+            obsEditKey = f.k;
+            const t = document.getElementById('obs-modal-title');
+            if (t) t.textContent = `${f.ruta || 'Sin ruta'} · ${f.chofer || 'Sin chófer'}`;
+            const inp = document.getElementById('obsInput');
+            inp.value = f.obs || '';
+            updateObsCounter();
+            document.getElementById('obs-modal').classList.remove('hidden');
+            setTimeout(() => { try { inp.focus(); } catch (_) {} }, 50);
+        }
+
+        function updateObsCounter() {
+            const inp = document.getElementById('obsInput');
+            const c = document.getElementById('obs-counter');
+            if (inp && c) c.textContent = `${inp.value.length}/${OBS_MAX}`;
+        }
+
+        function closeObs() {
+            obsEditKey = null;
+            const m = document.getElementById('obs-modal');
+            if (m) m.classList.add('hidden');
+        }
+
+        async function saveObs(clear) {
+            const f = citadosData.filas.find(x => x.k === obsEditKey);
+            const inp = document.getElementById('obsInput');
+            const txt = clear ? '' : String(inp.value || '').replace(/\s+/g, ' ').trim().slice(0, OBS_MAX);
+            closeObs();
+            if (!f || txt === (f.obs || '')) return;
+            const payload = ingresoPayload(f, { obs: txt });
+            f.obs = txt;
+            persistListsCache();
+            renderIngresos(true);
+            await syncEnqueue(`ing-o:${selectedDepot}:${payload.fecha}:${f.k}`, payload);
+        }
+
+        function renderIngresos(force) {
             const body = document.getElementById('ingresos-body');
-            if (!head || !body) return;
+            if (!body) return;
 
             const filas = citadosData.filas;
-            const hdr = citadosData.headers;
-            const gridStyle = 'grid-template-columns: 1.7fr 1fr 1fr 3.4rem;';
-
-            head.setAttribute('style', gridStyle);
-            head.innerHTML = [0, 1, 2].map(i => `<span class="truncate">${escapeHtml(hdr[i] || '')}</span>`).join('') +
-                '<span class="text-center">Presente</span>';
+            const q = plainKey((document.getElementById('ingresosSearch') || {}).value || '');
+            const sig = JSON.stringify([filas, ingresosSort, q, listsStatus.ok, listsStatus.msg, selectedDepot, citadosData.actualizado]);
+            if (!force && sig === lastIngresosSig) return;
+            lastIngresosSig = sig;
 
             const pres = filas.filter(f => f.presente).length;
             const counter = document.getElementById('ingresos-counter');
@@ -1934,13 +2075,23 @@
             const sub = document.getElementById('ingresos-sub');
             if (sub) sub.textContent = `${selectedDepot || 'Sin depósito'} · ${listsStatus.msg}`;
 
+            ['ruta', 'dk', 'chofer'].forEach(k => {
+                const b = document.getElementById('sort-' + k);
+                if (!b) return;
+                const on = ingresosSort.key === k;
+                b.className = 'flex-1 py-2 rounded-lg border text-xs font-bold transition ' +
+                    (on ? 'bg-red-600 border-red-500 text-white' : 'bg-neutral-900 border-neutral-800 text-neutral-300');
+                const label = k === 'ruta' ? 'Ruta' : k === 'dk' ? 'DK' : 'Chófer';
+                b.textContent = on ? `${label} ${ingresosSort.dir === 1 ? '▲' : '▼'}` : label;
+            });
+
             const warn = document.getElementById('ingresos-warning');
             if (warn) {
                 let msg = '';
                 const hoy = citadosData.hoy || getTodayKey();
                 const act = String(citadosData.actualizado || '').substring(0, 10);
                 if (filas.length === 0) {
-                    msg = 'No hay lista de citados cargada para este depósito. Pedile al administrativo que pegue la lista de hoy en la planilla.';
+                    msg = 'No hay lista cargada para este depósito. Pedile al administrativo que cargue la lista de hoy en la planilla.';
                 } else if (act && act !== hoy) {
                     msg = `La lista fue cargada el ${fmtFechaCorta(act)}: puede estar desactualizada. Confirmá con el administrativo.`;
                 } else if (listsStatus.ok === false) {
@@ -1950,19 +2101,24 @@
                 warn.classList.toggle('hidden', !msg);
             }
 
-            const q = normalizeNameKey((document.getElementById('ingresosSearch') || {}).value || '');
             const rows = [];
-            filas.forEach((f, idx) => {
-                if (q && !normalizeNameKey(f.c.join(' ')).includes(q)) return;
+            sortedRows(filas).forEach(({ f, idx }) => {
+                if (q && !plainKey(`${f.ruta} ${f.dk} ${f.chofer} ${f.obs}`).includes(q)) return;
                 rows.push(`
-                    <div class="grid items-center gap-2 px-3 py-2.5 border-t border-neutral-800 text-xs ${f.presente ? 'bg-emerald-900/20' : ''}" style="${gridStyle}">
-                        <span class="font-bold text-white truncate">${escapeHtml(f.c[0])}</span>
-                        <span class="text-neutral-300 truncate">${escapeHtml(f.c[1])}</span>
-                        <span class="text-neutral-300 truncate">${escapeHtml(f.c[2])}</span>
+                    <div class="grid items-center gap-1.5 px-2.5 py-2 border-t border-neutral-800 text-xs ${f.presente ? 'bg-emerald-900/20' : ''}" style="${INGRESOS_GRID}">
+                        <span class="font-bold text-white truncate">${f.ruta ? escapeHtml(f.ruta) : '<span class="text-neutral-600 font-normal">—</span>'}</span>
+                        <span class="text-neutral-300 truncate">${f.dk ? escapeHtml(f.dk) : '<span class="text-neutral-600">—</span>'}</span>
+                        <div class="min-w-0">
+                            <span class="block text-neutral-100 leading-tight break-words">${f.chofer ? escapeHtml(f.chofer) : '<span class="text-neutral-600">Sin chófer</span>'}</span>
+                            ${f.obs ? `<span class="block text-[10px] text-amber-300 leading-tight break-words mt-0.5">${escapeHtml(f.obs)}</span>` : ''}
+                        </div>
                         <label class="flex flex-col items-center justify-center cursor-pointer">
                             <input type="checkbox" class="w-6 h-6 accent-red-600" ${f.presente ? 'checked' : ''} onchange="togglePresente(${idx})">
                             ${f.presente && f.hora ? `<span class="text-[9px] text-emerald-400 leading-none mt-0.5">${escapeHtml(f.hora)}</span>` : ''}
                         </label>
+                        <button type="button" onclick="openObs(${idx})" title="Observación" class="p-1.5 ${f.obs ? 'text-amber-400' : 'text-neutral-500'} hover:text-white">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
                     </div>
                 `);
             });
