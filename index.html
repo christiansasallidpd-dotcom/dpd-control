@@ -238,10 +238,12 @@
                         <span class="text-neutral-400 block">Envío a Drive</span>
                         <span id="sync-status-text" class="text-[11px] text-neutral-500">Verificando...</span>
                     </div>
-                    <button type="button" onclick="flushSyncQueue()" class="shrink-0 px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-xs font-semibold text-white rounded-lg transition">
+                    <button type="button" onclick="flushSyncQueue(true)" class="shrink-0 px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-xs font-semibold text-white rounded-lg transition">
                         <i class="fa-solid fa-paper-plane text-red-500 mr-1"></i> Reintentar
                     </button>
                 </div>
+
+                <div id="sync-pending-list" class="space-y-2"></div>
 
                 <div class="pt-3 border-t border-neutral-800 flex items-center justify-between gap-2">
                     <div class="text-xs">
@@ -294,6 +296,8 @@
 
                 <div id="drivers-list-box" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
             </div>
+
+            <p id="version-text" class="text-[10px] text-neutral-600 text-center pt-1"></p>
         </section>
 
         <!-- VISTA 1D: CONTROL DE INGRESOS -->
@@ -821,7 +825,7 @@
 
     <!-- LÓGICA JAVASCRIPT -->
     <script>
-        const CSV_STORAGE_KEY = 'dpd_argentina_csv_rows_by_day_v1';
+        const RECORDS_STORAGE_KEY = 'dpd_argentina_csv_rows_by_day_v1';
         const DEPOT_STORAGE_KEY = 'dpd_argentina_selected_depot_v1';
         const OPERATOR_STORAGE_KEY = 'dpd_argentina_active_operator_v1';
         const OPERATOR_CONFIRMED_KEY = 'dpd_argentina_operator_confirmed_v1';
@@ -843,7 +847,7 @@
         let collectionItems = [];
         let recordsByDate = {};
 
-        const MODULE_CSV_CONFIG = {
+        const MODULE_CONFIG = {
             dispatch: {
                 slug: 'control_de_despacho',
                 label: 'Control de despacho',
@@ -914,7 +918,7 @@
 
         function loadPersistedRecords() {
             try {
-                const raw = localStorage.getItem(CSV_STORAGE_KEY);
+                const raw = localStorage.getItem(RECORDS_STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && typeof parsed === 'object') {
@@ -926,7 +930,7 @@
 
         function persistRecords() {
             try {
-                localStorage.setItem(CSV_STORAGE_KEY, JSON.stringify(recordsByDate));
+                localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(recordsByDate));
             } catch (_) {}
             updateSummaryCounters();
         }
@@ -1147,6 +1151,7 @@
                 const url = `${SYNC_URL}?accion=listas&token=${encodeURIComponent(SYNC_TOKEN)}&depo=${encodeURIComponent(depo)}`;
                 const r = await fetch(url);
                 const j = await r.json();
+                if (j && j.version) { serverVersion = String(j.version); renderVersionText(); }
                 if (!j || !j.ok) throw new Error((j && j.error) || 'respuesta inválida');
 
                 const cit = {
@@ -1416,7 +1421,7 @@
             if (rows.length === 0) {
                 container.innerHTML = `
                     <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 text-center text-xs text-neutral-400">
-                        No hay registros de hoy (${today}) en <strong class="text-white">${escapeHtml(MODULE_CSV_CONFIG[activeRecordsModule].label)}</strong>.
+                        No hay registros de hoy (${today}) en <strong class="text-white">${escapeHtml(MODULE_CONFIG[activeRecordsModule].label)}</strong>.
                     </div>
                 `;
                 return;
@@ -1432,6 +1437,7 @@
                         <span>Paquetes: <strong class="text-red-400">${escapeHtml(r[8] || '0')}</strong></span>
                         <span>Paradas: <strong class="text-red-400">${escapeHtml(r[7] || '0')}</strong></span>
                         <span>Tour: <strong class="text-white">${escapeHtml(r[5] || '')}</strong></span>
+                        <span>Dock: <strong class="text-white">${escapeHtml(String(r[6] || '').replace(/^dock\s*/i, '') || '—')}</strong></span>
                         <span>Depo: <strong class="text-neutral-200">${escapeHtml(r[1] || '')}</strong></span>`;
                 } else if (flow === 'returns') {
                     stats = `
@@ -1472,11 +1478,6 @@
             const dCnt = (bucket.dispatch || []).length;
             const rCnt = (bucket.returns || []).length;
             const cCnt = (bucket.collections || []).length;
-
-            const csvEl = document.getElementById('csv-summary-text');
-            if (csvEl) {
-                csvEl.textContent = `${today} · Despacho: ${dCnt} · Devoluciones: ${rCnt} · Colectas: ${cCnt}`;
-            }
 
             const menuRecSub = document.getElementById('menu-records-sub');
             if (menuRecSub) {
@@ -1537,6 +1538,23 @@
                 rq.onerror = () => rej(rq.error);
             });
         }
+        // Actualiza un ítem de la cola dentro de una sola transacción.
+        // fn(actual) devuelve: 'delete' para borrarlo, un objeto para guardarlo, o null para no tocar nada.
+        async function qUpdate(id, fn) {
+            const db = await qdb();
+            return new Promise((res, rej) => {
+                const tx = db.transaction('q', 'readwrite');
+                const st = tx.objectStore('q');
+                const g = st.get(id);
+                g.onsuccess = () => {
+                    const out = fn(g.result || null);
+                    if (out === 'delete') st.delete(id);
+                    else if (out) st.put(out);
+                };
+                tx.oncomplete = () => res();
+                tx.onerror = () => rej(tx.error);
+            });
+        }
         const qPut = item => idbPut('q', item);
         const qDel = id => idbDel('q', id);
         const qAll = () => idbAll('q');
@@ -1552,17 +1570,26 @@
 
         let lastSyncOk = '';
         async function syncEnqueue(id, payload) {
-            try { await qPut({ id, payload, fails: 0 }); } catch (_) {}
+            try { await qPut({ id, payload, fails: 0, nextTry: 0, ver: Date.now() + '-' + Math.random().toString(36).slice(2) }); } catch (_) {}
             updateSyncStatus();
             flushSyncQueue();
         }
 
         let syncFlushing = false;
         let syncAgain = false;
-        async function flushSyncQueue() {
+        let syncForce = false;
+        let SYNC_TIMEOUT_MS = 45000;
+
+        // Espera entre reintentos de un ítem con error: 30 s, 1 min, 2 min... hasta 30 min
+        function syncBackoff(fails) {
+            return Math.min(30 * 60000, 30000 * Math.pow(2, Math.max(0, fails - 1)));
+        }
+
+        async function flushSyncQueue(force) {
             if (!navigator.onLine) return;
-            if (syncFlushing) { syncAgain = true; return; }
+            if (syncFlushing) { syncAgain = true; if (force === true) syncForce = true; return; }
             syncFlushing = true;
+            if (force === true) syncForce = true;
             try {
                 do {
                     syncAgain = false;
@@ -1570,34 +1597,114 @@
                 } while (syncAgain);
             } finally {
                 syncFlushing = false;
+                syncForce = false;
                 updateSyncStatus();
             }
         }
+
+        // Registra un fallo sin pisar una versión más nueva del mismo registro
+        async function syncFail(it, msg) {
+            try {
+                await qUpdate(it.id, cur => {
+                    if (!cur) return null;
+                    if (cur.ver !== it.ver) { syncAgain = true; return null; }
+                    cur.fails = (cur.fails || 0) + 1;
+                    cur.lastError = String(msg).slice(0, 200);
+                    cur.nextTry = Date.now() + syncBackoff(cur.fails);
+                    return cur;
+                });
+            } catch (_) {}
+        }
+
         async function flushPass() {
-            {
-                for (const it of await qAll()) {
-                    try {
-                        const r = await fetch(SYNC_URL, {
-                            method: 'POST',
-                            body: JSON.stringify({ token: SYNC_TOKEN, ...it.payload })
-                        });
-                        const j = await r.json();
-                        if (!j.ok) {
-                            // Error del servidor (no de red): se cuenta y se sigue con el siguiente
-                            it.fails = (it.fails || 0) + 1;
-                            it.lastError = String(j.error || 'error');
-                            try { await qPut(it); } catch (_) {}
-                            continue;
-                        }
-                        await qDel(it.id);
-                        lastSyncOk = getFormattedNow().split(' ')[1].slice(0, 5);
-                    } catch (_) { return; }
+            for (const it of await qAll()) {
+                if (!syncForce && it.nextTry && it.nextTry > Date.now()) continue;
+                let ctl = null, timer = null;
+                try {
+                    ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                    if (ctl) timer = setTimeout(() => ctl.abort(), SYNC_TIMEOUT_MS);
+                    const r = await fetch(SYNC_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ token: SYNC_TOKEN, ...it.payload }),
+                        signal: ctl ? ctl.signal : undefined
+                    });
+                    const txt = await r.text();
+                    let j = null;
+                    try { j = JSON.parse(txt); } catch (_) {}
+                    if (!j) { await syncFail(it, `Respuesta inválida del servidor (HTTP ${r.status})`); continue; }
+                    if (!j.ok) { await syncFail(it, String(j.error || 'error')); continue; }
+                    // Si el registro se volvió a editar mientras se enviaba, se conserva la versión nueva
+                    await qUpdate(it.id, cur => {
+                        if (cur && cur.ver !== it.ver) { syncAgain = true; return null; }
+                        return 'delete';
+                    });
+                    lastSyncOk = getFormattedNow().split(' ')[1].slice(0, 5);
+                } catch (err) {
+                    if (err && err.name === 'AbortError') {
+                        // Un registro que no responde no frena a los demás
+                        await syncFail(it, 'El servidor tardó más de 45 s en responder');
+                        continue;
+                    }
+                    return;   // sin conexión: se reintenta cuando vuelva
+                } finally {
+                    if (timer) clearTimeout(timer);
                 }
             }
         }
         window.addEventListener('online', () => { flushSyncQueue(); fetchListas(false); });
-        window.addEventListener('load', flushSyncQueue);
-        setInterval(flushSyncQueue, 60000);
+        window.addEventListener('load', () => flushSyncQueue());
+        setInterval(() => flushSyncQueue(), 60000);
+
+        const APP_VERSION = 'v5 · 23/12/2026';
+        let serverVersion = '';
+        function renderVersionText() {
+            const el = document.getElementById('version-text');
+            if (el) el.textContent = `App ${APP_VERSION} · Script ${serverVersion || 'sin verificar (se muestra al conectarse)'}`;
+        }
+
+        function syncItemLabel(it) {
+            const pl = it.payload || {};
+            if (pl.tipo === 'pdf') return 'PDF · ' + String(pl.nombre || '').replace(/^\d{8}_\d{6}-/, '').replace(/\.pdf$/i, '');
+            if (pl.tipo === 'row') return 'Registro · ' + String((pl.row && pl.row[3]) || '') + ' (' + String(pl.modulo || '') + ')';
+            if (pl.tipo === 'ingreso') return (typeof pl.presente === 'boolean' ? (pl.presente ? 'Presente' : 'Ausente') : 'Observación') + ' · ' + String(pl.chofer || pl.ruta || '');
+            return String(it.id);
+        }
+
+        function syncErrorText(e) {
+            const m = String(e || '');
+            if (m === 'ocupado') return 'Servidor ocupado, reintenta solo';
+            if (m === 'token') return 'Clave de la app incorrecta (token)';
+            return m;
+        }
+
+        function renderSyncPending(pending) {
+            const box = document.getElementById('sync-pending-list');
+            if (!box) return;
+            if (!pending.length) { box.innerHTML = ''; return; }
+            box.innerHTML = pending.map(it => {
+                const err = it.lastError ? `<div class="text-[10px] text-amber-400 break-words">Error: ${escapeHtml(syncErrorText(it.lastError))} · intentos: ${it.fails || 0}</div>` : '<div class="text-[10px] text-neutral-500">Esperando para enviar</div>';
+                const id = `decodeURIComponent('${encodeURIComponent(String(it.id)).replace(/'/g, '%27')}')`;
+                return `<div class="bg-neutral-950 border border-neutral-800 rounded-xl p-2.5 space-y-1.5">
+                    <div class="text-[11px] text-white font-semibold break-words">${escapeHtml(syncItemLabel(it))}</div>
+                    ${err}
+                    <div class="flex gap-2">
+                        <button type="button" onclick="syncRetryItem(${id})" class="flex-1 py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-[11px] font-semibold text-white rounded-lg">Reintentar</button>
+                        <button type="button" onclick="syncDiscardItem(${id})" class="flex-1 py-1.5 bg-neutral-900 hover:bg-neutral-800 border border-red-900/60 text-[11px] font-semibold text-red-400 rounded-lg">Descartar</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function syncRetryItem(id) {
+            try { await qUpdate(id, cur => cur ? Object.assign(cur, { nextTry: 0 }) : null); } catch (_) {}
+            flushSyncQueue(true);
+        }
+
+        async function syncDiscardItem(id) {
+            if (!confirm('¿Descartar este envío? El registro queda guardado en este celular, pero no se subirá a Drive ni a la planilla.')) return;
+            try { await qDel(id); } catch (_) {}
+            updateSyncStatus();
+        }
 
         async function updateSyncStatus() {
             let pending = [];
@@ -1618,10 +1725,12 @@
                     el.className = 'text-[11px] text-emerald-400';
                 } else {
                     const failed = pending.filter(p => (p.fails || 0) > 0).length;
-                    el.textContent = `${pending.length} registro${pending.length === 1 ? '' : 's'} pendiente${pending.length === 1 ? '' : 's'} de envío` + (failed ? ` (${failed} con error del servidor)` : '');
+                    el.textContent = `${pending.length} registro${pending.length === 1 ? '' : 's'} pendiente${pending.length === 1 ? '' : 's'} de envío` + (failed ? ` (${failed} con error)` : '');
                     el.className = 'text-[11px] text-amber-400';
                 }
             }
+            renderSyncPending(pending);
+            renderVersionText();
         }
         // ===== Fin sincronización =====
 
@@ -1665,7 +1774,7 @@
         }
 
         async function commitRecord(flowKey, rowValues, dateTimeStr) {
-            const cfg = MODULE_CSV_CONFIG[flowKey];
+            const cfg = MODULE_CONFIG[flowKey];
             if (!cfg) return;
             const dateKey = String(dateTimeStr || '').split(' ')[0] || getTodayKey();
             const bucket = ensureDateBucket(dateKey);
@@ -2144,22 +2253,12 @@
             return `${d || '00000000'}_${t || '000000'}`;
         }
 
-        function buildDailyCsvFileName(moduleSlug, dateKeyStr) {
-            const compactDay = String(dateKeyStr || getTodayKey()).replace(/[^0-9]/g, '');
-            return `${moduleSlug}-${compactDay}.csv`;
-        }
-
         function buildPdfFileName(dateTimeStr, moduleSlug, controllerName, tourCode, driverName) {
             const dt = getDateTimeCompact(dateTimeStr);
             const ctrl = sanitizeSlug(controllerName);
             const tour = sanitizeSlug(tourCode || 'ST');
             const driver = sanitizeSlug(driverName);
             return `${dt}-${moduleSlug}-${ctrl}-${tour}-${driver}.pdf`;
-        }
-
-        function escapeCsvCell(val) {
-            const s = String(val ?? '');
-            return `"${s.replace(/"/g, '""')}"`;
         }
 
         function navTo(viewId) {
