@@ -44,7 +44,7 @@
             </div>
             <div class="flex items-center gap-2">
                 <span id="sync-pill" class="hidden text-[10px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/40 rounded-full px-2 py-1"></span>
-                <button id="btn-home" onclick="navTo('menu')" title="Menú principal" class="hidden p-2 text-neutral-400 hover:text-white rounded-lg hover:bg-neutral-800 transition">
+                <button id="btn-home" onclick="navTo('menu')" title="Menú" class="hidden p-2 text-neutral-400 hover:text-white rounded-lg hover:bg-neutral-800 transition">
                     <i class="fa-solid fa-house text-lg"></i>
                 </button>
             </div>
@@ -54,8 +54,8 @@
     <!-- Main Container -->
     <main class="max-w-md mx-auto w-full flex-grow p-4">
 
-        <!-- VISTA 1: MENU PRINCIPAL -->
-        <section id="view-menu" class="space-y-5 py-3">
+        <!-- VISTA 0: INICIO (depósito y módulo general) -->
+        <section id="view-home" class="space-y-5 py-3">
             <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-5 shadow-xl space-y-4">
                 <div class="text-center">
                     <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-3 p-2 shadow-md border border-red-600/20">
@@ -67,11 +67,9 @@
                             <path d="M63,43 L88,29" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
                         </svg>
                     </div>
-                    <h2 class="text-xl font-bold text-white mb-1">Módulo de operaciones</h2>
-                    <p class="text-sm text-neutral-400">Seleccione el depósito y el operador del turno.</p>
+                    <h2 class="text-xl font-bold text-white mb-1">DPD Argentina</h2>
+                    <p class="text-sm text-neutral-400">Seleccione el depósito y el módulo.</p>
                 </div>
-
-                <!-- Selector Obligatorio de Depósito -->
                 <div class="pt-3 border-t border-neutral-800 text-left">
                     <label class="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-2">
                         <i class="fa-solid fa-warehouse text-red-500 mr-1"></i> Depósito operativo *
@@ -88,38 +86,103 @@
                     </div>
                     <p id="depot-warning" class="text-[11px] text-red-400 mt-1.5">Debe seleccionar DPD FDL o DEPO LOMAS para habilitar los módulos.</p>
                 </div>
+                <div id="home-notice" class="hidden bg-amber-600/15 border border-amber-500/40 text-amber-300 text-xs rounded-xl px-3 py-2 font-semibold"></div>
+            </div>
+            <div class="grid gap-3.5">
+                <button id="btn-open-operaciones" onclick="startLogin('operaciones')" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
+                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
+                        <i class="fa-solid fa-dolly text-2xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-white">Operaciones</span>
+                        <span class="block text-xs text-neutral-400">Despacho, devoluciones, colectas e ingresos</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
+                </button>
 
-                <!-- Nombre del Operador (Modo Edición con Confirmar / Modo Confirmado con Editar) -->
-                <div class="pt-3 border-t border-neutral-800 text-left">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label for="menuOperatorInput" class="block text-xs font-bold uppercase tracking-wider text-neutral-300">
-                            <i class="fa-solid fa-user-check text-red-500 mr-1"></i> Nombre del operador
+                <button id="btn-open-guardia" onclick="startLogin('guardia')" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
+                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
+                        <i class="fa-solid fa-shield-halved text-2xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-white">Guardia</span>
+                        <span class="block text-xs text-neutral-400">Ingresos a playa</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
+                </button>
+
+            </div>
+            <p class="text-[10px] text-neutral-600 text-center pt-1">Para ingresar necesitás tu operador y tu clave.</p>
+        </section>
+
+        <!-- VISTA 0B: INGRESO (operador y clave) -->
+        <section id="view-login" class="hidden space-y-5 py-3">
+            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-5 shadow-xl space-y-4">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-3 p-2 shadow-md border border-red-600/20">
+                        <svg viewBox="0 0 100 100" class="w-11 h-11" aria-label="Logo DPD">
+                            <polygon points="50,6 92,30 50,54 8,30" fill="#E30613"/>
+                            <polygon points="8,30 50,54 50,94 8,70" fill="#C80511"/>
+                            <polygon points="50,54 92,30 92,70 50,94" fill="#B0040E"/>
+                            <path d="M12,24 L50,46 L50,90" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M63,43 L88,29" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <h2 id="login-title" class="text-xl font-bold text-white mb-1">Módulo de operaciones</h2>
+                    <p id="login-depo" class="text-sm text-neutral-400"></p>
+                </div>
+                <form onsubmit="event.preventDefault(); doLogin();" class="space-y-3 text-left" autocomplete="off">
+                    <div>
+                        <label for="loginOperador" class="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
+                            <i class="fa-solid fa-user text-red-500 mr-1"></i> Operador
                         </label>
-                        <span id="operator-status-badge" class="text-[11px] text-neutral-500">Pendiente de confirmar</span>
+                        <input type="text" id="loginOperador" list="loginOperatorsDatalist" autocomplete="off" autocapitalize="words" placeholder="Elegir o escribir tu nombre..." class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 px-3.5 text-white text-sm placeholder-neutral-600 outline-none transition">
+                        <datalist id="loginOperatorsDatalist"></datalist>
+                        <p id="login-ops-status" class="text-[11px] text-neutral-500 mt-1"></p>
                     </div>
-
-                    <!-- Estado de edición -->
-                    <div id="operator-edit-box" class="flex gap-2">
-                        <input type="text" id="menuOperatorInput" list="operatorsDatalist" placeholder="Elegir o escribir operador..." class="flex-grow bg-neutral-950 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-2.5 px-3.5 text-white text-sm placeholder-neutral-600 outline-none transition">
-                        <button type="button" onclick="confirmOperator()" class="shrink-0 px-3.5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1.5">
-                            <i class="fa-solid fa-check"></i>
-                            <span>Confirmar</span>
-                        </button>
-                    </div>
-
-                    <!-- Estado confirmado -->
-                    <div id="operator-confirmed-box" class="hidden flex items-center justify-between gap-2 bg-neutral-950 border border-emerald-700/40 rounded-xl py-2.5 px-3.5">
-                        <div class="flex items-center space-x-2 min-w-0">
-                            <i class="fa-solid fa-circle-check text-emerald-400 text-sm shrink-0"></i>
-                            <span id="confirmed-operator-name" class="text-sm font-bold text-white truncate"></span>
+                    <div>
+                        <label for="loginClave" class="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
+                            <i class="fa-solid fa-key text-red-500 mr-1"></i> Clave
+                        </label>
+                        <div class="relative">
+                            <input type="password" id="loginClave" autocomplete="off" placeholder="Tu clave" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-3.5 pr-11 text-white text-sm placeholder-neutral-600 outline-none transition">
+                            <button type="button" onclick="toggleLoginClave()" title="Mostrar u ocultar" class="absolute right-0 top-0 h-full px-3.5 text-neutral-400 hover:text-white">
+                                <i id="login-eye" class="fa-solid fa-eye"></i>
+                            </button>
                         </div>
-                        <button type="button" onclick="editOperator()" class="shrink-0 px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-lg transition flex items-center space-x-1">
-                            <i class="fa-solid fa-pen text-red-400"></i>
-                            <span>Editar</span>
-                        </button>
                     </div>
+                    <p id="login-msg" class="text-xs text-amber-400 min-h-[1rem]"></p>
+                    <button type="submit" id="login-btn" class="w-full py-3 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl transition">Ingresar</button>
+                </form>
+                <button type="button" onclick="navTo('home')" class="w-full py-2.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-xl transition">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Volver
+                </button>
+            </div>
+        </section>
 
-                    <datalist id="operatorsDatalist"></datalist>
+        <!-- VISTA 0C: ERROR DE INGRESO -->
+        <section id="view-login-error" class="hidden space-y-5 py-3">
+            <div class="bg-neutral-900 border border-red-600/40 rounded-2xl p-5 shadow-xl space-y-4 text-center">
+                <div class="w-14 h-14 mx-auto rounded-full bg-red-600/15 border border-red-600/40 flex items-center justify-center">
+                    <i class="fa-solid fa-triangle-exclamation text-2xl text-red-500"></i>
+                </div>
+                <p id="login-error-text" class="text-sm text-white leading-relaxed"></p>
+                <button type="button" onclick="retryLogin()" class="w-full py-3 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl transition">Reintentar</button>
+                <button type="button" onclick="navTo('home')" class="w-full py-2.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-xl transition">Volver al inicio</button>
+            </div>
+        </section>
+
+        <!-- VISTA 1: MENÚ DE OPERACIONES -->
+        <section id="view-menu" class="hidden space-y-5 py-3">
+            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 shadow-xl">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <h2 class="text-lg font-bold text-white">Operaciones</h2>
+                        <p id="menu-session-line" class="text-[11px] text-neutral-400 truncate"></p>
+                    </div>
+                    <button type="button" onclick="logout()" class="shrink-0 px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-lg transition">
+                        <i class="fa-solid fa-right-from-bracket text-red-500 mr-1"></i> Cerrar sesión
+                    </button>
                 </div>
             </div>
 
@@ -193,6 +256,39 @@
             </div>
         </section>
 
+        <!-- VISTA 1G: MENÚ DE GUARDIA -->
+        <section id="view-guardia" class="hidden space-y-5 py-3">
+            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 shadow-xl">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <h2 class="text-lg font-bold text-white">Guardia</h2>
+                        <p id="guardia-session-line" class="text-[11px] text-neutral-400 truncate"></p>
+                    </div>
+                    <button type="button" onclick="logout()" class="shrink-0 px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-lg transition">
+                        <i class="fa-solid fa-right-from-bracket text-red-500 mr-1"></i> Cerrar sesión
+                    </button>
+                </div>
+            </div>
+            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 text-center space-y-2">
+                <i class="fa-solid fa-hammer text-3xl text-red-500"></i>
+                <p class="text-base font-bold text-white">Control de ingresos a playa</p>
+                <p class="text-xs text-neutral-400">Próximamente</p>
+            </div>
+            <div class="grid gap-3.5">
+                <button id="btn-guardia-options" onclick="openOptionsView()" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
+                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
+                        <i class="fa-solid fa-gear text-2xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-white">Opciones</span>
+                        <span class="block text-xs text-neutral-400">Sincronización y registros pendientes</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
+                </button>
+
+            </div>
+        </section>
+
         <!-- VISTA 1B: REGISTROS DEL DÍA -->
         <section id="view-records" class="hidden space-y-4 py-3 pb-8">
             <div class="flex items-center justify-between">
@@ -225,7 +321,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <h2 class="text-xl font-bold text-white">Opciones</h2>
-                    <p class="text-xs text-neutral-400">Sincronización y listados</p>
+                    <p class="text-xs text-neutral-400">Sincronización y registros pendientes</p>
                 </div>
                 <button onclick="navTo('menu')" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
                     <i class="fa-solid fa-arrow-left mr-1"></i> Volver
@@ -247,7 +343,7 @@
 
                 <div class="pt-3 border-t border-neutral-800 flex items-center justify-between gap-2">
                     <div class="text-xs">
-                        <span class="text-neutral-400 block">Listados (operadores y chóferes citados)</span>
+                        <span class="text-neutral-400 block">Lista de chóferes citados</span>
                         <span id="lists-status-text" class="text-[11px] text-neutral-500">Sin actualizar todavía</span>
                     </div>
                     <button type="button" onclick="refreshListsManual()" class="shrink-0 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-xs font-bold text-white rounded-lg transition flex items-center space-x-1.5">
@@ -257,44 +353,14 @@
                 </div>
             </div>
 
-            <!-- Listado de Operadores -->
-            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 space-y-3">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-red-500">
-                        <i class="fa-solid fa-user-tie mr-1"></i> Listado de operadores
-                    </h3>
-                    <span id="operators-count-badge" class="text-[11px] bg-neutral-800 text-neutral-300 px-2 py-0.5 rounded-full font-semibold">0</span>
+            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 flex items-center justify-between gap-2">
+                <div class="text-xs min-w-0">
+                    <span class="text-neutral-400 block">Sesión</span>
+                    <span id="options-session-text" class="text-[11px] text-neutral-500 block truncate"></span>
                 </div>
-                <p class="text-[11px] text-neutral-500">El listado viene de la planilla central. Si falta alguien podés sumarlo aquí (solo en este celular, por hoy).</p>
-
-                <div class="flex gap-2">
-                    <input type="text" id="newOperatorInput" placeholder="Nombre del operador..." class="flex-grow bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2 px-3 text-white text-sm placeholder-neutral-600 outline-none">
-                    <button type="button" onclick="addOperatorManual()" class="px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl transition shrink-0">
-                        <i class="fa-solid fa-plus"></i>
-                    </button>
-                </div>
-
-                <div id="operators-list-box" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
-            </div>
-
-            <!-- Listado de Chóferes citados -->
-            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 space-y-3">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-red-500">
-                        <i class="fa-solid fa-id-card mr-1"></i> Chóferes citados de hoy
-                    </h3>
-                    <span id="drivers-count-badge" class="text-[11px] bg-neutral-800 text-neutral-300 px-2 py-0.5 rounded-full font-semibold">0</span>
-                </div>
-                <p class="text-[11px] text-neutral-500">Es la lista que el administrativo carga cada día. Si ingresás un chófer que no figura, se suma aquí solo en este celular, por hoy.</p>
-
-                <div class="flex gap-2">
-                    <input type="text" id="newDriverInput" placeholder="Nombre del chófer..." class="flex-grow bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2 px-3 text-white text-sm placeholder-neutral-600 outline-none">
-                    <button type="button" onclick="addDriverManual()" class="px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl transition shrink-0">
-                        <i class="fa-solid fa-plus"></i>
-                    </button>
-                </div>
-
-                <div id="drivers-list-box" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+                <button type="button" onclick="logout()" class="shrink-0 px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-xs font-semibold text-white rounded-lg transition">
+                    <i class="fa-solid fa-right-from-bracket text-red-500 mr-1"></i> Cerrar sesión
+                </button>
             </div>
 
             <p id="version-text" class="text-[10px] text-neutral-600 text-center pt-1"></p>
@@ -787,6 +853,7 @@
         </section>
 
         <datalist id="driversDatalist"></datalist>
+        <datalist id="operatorsDatalist"></datalist>
     </main>
 
     <!-- Vista previa de PDF -->
@@ -833,7 +900,7 @@
         const DRIVERS_LIST_KEY = 'dpd_argentina_drivers_list_v1';
         const VALID_DEPOTS = ['DPD FDL', 'DEPO LOMAS'];
 
-        let currentView = 'menu';
+        let currentView = 'home';
         let activeFlow = 'dispatch';
         let activeRecordsModule = 'dispatch';
         let selectedDepot = '';
@@ -866,7 +933,11 @@
         };
 
         const VIEW_SUBTITLES = {
-            'menu': 'Menú principal',
+            'home': 'Inicio',
+            'login': 'Ingreso',
+            'login-error': 'Ingreso',
+            'guardia': 'Guardia',
+            'menu': 'Operaciones',
             'records': 'Registros del día',
             'options': 'Opciones',
             'dispatch-mode': 'Control de despacho',
@@ -884,7 +955,7 @@
             loadPersistedRecords();
             loadPersistedLists();
             loadPersistedDepot();
-            loadPersistedOperator();
+            loadSession();
             updateAllDateTimes();
             initSignatureCanvas();
             applyOperatorPrefill();
@@ -899,6 +970,8 @@
             fetchListas(false);
             flushSyncQueue();
             setInterval(() => fetchListas(false), 300000);
+            renderSessionUI();
+            navTo(menuTargetView());
         };
 
         function getTodayKey() {
@@ -935,13 +1008,13 @@
             updateSummaryCounters();
         }
 
-        // ===== Listados: operadores y choferes citados (desde la planilla central) =====
-        const LISTS_CACHE_KEY = 'dpd_lists_cache_v2';
+        // ===== Listados: choferes citados (desde la planilla central) y sugerencias =====
+        const LISTS_CACHE_KEY = 'dpd_lists_cache_v3';
         const EXTRAS_KEY = 'dpd_extras_v2';
         let operatorsServer = [];
-        let listsCache = { fechaLocal: '', operadores: [], citados: {} };
+        let listsCache = { fechaLocal: '', citados: {} };
         let citadosData = { filas: [], actualizado: '', hoy: '', fetchedAt: 0 };
-        let extras = { date: '', ops: [], drivers: [] };
+        let extras = { date: '', drivers: [] };
         let listsStatus = { ok: null, msg: 'Sin actualizar todavía', at: '' };
         let listsFetching = false;
         let listsFetchingDepo = '';
@@ -972,8 +1045,7 @@
                     if (parsed && parsed.date === today) extras = parsed;
                 }
             } catch (_) {}
-            if (!extras || extras.date !== today) extras = { date: today, ops: [], drivers: [] };
-            if (!Array.isArray(extras.ops)) extras.ops = [];
+            if (!extras || extras.date !== today) extras = { date: today, drivers: [] };
             if (!Array.isArray(extras.drivers)) extras.drivers = [];
 
             try {
@@ -982,7 +1054,6 @@
                     const c = JSON.parse(rawC);
                     if (c && c.fechaLocal === today) {
                         listsCache = c;
-                        operatorsServer = Array.isArray(c.operadores) ? c.operadores : [];
                     }
                 }
             } catch (_) {}
@@ -1010,7 +1081,6 @@
                 if (!map.has(k)) map.set(k, clean);
             };
             operatorsServer.forEach(n => add(ops, n));
-            extras.ops.forEach(n => add(ops, n));
             citadosData.filas.forEach(f => add(drs, f.chofer));
             extras.drivers.forEach(n => add(drs, n));
 
@@ -1026,24 +1096,14 @@
         function addExtra(kind, rawName) {
             const clean = cleanName(rawName);
             if (clean.length < 2) return false;
-            const list = kind === 'ops' ? operatorsList : driversList;
+            if (kind !== 'drivers') return false;
             const k = normalizeNameKey(clean);
-            if (list.some(n => normalizeNameKey(n) === k)) return false;
+            if (driversList.some(n => normalizeNameKey(n) === k)) return false;
             extras.date = getTodayKey();
-            (kind === 'ops' ? extras.ops : extras.drivers).push(clean);
+            extras.drivers.push(clean);
             persistExtras();
             recomposeLists();
             return true;
-        }
-
-        function isExtraName(kind, name) {
-            const k = normalizeNameKey(name);
-            const arr = kind === 'ops' ? extras.ops : extras.drivers;
-            const server = kind === 'ops'
-                ? operatorsServer
-                : citadosData.filas.map(f => f.chofer);
-            const inServer = server.some(n => normalizeNameKey(n) === k);
-            return !inServer && arr.some(n => normalizeNameKey(n) === k);
         }
 
         function renderListsUI() {
@@ -1054,35 +1114,6 @@
             }
             if (drDatalist) {
                 drDatalist.innerHTML = driversList.map(dr => `<option value="${escapeHtml(dr)}"></option>`).join('');
-            }
-
-            const opBadge = document.getElementById('operators-count-badge');
-            const drBadge = document.getElementById('drivers-count-badge');
-            if (opBadge) opBadge.textContent = String(operatorsList.length);
-            if (drBadge) drBadge.textContent = String(driversList.length);
-
-            const rowHtml = (name, idx, kind) => {
-                const extra = isExtraName(kind, name);
-                const fn = kind === 'ops' ? 'removeOperatorAt' : 'removeDriverAt';
-                return `
-                    <div class="flex items-center justify-between bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-1.5 text-xs">
-                        <span class="text-white font-medium truncate pr-2">${escapeHtml(name)}${extra ? ' <span class="text-[10px] text-amber-400 font-normal">· agregado aquí</span>' : ''}</span>
-                        ${extra ? `<button type="button" onclick="${fn}(${idx})" class="text-neutral-500 hover:text-red-500 p-1 transition" title="Quitar"><i class="fa-solid fa-xmark"></i></button>` : ''}
-                    </div>
-                `;
-            };
-
-            const opBox = document.getElementById('operators-list-box');
-            if (opBox) {
-                opBox.innerHTML = operatorsList.length === 0
-                    ? `<p class="text-xs text-neutral-500 py-1">Sin operadores cargados.</p>`
-                    : operatorsList.map((n, i) => rowHtml(n, i, 'ops')).join('');
-            }
-            const drBox = document.getElementById('drivers-list-box');
-            if (drBox) {
-                drBox.innerHTML = driversList.length === 0
-                    ? `<p class="text-xs text-neutral-500 py-1">Sin chóferes citados cargados para hoy.</p>`
-                    : driversList.map((n, i) => rowHtml(n, i, 'drivers')).join('');
             }
             updateListsStatusUI();
         }
@@ -1098,47 +1129,13 @@
                     : 'text-[11px] text-neutral-500';
         }
 
-        async function addOperatorManual() {
-            const input = document.getElementById('newOperatorInput');
-            if (!input) return;
-            const val = input.value.trim();
-            if (addExtra('ops', val) && !activeOperator) setActiveOperator(val);
-            input.value = '';
-            input.focus();
-        }
-
-        async function removeOperatorAt(idx) {
-            const name = operatorsList[idx];
-            if (name === undefined || !isExtraName('ops', name)) return;
-            const k = normalizeNameKey(name);
-            extras.ops = extras.ops.filter(n => normalizeNameKey(n) !== k);
-            persistExtras();
-            recomposeLists();
-        }
-
-        async function addDriverManual() {
-            const input = document.getElementById('newDriverInput');
-            if (!input) return;
-            addExtra('drivers', input.value);
-            input.value = '';
-            input.focus();
-        }
-
-        async function removeDriverAt(idx) {
-            const name = driversList[idx];
-            if (name === undefined || !isExtraName('drivers', name)) return;
-            const k = normalizeNameKey(name);
-            extras.drivers = extras.drivers.filter(n => normalizeNameKey(n) !== k);
-            persistExtras();
-            recomposeLists();
-        }
-
         async function autoRegisterDriver(driverName) {
             addExtra('drivers', driverName);
         }
 
         async function fetchListas(manual) {
             const depo = selectedDepot || '';
+            if (!session || sessionExpired) return;
             if (listsFetching && listsFetchingDepo === depo) return;
             if (!navigator.onLine) {
                 listsStatus = { ok: false, msg: 'Sin conexión: se usa el último listado guardado', at: '' };
@@ -1148,10 +1145,11 @@
             listsFetching = true;
             listsFetchingDepo = depo;
             try {
-                const url = `${SYNC_URL}?accion=listas&token=${encodeURIComponent(SYNC_TOKEN)}&depo=${encodeURIComponent(depo)}`;
+                const url = `${SYNC_URL}?accion=listas&token=${encodeURIComponent(SYNC_TOKEN)}&sesion=${encodeURIComponent(session.sesion)}&depo=${encodeURIComponent(depo)}`;
                 const r = await fetch(url);
                 const j = await r.json();
                 if (j && j.version) { serverVersion = String(j.version); renderVersionText(); }
+                if (j && !j.ok && j.error === 'sesion') { onSessionRejected(); return; }
                 if (!j || !j.ok) throw new Error((j && j.error) || 'respuesta inválida');
 
                 const cit = {
@@ -1168,10 +1166,8 @@
                 await applyPendingPresence(cit, depo);
 
                 const today = getTodayKey();
-                if (listsCache.fechaLocal !== today) listsCache = { fechaLocal: today, operadores: [], citados: {} };
-                listsCache.operadores = j.operadores || [];
+                if (listsCache.fechaLocal !== today) listsCache = { fechaLocal: today, citados: {} };
                 listsCache.citados[depo || '_'] = cit;
-                operatorsServer = listsCache.operadores;
                 persistListsCache();
 
                 const now = getFormattedNow().split(' ')[1].slice(0, 5);
@@ -1195,6 +1191,276 @@
         }
         // ===== Fin listados =====
 
+        // ===== Acceso: depósito, módulo general, operador y clave =====
+        const SESSION_KEY = 'dpd_session_v2';
+        const LOGIN_OPS_KEY = 'dpd_login_ops_v1';
+        const LOGIN_TIMEOUT_MS = 20000;
+        const MODULO_LABEL = { operaciones: 'Módulo de operaciones', guardia: 'Módulo de guardia' };
+        const FORM_VIEWS = ['dispatch-form', 'dispatch-advanced', 'returns-form', 'returns-advanced', 'collections-form', 'signature'];
+        const CONTROLLER_FIELDS = ['controllerName', 'retControllerName', 'colControllerName'];
+        let session = null;            // { sesion, operador, modulo, depo, vence }
+        let sessionExpired = false;    // el servidor rechazó la sesión: hay que volver a ingresar
+        let loginModulo = 'operaciones';
+        let loginOpsCache = {};        // { operaciones: [...], guardia: [...] } (solo nombres)
+        let loginBusy = false;
+        let homeNotice = '';
+
+        function loadSession() {
+            try {
+                const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+                if (s && s.sesion && s.operador && s.vence && MODULO_LABEL[s.modulo]) session = s;
+            } catch (_) {}
+            try {
+                const o = JSON.parse(localStorage.getItem(LOGIN_OPS_KEY) || 'null');
+                if (o && typeof o === 'object') loginOpsCache = o;
+            } catch (_) {}
+            if (session) setActiveOperator(session.operador);
+            syncOperatorSuggestions();
+        }
+
+        function saveSession() {
+            try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (_) {}
+        }
+
+        // Vigente: sin señal se sigue trabajando aunque haya pasado la hora; con señal manda el servidor
+        function sessionAlive() {
+            if (!session || sessionExpired) return false;
+            return Number(session.vence) > Date.now() || !navigator.onLine;
+        }
+
+        function menuTargetView() {
+            if (!sessionAlive()) return 'home';
+            return session.modulo === 'guardia' ? 'guardia' : 'menu';
+        }
+
+        function requireSession() {
+            if (sessionAlive()) return true;
+            navTo('home');
+            return false;
+        }
+
+        // El servidor no aceptó la sesión (venció, baja del operador, cambio de clave)
+        function onSessionRejected() {
+            if (sessionExpired) return;
+            sessionExpired = true;
+            homeNotice = 'Tu sesión venció. Volvé a ingresar con tu operador y clave. Los registros pendientes se envían al iniciar sesión.';
+            updateSyncStatus();
+            if (!FORM_VIEWS.includes(currentView) && currentView !== 'home' && currentView !== 'login' && currentView !== 'login-error') {
+                navTo('home');
+            }
+        }
+
+        function syncOperatorSuggestions() {
+            const all = [];
+            Object.keys(loginOpsCache).forEach(m => (loginOpsCache[m] || []).forEach(n => all.push(n)));
+            if (session) all.push(session.operador);
+            operatorsServer = all;
+            recomposeLists();
+        }
+
+        function fmtHora(ms) {
+            const d = new Date(Number(ms));
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function renderSessionUI() {
+            const line = session ? `Operador: ${session.operador} · Depósito: ${selectedDepot || session.depo || '-'}` : '';
+            ['menu-session-line', 'guardia-session-line'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = line;
+            });
+            const o = document.getElementById('options-session-text');
+            if (o) {
+                o.textContent = session
+                    ? `${session.operador} · ${MODULO_LABEL[session.modulo]} · ${selectedDepot || ''} · la sesión vence a las ${fmtHora(session.vence)}`
+                    : 'Sin sesión iniciada';
+            }
+        }
+
+        function renderHomeUI() {
+            const n = document.getElementById('home-notice');
+            if (n) {
+                n.textContent = homeNotice;
+                n.classList.toggle('hidden', !homeNotice);
+            }
+        }
+
+        // ---- Ingreso ----
+        function startLogin(modulo) {
+            if (!VALID_DEPOTS.includes(selectedDepot)) {
+                alert('Seleccione primero en qué depósito está operando: DPD FDL o DEPO LOMAS.');
+                return;
+            }
+            loginModulo = modulo;
+            homeNotice = '';
+            const t = document.getElementById('login-title');
+            if (t) t.textContent = MODULO_LABEL[modulo];
+            const d = document.getElementById('login-depo');
+            if (d) d.textContent = `Depósito: ${selectedDepot}`;
+            const op = document.getElementById('loginOperador');
+            const cl = document.getElementById('loginClave');
+            if (op) op.value = '';
+            if (cl) { cl.value = ''; cl.type = 'password'; }
+            setLoginMsg('');
+            setLoginBusy(false);
+            fillLoginDatalist(modulo);
+            navTo('login');
+            loadLoginOperators(modulo);
+        }
+
+        function fillLoginDatalist(modulo) {
+            const dl = document.getElementById('loginOperatorsDatalist');
+            if (dl) dl.innerHTML = (loginOpsCache[modulo] || []).map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+        }
+
+        async function loadLoginOperators(modulo) {
+            const st = document.getElementById('login-ops-status');
+            if (!navigator.onLine) {
+                if (st) st.textContent = 'Sin conexión: se necesita señal para ingresar.';
+                return;
+            }
+            if (st) st.textContent = 'Cargando operadores...';
+            try {
+                const r = await fetch(`${SYNC_URL}?accion=operadores&token=${encodeURIComponent(SYNC_TOKEN)}&modulo=${encodeURIComponent(modulo)}`);
+                const j = await r.json();
+                if (j && j.version) { serverVersion = String(j.version); renderVersionText(); }
+                if (!j || !j.ok) throw new Error((j && j.error) || 'respuesta inválida');
+                loginOpsCache[modulo] = Array.isArray(j.operadores) ? j.operadores : [];
+                try { localStorage.setItem(LOGIN_OPS_KEY, JSON.stringify(loginOpsCache)); } catch (_) {}
+                if (loginModulo === modulo) fillLoginDatalist(modulo);
+                syncOperatorSuggestions();
+                if (st) st.textContent = '';
+            } catch (_) {
+                if (st) st.textContent = 'No se pudo cargar la lista de operadores. Igual podés escribir tu nombre.';
+            }
+        }
+
+        function setLoginMsg(text) {
+            const el = document.getElementById('login-msg');
+            if (el) el.textContent = text || '';
+        }
+
+        function setLoginBusy(busy) {
+            loginBusy = busy;
+            const b = document.getElementById('login-btn');
+            if (b) {
+                b.disabled = busy;
+                b.textContent = busy ? 'Verificando...' : 'Ingresar';
+                b.classList.toggle('opacity-60', busy);
+            }
+        }
+
+        function toggleLoginClave() {
+            const cl = document.getElementById('loginClave');
+            const eye = document.getElementById('login-eye');
+            if (!cl) return;
+            const show = cl.type === 'password';
+            cl.type = show ? 'text' : 'password';
+            if (eye) eye.className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+        }
+
+        async function doLogin() {
+            if (loginBusy) return;
+            const opEl = document.getElementById('loginOperador');
+            const clEl = document.getElementById('loginClave');
+            const operador = String(opEl ? opEl.value : '').replace(/\s+/g, ' ').trim();
+            const clave = String(clEl ? clEl.value : '').trim();
+            if (!operador || !clave) { setLoginMsg('Ingresá tu operador y tu clave.'); return; }
+            if (!navigator.onLine) { showLoginError('red'); return; }
+            setLoginMsg('');
+            setLoginBusy(true);
+            const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = ctl ? setTimeout(() => ctl.abort(), LOGIN_TIMEOUT_MS) : null;
+            try {
+                const r = await fetch(SYNC_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ token: SYNC_TOKEN, tipo: 'login', operador, clave, modulo: loginModulo }),
+                    signal: ctl ? ctl.signal : undefined
+                });
+                let j = null;
+                try { j = JSON.parse(await r.text()); } catch (_) {}
+                if (!j) { showLoginError('red'); return; }
+                if (!j.ok) { showLoginError(j.error || 'error', j); return; }
+
+                const prev = activeOperator;
+                session = {
+                    sesion: String(j.sesion),
+                    operador: String(j.operador || operador),
+                    modulo: loginModulo,
+                    depo: selectedDepot,
+                    vence: Number(j.vence) || (Date.now() + 12 * 3600000)
+                };
+                sessionExpired = false;
+                homeNotice = '';
+                saveSession();
+                if (clEl) clEl.value = '';
+                if (!editCtx && prev && prev !== session.operador) {
+                    CONTROLLER_FIELDS.forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el && el.value.trim() === prev) el.value = '';
+                    });
+                }
+                setActiveOperator(session.operador);
+                syncOperatorSuggestions();
+                navTo('menu');
+                flushSyncQueue(true);
+                fetchListas(false);
+            } catch (_) {
+                showLoginError('red');
+            } finally {
+                if (timer) clearTimeout(timer);
+                setLoginBusy(false);
+            }
+        }
+
+        function showLoginError(code, j) {
+            const MSG = {
+                credenciales: 'Has introducido un usuario o clave incorrecta. Consulta tu usuario y contraseña asignado con el administrador o intenta nuevamente.',
+                bloqueado: `Demasiados intentos fallidos: tu usuario quedó bloqueado por ${(j && j.minutos) || 10} minutos. Consulta con el administrador o intenta más tarde.`,
+                permiso: 'Tu usuario no tiene permiso para este módulo. Consulta con el administrador.',
+                red: 'No se pudo conectar con el servidor. Revisa la señal e intenta nuevamente.',
+                token: 'La aplicación está desactualizada. Cerrá y volvé a abrirla, o consulta con el administrador.'
+            };
+            const el = document.getElementById('login-error-text');
+            if (el) el.textContent = MSG[code] || `No se pudo iniciar sesión (${code}). Intenta nuevamente o consulta con el administrador.`;
+            navTo('login-error');
+        }
+
+        // "Reintentar": vuelve a la pantalla de ingreso conservando el operador y vaciando la clave
+        function retryLogin() {
+            const cl = document.getElementById('loginClave');
+            if (cl) { cl.value = ''; cl.type = 'password'; }
+            const eye = document.getElementById('login-eye');
+            if (eye) eye.className = 'fa-solid fa-eye';
+            setLoginMsg('');
+            setLoginBusy(false);
+            navTo('login');
+            if (cl) cl.focus();
+        }
+
+        async function logout() {
+            let pend = 0;
+            try { pend = (await qAll()).length; } catch (_) {}
+            const extra = pend ? `\n\nHay ${pend} envío${pend === 1 ? '' : 's'} pendiente${pend === 1 ? '' : 's'}: se enviarán cuando alguien inicie sesión con conexión.` : '';
+            if (!confirm('¿Cerrar sesión?' + extra)) return;
+            session = null;
+            sessionExpired = false;
+            homeNotice = '';
+            try {
+                localStorage.removeItem(SESSION_KEY);
+                localStorage.removeItem(OPERATOR_STORAGE_KEY);
+            } catch (_) {}
+            activeOperator = '';
+            if (!editCtx) {
+                CONTROLLER_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+                validateDispatchForm(); validateReturnsForm(); validateCollectionsForm();
+            }
+            renderSessionUI();
+            updateSyncStatus();
+            navTo('home');
+        }
+        // ===== Fin acceso =====
+
         function loadPersistedDepot() {
             try {
                 const saved = localStorage.getItem(DEPOT_STORAGE_KEY);
@@ -1214,74 +1480,6 @@
             renderDepotUI();
             recomposeLists();
             fetchListas(false);
-        }
-
-        function loadPersistedOperator() {
-            try {
-                const savedOp = localStorage.getItem(OPERATOR_STORAGE_KEY);
-                const savedConf = localStorage.getItem(OPERATOR_CONFIRMED_KEY);
-                if (savedOp) activeOperator = savedOp;
-                isOperatorConfirmed = savedConf === 'true' && Boolean(activeOperator);
-            } catch (_) {}
-            renderOperatorUI();
-        }
-
-        function confirmOperator() {
-            const input = document.getElementById('menuOperatorInput');
-            const name = String(input ? input.value : '').replace(/\s+/g, ' ').trim();
-            if (name.length < 2) {
-                alert('Ingresá o seleccioná el nombre del operador antes de confirmar.');
-                if (input) input.focus();
-                return;
-            }
-            activeOperator = name;
-            isOperatorConfirmed = true;
-            addExtra('ops', name);
-            try {
-                localStorage.setItem(OPERATOR_STORAGE_KEY, activeOperator);
-                localStorage.setItem(OPERATOR_CONFIRMED_KEY, 'true');
-            } catch (_) {}
-            renderOperatorUI();
-            applyOperatorPrefill();
-        }
-
-        function editOperator() {
-            isOperatorConfirmed = false;
-            try {
-                localStorage.setItem(OPERATOR_CONFIRMED_KEY, 'false');
-            } catch (_) {}
-            renderOperatorUI();
-            const input = document.getElementById('menuOperatorInput');
-            if (input) {
-                input.value = activeOperator;
-                input.focus();
-            }
-        }
-
-        function renderOperatorUI() {
-            const editBox = document.getElementById('operator-edit-box');
-            const confBox = document.getElementById('operator-confirmed-box');
-            const confName = document.getElementById('confirmed-operator-name');
-            const badge = document.getElementById('operator-status-badge');
-            const input = document.getElementById('menuOperatorInput');
-
-            if (isOperatorConfirmed && activeOperator) {
-                if (editBox) editBox.classList.add('hidden');
-                if (confBox) confBox.classList.remove('hidden');
-                if (confName) confName.textContent = activeOperator;
-                if (badge) {
-                    badge.textContent = 'Confirmado';
-                    badge.className = 'text-[11px] text-emerald-400 font-semibold';
-                }
-            } else {
-                if (editBox) editBox.classList.remove('hidden');
-                if (confBox) confBox.classList.add('hidden');
-                if (input && activeOperator && !input.value) input.value = activeOperator;
-                if (badge) {
-                    badge.textContent = 'Pendiente de confirmar';
-                    badge.className = 'text-[11px] text-neutral-500';
-                }
-            }
         }
 
         function setActiveOperator(name) {
@@ -1312,11 +1510,8 @@
             const btnLomas = document.getElementById('btn-depo-lomas');
             const warnEl = document.getElementById('depot-warning');
             const modButtons = [
-                document.getElementById('btn-mod-dispatch'),
-                document.getElementById('btn-mod-returns'),
-                document.getElementById('btn-mod-collections'),
-                document.getElementById('btn-mod-ingresos'),
-                document.getElementById('btn-mod-records')
+                document.getElementById('btn-open-operaciones'),
+                document.getElementById('btn-open-guardia')
             ];
 
             const activeCls = 'py-2.5 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-red-600 border-red-500 text-white shadow-md shadow-red-950/50';
@@ -1344,15 +1539,14 @@
                 }
             });
 
-            if (currentView === 'menu') {
+            if (currentView === 'home') {
                 const sub = document.getElementById('header-subtitle');
-                if (sub) {
-                    sub.textContent = hasDepot ? `Menú principal · ${selectedDepot}` : 'Menú principal';
-                }
+                if (sub) sub.textContent = hasDepot ? `${VIEW_SUBTITLES['home']} · ${selectedDepot}` : VIEW_SUBTITLES['home'];
             }
         }
 
         function handleModuleClick(targetView) {
+            if (!requireSession()) return;
             if (!VALID_DEPOTS.includes(selectedDepot)) {
                 alert('Seleccione primero en qué depósito está operando: DPD FDL o DEPO LOMAS.');
                 return;
@@ -1361,12 +1555,15 @@
         }
 
         function openOptionsView() {
+            if (!requireSession()) return;
+            renderSessionUI();
             renderListsUI();
             updateSyncStatus();
             navTo('options');
         }
 
         function openRecordsView() {
+            if (!requireSession()) return;
             if (!VALID_DEPOTS.includes(selectedDepot)) {
                 alert('Seleccione primero en qué depósito está operando: DPD FDL o DEPO LOMAS.');
                 return;
@@ -1490,7 +1687,7 @@
 
         // ===== Sincronización automática con Google Drive (Apps Script) =====
         const SYNC_URL   = 'https://script.google.com/macros/s/AKfycbxXzIJIz-47bLdPRukZzLK4RSLuSp5JBzi8nShjHr7PHk14kTYZYMR7aFSLKHGj-dzu/exec';
-        const SYNC_TOKEN = 'Dpd#123456';
+        const SYNC_TOKEN = 'DH9bVxVTzKqSPlovoCd5sM1oMEn1Mn0p';
 
         function qdb() {
             return new Promise((res, rej) => {
@@ -1587,6 +1784,7 @@
 
         async function flushSyncQueue(force) {
             if (!navigator.onLine) return;
+            if (!session || sessionExpired) { updateSyncStatus(); return; }   // los envíos esperan a que alguien inicie sesión
             if (syncFlushing) { syncAgain = true; if (force === true) syncForce = true; return; }
             syncFlushing = true;
             if (force === true) syncForce = true;
@@ -1625,13 +1823,14 @@
                     if (ctl) timer = setTimeout(() => ctl.abort(), SYNC_TIMEOUT_MS);
                     const r = await fetch(SYNC_URL, {
                         method: 'POST',
-                        body: JSON.stringify({ token: SYNC_TOKEN, ...it.payload }),
+                        body: JSON.stringify({ token: SYNC_TOKEN, sesion: session ? session.sesion : '', ...it.payload }),
                         signal: ctl ? ctl.signal : undefined
                     });
                     const txt = await r.text();
                     let j = null;
                     try { j = JSON.parse(txt); } catch (_) {}
                     if (!j) { await syncFail(it, `Respuesta inválida del servidor (HTTP ${r.status})`); continue; }
+                    if (!j.ok && j.error === 'sesion') { onSessionRejected(); return; }   // se reanuda al volver a ingresar
                     if (!j.ok) { await syncFail(it, String(j.error || 'error')); continue; }
                     // Si el registro se volvió a editar mientras se enviaba, se conserva la versión nueva
                     await qUpdate(it.id, cur => {
@@ -1655,7 +1854,7 @@
         window.addEventListener('load', () => flushSyncQueue());
         setInterval(() => flushSyncQueue(), 60000);
 
-        const APP_VERSION = 'v5 · 23/12/2026';
+        const APP_VERSION = 'v6 · 25/12/2026';
         let serverVersion = '';
         function renderVersionText() {
             const el = document.getElementById('version-text');
@@ -1673,7 +1872,9 @@
         function syncErrorText(e) {
             const m = String(e || '');
             if (m === 'ocupado') return 'Servidor ocupado, reintenta solo';
-            if (m === 'token') return 'Clave de la app incorrecta (token)';
+            if (m === 'token') return 'La app está desactualizada (token)';
+            if (m === 'sesion') return 'Sesión vencida: volvé a iniciar sesión';
+            if (m === 'permiso') return 'Tu usuario no tiene permiso para guardar este registro';
             return m;
         }
 
@@ -1725,7 +1926,8 @@
                     el.className = 'text-[11px] text-emerald-400';
                 } else {
                     const failed = pending.filter(p => (p.fails || 0) > 0).length;
-                    el.textContent = `${pending.length} registro${pending.length === 1 ? '' : 's'} pendiente${pending.length === 1 ? '' : 's'} de envío` + (failed ? ` (${failed} con error)` : '');
+                    const needLogin = !session || sessionExpired;
+                    el.textContent = `${pending.length} registro${pending.length === 1 ? '' : 's'} pendiente${pending.length === 1 ? '' : 's'} de envío` + (needLogin ? ' · iniciá sesión para enviarlos' : (failed ? ` (${failed} con error)` : ''));
                     el.className = 'text-[11px] text-amber-400';
                 }
             }
@@ -2262,10 +2464,15 @@
         }
 
         function navTo(viewId) {
+            if (viewId === 'menu') viewId = menuTargetView();
             if (editCtx && !EDIT_VIEWS.includes(viewId)) cancelEdit();
             if (viewId !== 'ingresos') stopIngresosPoll();
             currentView = viewId;
             const views = [
+                'view-home',
+                'view-login',
+                'view-login-error',
+                'view-guardia',
                 'view-menu',
                 'view-records',
                 'view-options',
@@ -2287,10 +2494,11 @@
             const btnHome = document.getElementById('btn-home');
             const subtitle = document.getElementById('header-subtitle');
 
-            if (viewId === 'menu') {
+            if (['home', 'login', 'login-error', 'menu', 'guardia'].includes(viewId)) {
                 btnHome.classList.add('hidden');
-                subtitle.textContent = selectedDepot ? `${VIEW_SUBTITLES['menu']} · ${selectedDepot}` : VIEW_SUBTITLES['menu'];
-                renderOperatorUI();
+                subtitle.textContent = selectedDepot ? `${VIEW_SUBTITLES[viewId]} · ${selectedDepot}` : VIEW_SUBTITLES[viewId];
+                if (viewId === 'home') { renderDepotUI(); renderHomeUI(); }
+                renderSessionUI();
             } else if (viewId === 'signature') {
                 btnHome.classList.remove('hidden');
                 const flowLabel = activeFlow === 'dispatch'
@@ -2303,7 +2511,7 @@
                 applyEditSignature();
             } else {
                 btnHome.classList.remove('hidden');
-                const baseSub = VIEW_SUBTITLES[viewId] || 'Menú principal';
+                const baseSub = VIEW_SUBTITLES[viewId] || 'Operaciones';
                 subtitle.textContent = selectedDepot ? `${baseSub} · ${selectedDepot}` : baseSub;
                 updateAllDateTimes();
                 applyOperatorPrefill();
