@@ -1,5 +1,5 @@
 /* DPD Argentina · borradores.js · controles en espera, botón atrás, pregunta de sincronización de carga */
-(window.DPD_FILES = window.DPD_FILES || {})['borradores'] = '7.1';
+(window.DPD_FILES = window.DPD_FILES || {})['borradores'] = '7.5';
 
 // ===== Controles en espera (borradores), botón atrás y pregunta de sincronización =====
 const DRAFTS_KEY = 'dpd_drafts_v1';
@@ -197,6 +197,10 @@ function renderDraftsBox() {
 
 // Pregunta al salir de un control con datos: se guarda como pendiente y el formulario queda limpio
 function confirmLeaveForm(targetView) {
+    if (currentView === 'motivos' && targetView !== 'motivos' && typeof motHayDatos === 'function' && motHayDatos()) {
+        if (!confirm('Hay paquetes cargados que todavía no se guardaron. Si salís, se pierden.\n\n¿Salir?')) return false;
+        motReset();
+    }
     if (editCtx) return true;
     const leaving = currentView === 'signature' ? activeFlow : formFlowOfView(currentView);
     if (!leaving) return true;
