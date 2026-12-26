@@ -1,5 +1,5 @@
 /* DPD Argentina · compartidos.js · registros de otros operarios: ver, editar, historial de ediciones y PDF */
-(window.DPD_FILES = window.DPD_FILES || {})['compartidos'] = '7.3';
+(window.DPD_FILES = window.DPD_FILES || {})['compartidos'] = '7.4';
 
 // ===== Registros compartidos (etapa 5) =====
 // Quien tiene "ver_todos" ve, debajo de sus propios registros, los que cargaron otros operarios (o él mismo desde otro
@@ -55,6 +55,7 @@ function clearRemoteState() {
     remoteState.dispatch = remoteState.returns = remoteState.collections = null;
     remoteHistory = { filas: null, loading: false, error: '', key: '' };
     recordsPanel = 'registros';
+    if (typeof clearGuardiaState === 'function') clearGuardiaState();
 }
 
 function archivoIdx(flow) { return MODULE_CONFIG[flow].headers.indexOf('ArchivoPDF'); }

@@ -1,5 +1,5 @@
 /* DPD Argentina · sync.js · cola de envío a Google (planillas y PDF) */
-(window.DPD_FILES = window.DPD_FILES || {})['sync'] = '7.3';
+(window.DPD_FILES = window.DPD_FILES || {})['sync'] = '7.4';
 
 // ===== Sincronización automática con Google Drive (Apps Script) =====
 const SYNC_URL   = 'https://script.google.com/macros/s/AKfycbxXzIJIz-47bLdPRukZzLK4RSLuSp5JBzi8nShjHr7PHk14kTYZYMR7aFSLKHGj-dzu/exec';
@@ -113,6 +113,7 @@ async function flushSyncQueue(force) {
         syncFlushing = false;
         syncForce = false;
         updateSyncStatus();
+        if (typeof onSyncQueueChanged === 'function') onSyncQueueChanged();
     }
 }
 
@@ -170,7 +171,7 @@ window.addEventListener('online', () => { flushSyncQueue(); fetchListas(false); 
 window.addEventListener('load', () => flushSyncQueue());
 setInterval(() => flushSyncQueue(), 60000);
 
-const APP_VERSION = 'v7.3 · 26/12/2026';
+const APP_VERSION = 'v7.4 · 26/12/2026';
 let serverVersion = '';
 function renderVersionText() {
     const el = document.getElementById('version-text');
@@ -182,6 +183,10 @@ function syncItemLabel(it) {
     if (pl.tipo === 'pdf') return 'PDF · ' + String(pl.nombre || '').replace(/^\d{8}_\d{6}-/, '').replace(/\.pdf$/i, '');
     if (pl.tipo === 'row') return 'Registro · ' + String((pl.row && pl.row[3]) || '') + ' (' + String(pl.modulo || '') + ')';
     if (pl.tipo === 'ingreso') return (typeof pl.presente === 'boolean' ? (pl.presente ? 'Presente' : 'Ausente') : 'Observación') + ' · ' + String(pl.chofer || pl.ruta || '');
+    if (pl.tipo === 'guardia') {
+        const nom = { ingreso: 'Ingreso', egreso: 'Egreso', datos: 'Datos', anular: 'Anular visita', reabrir: 'Deshacer egreso', agregar: 'Agregar chofer' }[pl.op] || 'Guardia';
+        return `Guardia · ${nom} · ${String(pl.chofer || '')}`;
+    }
     return String(it.id);
 }
 
@@ -192,6 +197,9 @@ function syncErrorText(e) {
     if (m === 'sesion') return 'Sesión vencida: volvé a iniciar sesión';
     if (m === 'permiso') return 'Tu usuario no tiene permiso para guardar este registro';
     if (m === 'depo') return 'Tu usuario no puede guardar en ese depósito';
+    if (m === 'abierta') return 'Ese chofer ya figuraba en playa: descartá este envío';
+    if (m === 'anulada') return 'La visita ya estaba anulada: descartá este envío';
+    if (m === 'nofila') return 'No se encontró la visita en la planilla (reintenta)';
     return m;
 }
 
