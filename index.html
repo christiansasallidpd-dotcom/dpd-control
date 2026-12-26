@@ -899,21 +899,21 @@
 
     <!-- LÓGICA JAVASCRIPT -->
     <script>window.DPD_ESPERADOS = {"nucleo": "7.1", "listados": "7.1", "sesion": "7.1", "borradores": "7.1", "menu": "7.1", "guardia": "7.1", "sync": "7.1", "registros": "7.1", "ingresos": "7.1", "navegacion": "7.1", "firma": "7.1", "pdf": "7.1", "despacho": "7.1", "devoluciones": "7.1", "colectas": "7.1"};</script>
-    <script src="js/nucleo.js?v=7.1"></script>
-    <script src="js/listados.js?v=7.1"></script>
-    <script src="js/sesion.js?v=7.1"></script>
-    <script src="js/borradores.js?v=7.1"></script>
-    <script src="js/menu.js?v=7.1"></script>
-    <script src="js/guardia.js?v=7.1"></script>
-    <script src="js/sync.js?v=7.1"></script>
-    <script src="js/registros.js?v=7.1"></script>
-    <script src="js/ingresos.js?v=7.1"></script>
-    <script src="js/navegacion.js?v=7.1"></script>
-    <script src="js/firma.js?v=7.1"></script>
-    <script src="js/pdf.js?v=7.1"></script>
-    <script src="js/despacho.js?v=7.1"></script>
-    <script src="js/devoluciones.js?v=7.1"></script>
-    <script src="js/colectas.js?v=7.1"></script>
+    <script src="nucleo.js?v=7.1"></script>
+    <script src="listados.js?v=7.1"></script>
+    <script src="sesion.js?v=7.1"></script>
+    <script src="borradores.js?v=7.1"></script>
+    <script src="menu.js?v=7.1"></script>
+    <script src="guardia.js?v=7.1"></script>
+    <script src="sync.js?v=7.1"></script>
+    <script src="registros.js?v=7.1"></script>
+    <script src="ingresos.js?v=7.1"></script>
+    <script src="navegacion.js?v=7.1"></script>
+    <script src="firma.js?v=7.1"></script>
+    <script src="pdf.js?v=7.1"></script>
+    <script src="despacho.js?v=7.1"></script>
+    <script src="devoluciones.js?v=7.1"></script>
+    <script src="colectas.js?v=7.1"></script>
     <script>
         (function () {
             var esp = window.DPD_ESPERADOS || {}, got = window.DPD_FILES || {}, mal = [];
@@ -921,7 +921,7 @@
             if (!mal.length) return;
             var d = document.createElement('div');
             d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;font:600 13px sans-serif;padding:10px 12px;text-align:center';
-            d.innerHTML = 'La app tiene archivos desactualizados o faltantes (' + mal.join(', ') + '). Subí a GitHub la carpeta <b>js</b> completa y recargá. <button onclick="location.reload()" style="margin-left:8px;padding:3px 10px;border-radius:6px;border:0;font-weight:700">Recargar</button>';
+            d.innerHTML = 'La app tiene archivos desactualizados o faltantes (' + mal.join(', ') + '). Subí a GitHub todos los archivos <b>.js</b> junto al index.html y recargá. <button onclick="location.reload()" style="margin-left:8px;padding:3px 10px;border-radius:6px;border:0;font-weight:700">Recargar</button>';
             document.body.appendChild(d);
         })();
     </script>
