@@ -293,8 +293,15 @@
                 </button>
             </div>
 
+            <div id="records-panel-toggle" class="hidden grid grid-cols-2 gap-2">
+                <button type="button" id="recp-registros" onclick="setRecordsPanel('registros')" class="py-2 px-2 rounded-xl border text-xs font-bold transition text-center">Registros</button>
+                <button type="button" id="recp-historial" onclick="setRecordsPanel('historial')" class="py-2 px-2 rounded-xl border text-xs font-bold transition text-center">Historial de ediciones</button>
+            </div>
+
             <div id="records-drafts-box" class="space-y-2.5"></div>
             <div id="records-list-container" class="space-y-2.5"></div>
+            <div id="records-others-box" class="space-y-2.5"></div>
+            <div id="records-history-box" class="hidden space-y-2.5"></div>
         </section>
 
         <!-- VISTA 1C: OPCIONES -->
@@ -454,7 +461,7 @@
                     <h2 class="text-xl font-bold text-white">Control de despacho simple</h2>
                     <p class="text-xs text-neutral-400">Completá los datos obligatorios (*) para habilitar la firma</p>
                 </div>
-                <span class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold">Paso 1 de 2</span>
+                <span data-paso="1" class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold whitespace-nowrap">Paso 1 de 2</span>
             </div>
 
             <div id="edit-banner-dispatch" class="hidden bg-amber-600/15 border border-amber-500/40 text-amber-300 text-xs rounded-xl px-3 py-2 font-semibold"></div>
@@ -552,9 +559,9 @@
                 <div class="pt-2">
                     <button type="button" id="btnSignDispatch" disabled onclick="goToSignature('dispatch')" class="w-full flex items-center justify-center space-x-2 py-3.5 px-4 bg-red-600 hover:bg-red-700 disabled:bg-neutral-900 disabled:text-neutral-600 text-white font-bold rounded-xl shadow-lg shadow-red-900/30 disabled:shadow-none transition-all duration-200 cursor-pointer disabled:cursor-not-allowed">
                         <i class="fa-solid fa-pen-nib"></i>
-                        <span>Ir a Firmar</span>
+                        <span id="lbl-sign-dispatch">Ir a Firmar</span>
                     </button>
-                    <button type="button" onclick="holdCurrentForm()" class="w-full mt-2 flex items-center justify-center space-x-2 py-2.5 px-4 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-xl transition">
+                    <button type="button" data-hold="1" onclick="holdCurrentForm()" class="w-full mt-2 flex items-center justify-center space-x-2 py-2.5 px-4 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-xl transition">
                         <i class="fa-solid fa-pause text-amber-400"></i>
                         <span>Dejar en espera</span>
                     </button>
@@ -633,7 +640,7 @@
                     <h2 class="text-xl font-bold text-white">Recepción simple</h2>
                     <p class="text-xs text-neutral-400">Registro de devoluciones y retiros del chófer</p>
                 </div>
-                <span class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold">Paso 1 de 2</span>
+                <span data-paso="1" class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold whitespace-nowrap">Paso 1 de 2</span>
             </div>
 
             <div id="edit-banner-returns" class="hidden bg-amber-600/15 border border-amber-500/40 text-amber-300 text-xs rounded-xl px-3 py-2 font-semibold"></div>
@@ -709,9 +716,9 @@
                 <div class="pt-2">
                     <button type="button" id="btnSignReturns" disabled onclick="goToSignature('returns')" class="w-full flex items-center justify-center space-x-2 py-3.5 px-4 bg-red-600 hover:bg-red-700 disabled:bg-neutral-900 disabled:text-neutral-600 text-white font-bold rounded-xl shadow-lg shadow-red-900/30 disabled:shadow-none transition-all duration-200 cursor-pointer disabled:cursor-not-allowed">
                         <i class="fa-solid fa-pen-nib"></i>
-                        <span>Ir a Firmar</span>
+                        <span id="lbl-sign-returns">Ir a Firmar</span>
                     </button>
-                    <button type="button" onclick="holdCurrentForm()" class="w-full mt-2 flex items-center justify-center space-x-2 py-2.5 px-4 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-xl transition">
+                    <button type="button" data-hold="1" onclick="holdCurrentForm()" class="w-full mt-2 flex items-center justify-center space-x-2 py-2.5 px-4 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-xl transition">
                         <i class="fa-solid fa-pause text-amber-400"></i>
                         <span>Dejar en espera</span>
                     </button>
@@ -726,7 +733,7 @@
                     <h2 class="text-xl font-bold text-white">Recepción de colectas</h2>
                     <p class="text-xs text-neutral-400">Cargá uno o más sellers; el chófer firma una sola planilla</p>
                 </div>
-                <span class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold">Paso 1 de 2</span>
+                <span data-paso="1" class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold whitespace-nowrap">Paso 1 de 2</span>
             </div>
 
             <div id="edit-banner-collections" class="hidden bg-amber-600/15 border border-amber-500/40 text-amber-300 text-xs rounded-xl px-3 py-2 font-semibold"></div>
@@ -804,9 +811,9 @@
                 <div class="pt-2">
                     <button type="button" id="btnSignCollections" disabled onclick="goToSignature('collections')" class="w-full flex items-center justify-center space-x-2 py-3.5 px-4 bg-red-600 hover:bg-red-700 disabled:bg-neutral-900 disabled:text-neutral-600 text-white font-bold rounded-xl shadow-lg shadow-red-900/30 disabled:shadow-none transition-all duration-200 cursor-pointer disabled:cursor-not-allowed">
                         <i class="fa-solid fa-pen-nib"></i>
-                        <span>Ir a Firmar Planilla</span>
+                        <span id="lbl-sign-collections">Ir a Firmar Planilla</span>
                     </button>
-                    <button type="button" onclick="holdCurrentForm()" class="w-full mt-2 flex items-center justify-center space-x-2 py-2.5 px-4 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-xl transition">
+                    <button type="button" data-hold="1" onclick="holdCurrentForm()" class="w-full mt-2 flex items-center justify-center space-x-2 py-2.5 px-4 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-xl transition">
                         <i class="fa-solid fa-pause text-amber-400"></i>
                         <span>Dejar en espera</span>
                     </button>
@@ -881,22 +888,23 @@
     </footer>
 
     <!-- LÓGICA JAVASCRIPT -->
-    <script>window.DPD_ESPERADOS = {"nucleo": "7.2", "listados": "7.1", "sesion": "7.2", "borradores": "7.1", "menu": "7.2", "guardia": "7.1", "sync": "7.2", "registros": "7.2", "ingresos": "7.1", "navegacion": "7.2", "firma": "7.1", "pdf": "7.2", "despacho": "7.1", "devoluciones": "7.1", "colectas": "7.2"};</script>
+    <script>window.DPD_ESPERADOS = {"nucleo": "7.2", "listados": "7.1", "sesion": "7.3", "borradores": "7.1", "menu": "7.3", "guardia": "7.1", "sync": "7.3", "registros": "7.3", "ingresos": "7.1", "navegacion": "7.3", "firma": "7.3", "pdf": "7.2", "despacho": "7.1", "devoluciones": "7.1", "colectas": "7.2", "compartidos": "7.3"};</script>
     <script src="nucleo.js?v=7.2"></script>
     <script src="listados.js?v=7.1"></script>
-    <script src="sesion.js?v=7.2"></script>
+    <script src="sesion.js?v=7.3"></script>
     <script src="borradores.js?v=7.1"></script>
-    <script src="menu.js?v=7.2"></script>
+    <script src="menu.js?v=7.3"></script>
     <script src="guardia.js?v=7.1"></script>
-    <script src="sync.js?v=7.2"></script>
-    <script src="registros.js?v=7.2"></script>
+    <script src="sync.js?v=7.3"></script>
+    <script src="registros.js?v=7.3"></script>
     <script src="ingresos.js?v=7.1"></script>
-    <script src="navegacion.js?v=7.2"></script>
-    <script src="firma.js?v=7.1"></script>
+    <script src="navegacion.js?v=7.3"></script>
+    <script src="firma.js?v=7.3"></script>
     <script src="pdf.js?v=7.2"></script>
     <script src="despacho.js?v=7.1"></script>
     <script src="devoluciones.js?v=7.1"></script>
     <script src="colectas.js?v=7.2"></script>
+    <script src="compartidos.js?v=7.3"></script>
     <script>
         (function () {
             var esp = window.DPD_ESPERADOS || {}, got = window.DPD_FILES || {}, mal = [];

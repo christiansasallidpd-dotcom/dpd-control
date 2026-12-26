@@ -1,5 +1,5 @@
 /* DPD Argentina · navegacion.js · navegación entre pantallas y utilidades */
-(window.DPD_FILES = window.DPD_FILES || {})['navegacion'] = '7.2';
+(window.DPD_FILES = window.DPD_FILES || {})['navegacion'] = '7.3';
 
 function sanitizeSlug(str) {
     return String(str || '')
@@ -24,6 +24,7 @@ function buildPdfFileName(dateTimeStr, moduleSlug, controllerName, tourCode, dri
 function navTo(viewId) {
     if (viewId === 'menu') viewId = menuTargetView();
     if (!confirmLeaveForm(viewId)) return;
+    if (editCtx && editCtx.remote && /-mode$/.test(viewId)) { openRecordsView(); return; }   // "Volver" desde la edición de un registro ajeno
     if (editCtx && !EDIT_VIEWS.includes(viewId)) cancelEdit();
     if (viewId !== 'ingresos') stopIngresosPoll();
     currentView = viewId;
@@ -76,6 +77,7 @@ function navTo(viewId) {
 }
 function resetAllFormsAndReturnMenu(dest) {
     editCtx = null;
+    if (typeof applyRemoteEditUI === 'function') applyRemoteEditUI(false);
     editSigKeep = false;
     setEditBanners('');
     const df = document.getElementById('dispatchForm');

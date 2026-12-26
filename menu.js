@@ -1,5 +1,5 @@
 /* DPD Argentina · menu.js · depósito, menú y Registros del día */
-(window.DPD_FILES = window.DPD_FILES || {})['menu'] = '7.2';
+(window.DPD_FILES = window.DPD_FILES || {})['menu'] = '7.3';
 
 function loadPersistedDepot() {
     try {
@@ -93,20 +93,24 @@ function openRecordsView() {
     const bucket = ensureDateBucket(today);
     const firstWithData = ['dispatch', 'returns', 'collections'].find(k => (bucket[k] || []).length > 0);
     activeRecordsModule = firstWithData || 'dispatch';
+    recordsPanel = 'registros';
     renderRecordsView();
     navTo('records');
+    loadRecordsPanel(false);
 }
 function selectRecordsModule(modKey) {
     activeRecordsModule = modKey;
     renderRecordsView();
+    loadRecordsPanel(false);
 }
 function renderRecordsView() {
     renderDraftsBox();
+    renderRecordsExtras();
     const today = getTodayKey();
     const bucket = ensureDateBucket(today);
     const dateLabel = document.getElementById('records-date-label');
     if (dateLabel) {
-        dateLabel.textContent = `Fecha: ${today} · Depósito: ${selectedDepot || 'Sin definir'}`;
+        dateLabel.textContent = `Fecha: ${today}`;
     }
 
     const counts = {
@@ -154,14 +158,12 @@ function renderRecordsView() {
                 <span>Paquetes: <strong class="text-red-400">${escapeHtml(r[8] || '0')}</strong></span>
                 <span>Paradas: <strong class="text-red-400">${escapeHtml(r[7] || '0')}</strong></span>
                 <span>Tour: <strong class="text-white">${escapeHtml(r[5] || '')}</strong></span>
-                <span>Dock: <strong class="text-white">${escapeHtml(String(r[6] || '').replace(/^dock\s*/i, '') || '—')}</strong></span>
-                <span>Depo: <strong class="text-neutral-200">${escapeHtml(r[1] || '')}</strong></span>`;
+                <span>Dock: <strong class="text-white">${escapeHtml(String(r[6] || '').replace(/^dock\s*/i, '') || '—')}</strong></span>`;
         } else if (flow === 'returns') {
             stats = `
                 <span>Paquetes: <strong class="text-red-400">${escapeHtml(r[5] || '0')}</strong></span>
                 <span>Retiros: <strong class="text-red-400">${escapeHtml(r[6] || '0')}</strong></span>
-                <span>Tour: <strong class="text-white">#${escapeHtml(r[4] || '')}</strong></span>
-                <span>Depo: <strong class="text-neutral-200">${escapeHtml(r[1] || '')}</strong></span>`;
+                <span>Tour: <strong class="text-white">#${escapeHtml(r[4] || '')}</strong></span>`;
         } else {
             stats = `
                 <span>Sellers: <strong class="text-white">${escapeHtml(r[4] || '0')}</strong></span>

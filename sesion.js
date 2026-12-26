@@ -1,5 +1,5 @@
 /* DPD Argentina · sesion.js · ingreso con operador y clave, sesión, permisos y depósito */
-(window.DPD_FILES = window.DPD_FILES || {})['sesion'] = '7.2';
+(window.DPD_FILES = window.DPD_FILES || {})['sesion'] = '7.3';
 
 // ===== Acceso: operador y clave; el Tipo define depósito y permisos =====
 const SESSION_KEY = 'dpd_session_v3';
@@ -236,6 +236,7 @@ async function doLogin() {
         if (!session.depositos.length) { session = null; showLoginError('sindepo'); return; }
         sessionExpired = false;
         homeNotice = '';
+        if (typeof clearRemoteState === 'function') clearRemoteState();
         saveSession();
         if (opEl) opEl.value = '';
         if (clEl) clEl.value = '';
@@ -298,6 +299,7 @@ async function logout() {
     session = null;
     sessionExpired = false;
     homeNotice = '';
+    if (typeof clearRemoteState === 'function') clearRemoteState();
     try {
         localStorage.removeItem(SESSION_KEY);
         localStorage.removeItem(OPERATOR_STORAGE_KEY);

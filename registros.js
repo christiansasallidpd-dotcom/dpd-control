@@ -1,5 +1,5 @@
 /* DPD Argentina · registros.js · registros locales, vista previa de PDF y edición */
-(window.DPD_FILES = window.DPD_FILES || {})['registros'] = '7.2';
+(window.DPD_FILES = window.DPD_FILES || {})['registros'] = '7.3';
 
 // ===== Registros locales (PDF para vista previa y datos para editar) =====
 async function recGet(id) {
@@ -92,10 +92,22 @@ async function previewRecordPdf(flow, idx) {
         body.innerHTML = '<p class="text-center text-sm text-amber-300 py-10 px-6">Este PDF no está guardado en este celular (se creó antes de esta versión o en otro dispositivo). Está disponible en la carpeta de Drive.</p>';
         return;
     }
+    await showPdfBytes(new Uint8Array(rec.pdf.slice(0)), '');
+}
+
+// Dibuja un PDF (bytes) dentro del visor. "nota" es un aviso opcional que se muestra arriba.
+async function showPdfBytes(bytes, nota) {
+    const body = document.getElementById('pdf-modal-body');
     try {
         const pdfjsLib = await loadPdfJs();
-        const doc = await pdfjsLib.getDocument({ data: new Uint8Array(rec.pdf.slice(0)) }).promise;
+        const doc = await pdfjsLib.getDocument({ data: bytes }).promise;
         body.innerHTML = '';
+        if (nota) {
+            const n = document.createElement('p');
+            n.className = 'text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2';
+            n.textContent = nota;
+            body.appendChild(n);
+        }
         const cssWidth = Math.max(280, body.clientWidth - 24);
         const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
         for (let p = 1; p <= doc.numPages; p++) {
@@ -168,6 +180,7 @@ function resetFormsOnly() {
 
 function cancelEdit() {
     editCtx = null;
+    if (typeof applyRemoteEditUI === 'function') applyRemoteEditUI(false);
     editSigKeep = false;
     setEditBanners('');
     resetFormsOnly();
@@ -198,21 +211,9 @@ function applyEditSignature() {
     if (sub) sub.textContent = 'Se conserva la firma original. Tocá Limpiar solo si el chófer debe firmar de nuevo.';
 }
 
-async function startEditRecord(flow, idx) {
-    const bucket = ensureDateBucket(getTodayKey());
-    const row = (bucket[flow] || [])[idx];
-    if (!row) return;
-    if (row[1] !== selectedDepot) {
-        alert(`Este registro es de ${row[1]}. Cambiá de depósito desde el menú para poder editarlo.`);
-        return;
-    }
-    const pdfName = row[row.length - 1];
-    const rec = await recGet(pdfName);
-
-    resetFormsOnly();
-    editCtx = { flow, pdfName, dateTime: row[0], signature: rec && rec.signature ? rec.signature : null };
+// Carga una fila (con la forma de los registros locales) en el formulario del módulo
+function fillFormFromRow(flow, row, rec) {
     const val = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-
     if (flow === 'dispatch') {
         val('driverName', row[3]);
         val('driverDni', row[4] === 'No informado' ? '' : row[4]);
@@ -247,6 +248,22 @@ async function startEditRecord(flow, idx) {
         val('colObservations', stripObs(row[9]));
         validateCollectionsForm();
     }
+}
+
+async function startEditRecord(flow, idx) {
+    const bucket = ensureDateBucket(getTodayKey());
+    const row = (bucket[flow] || [])[idx];
+    if (!row) return;
+    if (row[1] !== selectedDepot) {
+        alert(`Este registro es de ${row[1]}. Cambiá de depósito desde el menú para poder editarlo.`);
+        return;
+    }
+    const pdfName = row[row.length - 1];
+    const rec = await recGet(pdfName);
+
+    resetFormsOnly();
+    editCtx = { flow, pdfName, dateTime: row[0], signature: rec && rec.signature ? rec.signature : null };
+    fillFormFromRow(flow, row, rec);
 
     setEditBanners(`Editando registro #${idx + 1} · ${row[3] || ''}. Al guardar se agrega [EDITADO] a las observaciones.`);
     activeFlow = flow;
