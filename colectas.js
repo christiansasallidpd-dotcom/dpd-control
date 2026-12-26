@@ -1,5 +1,5 @@
 /* DPD Argentina · colectas.js · Recepción de colectas */
-(window.DPD_FILES = window.DPD_FILES || {})['colectas'] = '7.1';
+(window.DPD_FILES = window.DPD_FILES || {})['colectas'] = '7.2';
 
 function addCollectionItem() {
     const seller = document.getElementById('sellerInput').value.trim();
@@ -7,7 +7,7 @@ function addCollectionItem() {
     const controlled = document.getElementById('controlledInput').value.trim();
 
     if (!seller || scanned === '' || controlled === '') {
-        alert("Complete Seller, Cantidad escaneada y Cantidad controlada para agregarlo.");
+        alert("Completá Seller, Cantidad escaneada y Cantidad controlada para agregarlo.");
         return;
     }
 

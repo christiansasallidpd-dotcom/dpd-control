@@ -1,5 +1,5 @@
 /* DPD Argentina · menu.js · depósito, menú y Registros del día */
-(window.DPD_FILES = window.DPD_FILES || {})['menu'] = '7.1';
+(window.DPD_FILES = window.DPD_FILES || {})['menu'] = '7.2';
 
 function loadPersistedDepot() {
     try {
@@ -45,7 +45,6 @@ function applyOperatorPrefill() {
 function renderDepotUI() {
     const btnFdl = document.getElementById('btn-depo-fdl');
     const btnLomas = document.getElementById('btn-depo-lomas');
-    const warnEl = document.getElementById('depot-warning');
     const modButtons = [];
 
     const activeCls = 'py-2.5 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-red-600 border-red-500 text-white shadow-md shadow-red-950/50';
@@ -55,15 +54,6 @@ function renderDepotUI() {
     if (btnLomas) btnLomas.className = selectedDepot === 'DEPO LOMAS' ? activeCls : inactiveCls;
 
     const hasDepot = VALID_DEPOTS.includes(selectedDepot);
-    if (warnEl) {
-        warnEl.textContent = hasDepot
-            ? `Depósito activo: ${selectedDepot}`
-            : 'Debe seleccionar DPD FDL o DEPO LOMAS para habilitar los módulos.';
-        warnEl.className = hasDepot
-            ? 'text-[11px] text-emerald-400 font-semibold mt-1.5'
-            : 'text-[11px] text-red-400 mt-1.5';
-    }
-
     modButtons.forEach(btn => {
         if (!btn) return;
         if (hasDepot) {
@@ -81,7 +71,7 @@ function renderDepotUI() {
 function handleModuleClick(targetView) {
     if (!requirePermiso(PERMISO_DE_VISTA[targetView])) return;
     if (!VALID_DEPOTS.includes(selectedDepot)) {
-        alert('Seleccione primero en qué depósito está operando: DPD FDL o DEPO LOMAS.');
+        alert('Tu usuario no tiene un depósito asignado. Consultá con el administrador.');
         return;
     }
     navTo(targetView);
@@ -96,7 +86,7 @@ function openOptionsView() {
 function openRecordsView() {
     if (!requirePermiso('registros')) return;
     if (!VALID_DEPOTS.includes(selectedDepot)) {
-        alert('Seleccione primero en qué depósito está operando: DPD FDL o DEPO LOMAS.');
+        alert('Tu usuario no tiene un depósito asignado. Consultá con el administrador.');
         return;
     }
     const today = getTodayKey();

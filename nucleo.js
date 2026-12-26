@@ -1,5 +1,5 @@
 /* DPD Argentina · nucleo.js · estado general, configuración de módulos, arranque */
-(window.DPD_FILES = window.DPD_FILES || {})['nucleo'] = '7.1';
+(window.DPD_FILES = window.DPD_FILES || {})['nucleo'] = '7.2';
 
 const RECORDS_STORAGE_KEY = 'dpd_argentina_csv_rows_by_day_v1';
 const DEPOT_STORAGE_KEY = 'dpd_argentina_selected_depot_v1';
@@ -41,23 +41,24 @@ const MODULE_CONFIG = {
     }
 };
 
+// Subtítulo del encabezado: sección corta + depósito (cada pantalla lleva abajo su título completo)
 const VIEW_SUBTITLES = {
-    'home': 'Inicio',
+    'home': 'Ingreso',
     'login-error': 'Ingreso',
-    'sync-ask': 'Sincronización de carga',
+    'sync-ask': 'Despacho',
     'guardia': 'Guardia',
     'menu': 'Operaciones',
-    'records': 'Registros del día',
+    'records': 'Registros',
     'options': 'Opciones',
-    'dispatch-mode': 'Control de despacho',
-    'dispatch-advanced': 'Control de despacho avanzado',
-    'ingresos': 'Control de ingresos',
-    'dispatch-form': 'Control de despacho simple',
-    'returns-mode': 'Recepción de devoluciones',
-    'returns-advanced': 'Recepción avanzada',
-    'returns-form': 'Recepción simple',
-    'collections-form': 'Recepción de colectas',
-    'signature': 'Firma del chófer'
+    'dispatch-mode': 'Despacho',
+    'dispatch-advanced': 'Despacho',
+    'ingresos': 'Ingresos',
+    'dispatch-form': 'Despacho',
+    'returns-mode': 'Devoluciones',
+    'returns-advanced': 'Devoluciones',
+    'returns-form': 'Devoluciones',
+    'collections-form': 'Colectas',
+    'signature': 'Firma'
 };
 
 window.onload = async function() {

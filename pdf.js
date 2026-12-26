@@ -1,5 +1,5 @@
 /* DPD Argentina · pdf.js · dibujo común de los PDF y generación */
-(window.DPD_FILES = window.DPD_FILES || {})['pdf'] = '7.1';
+(window.DPD_FILES = window.DPD_FILES || {})['pdf'] = '7.2';
 
 function drawPdfLogo(doc, x, y, s) {
     const cx = x + s * 0.5;
@@ -90,11 +90,11 @@ function drawPdfSignatureSection(doc, yStart, titleLabel, driverLabel, footerLab
 }
 async function generatePDFByFlow() {
     if (!hasSigned) {
-        alert("Por favor, el chófer debe ingresar su firma antes de continuar.");
+        alert("El chófer debe firmar antes de continuar.");
         return;
     }
     if (!VALID_DEPOTS.includes(selectedDepot)) {
-        alert("Debe seleccionar un depósito (DPD FDL o DEPO LOMAS) en el menú principal.");
+        alert("Tu usuario no tiene un depósito asignado. Consultá con el administrador.");
         navTo('menu');
         return;
     }

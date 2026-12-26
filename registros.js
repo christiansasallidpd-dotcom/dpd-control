@@ -1,5 +1,5 @@
 /* DPD Argentina · registros.js · registros locales, vista previa de PDF y edición */
-(window.DPD_FILES = window.DPD_FILES || {})['registros'] = '7.1';
+(window.DPD_FILES = window.DPD_FILES || {})['registros'] = '7.2';
 
 // ===== Registros locales (PDF para vista previa y datos para editar) =====
 async function recGet(id) {
@@ -203,7 +203,7 @@ async function startEditRecord(flow, idx) {
     const row = (bucket[flow] || [])[idx];
     if (!row) return;
     if (row[1] !== selectedDepot) {
-        alert(`Este registro es de ${row[1]}. Cambiá el depósito en el menú principal para poder editarlo.`);
+        alert(`Este registro es de ${row[1]}. Cambiá de depósito desde el menú para poder editarlo.`);
         return;
     }
     const pdfName = row[row.length - 1];

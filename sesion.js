@@ -1,5 +1,5 @@
 /* DPD Argentina · sesion.js · ingreso con operador y clave, sesión, permisos y depósito */
-(window.DPD_FILES = window.DPD_FILES || {})['sesion'] = '7.1';
+(window.DPD_FILES = window.DPD_FILES || {})['sesion'] = '7.2';
 
 // ===== Acceso: operador y clave; el Tipo define depósito y permisos =====
 const SESSION_KEY = 'dpd_session_v3';
@@ -68,7 +68,7 @@ function requireSession() {
 function requirePermiso(permiso) {
     if (!requireSession()) return false;
     if (permiso && !can(permiso)) {
-        alert('Tu usuario no tiene permiso para este módulo. Consulta con el administrador.');
+        alert('Tu usuario no tiene permiso para este módulo. Consultá con el administrador.');
         return false;
     }
     return true;
@@ -109,20 +109,25 @@ function applyMenuPermissions() {
 }
 
 function renderSessionUI() {
-    const line = session ? `${session.operador} · ${session.tipo || 'Usuario'} · ${selectedDepot || '-'}` : '';
-    ['menu-session-line', 'guardia-session-line'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = line;
-    });
     const o = document.getElementById('options-session-text');
     if (o) {
-        o.textContent = session
-            ? `${session.operador} · ${session.tipo || 'Usuario'} · ${selectedDepot || ''} · vence a las ${fmtHora(session.vence)}`
-            : 'Sin sesión iniciada';
+        o.textContent = session ? `Vigente hasta las ${fmtHora(session.vence)}` : 'Sin sesión iniciada';
     }
+    updateHeaderSession();
     applyMenuPermissions();
     renderDepotUI();
     updateSummaryCounters();
+}
+
+// Encabezado: operador y "Cerrar sesión" a la derecha, salvo en las pantallas de ingreso
+function updateHeaderSession() {
+    const visible = !!session && currentView !== 'home' && currentView !== 'login-error';
+    const op = document.getElementById('header-operator');
+    const nm = document.getElementById('header-operator-name');
+    const lo = document.getElementById('btn-logout');
+    if (nm) nm.textContent = session ? session.operador : '';
+    if (op) op.classList.toggle('hidden', !visible);
+    if (lo) lo.classList.toggle('hidden', !visible);
 }
 
 function renderHomeUI() {
@@ -258,14 +263,14 @@ async function doLogin() {
 function showLoginError(code, j) {
     const MSG = {
         credenciales: 'Has introducido un usuario o clave incorrecta. Consulta tu usuario y contraseña asignado con el administrador o intenta nuevamente.',
-        bloqueado: `Demasiados intentos fallidos: tu usuario quedó bloqueado por ${(j && j.minutos) || 10} minutos. Consulta con el administrador o intenta más tarde.`,
-        sindepo: 'Tu usuario no tiene un depósito asignado. Consulta con el administrador.',
-        sinpermisos: 'Tu usuario no tiene permisos asignados. Consulta con el administrador.',
+        bloqueado: `Demasiados intentos fallidos: tu usuario quedó bloqueado por ${(j && j.minutos) || 10} minutos. Consultá con el administrador o intentá más tarde.`,
+        sindepo: 'Tu usuario no tiene un depósito asignado. Consultá con el administrador.',
+        sinpermisos: 'Tu usuario no tiene permisos asignados. Consultá con el administrador.',
         red: 'No se pudo conectar con el servidor. Revisa la señal e intenta nuevamente.',
         token: 'La aplicación está desactualizada. Cerrá y volvé a abrirla, o consulta con el administrador.'
     };
     const el = document.getElementById('login-error-text');
-    if (el) el.textContent = MSG[code] || `No se pudo iniciar sesión (${code}). Intenta nuevamente o consulta con el administrador.`;
+    if (el) el.textContent = MSG[code] || `No se pudo iniciar sesión (${code}). Intentá nuevamente o consultá con el administrador.`;
     navTo('login-error');
 }
 

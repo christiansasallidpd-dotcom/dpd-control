@@ -1,5 +1,5 @@
 /* DPD Argentina · navegacion.js · navegación entre pantallas y utilidades */
-(window.DPD_FILES = window.DPD_FILES || {})['navegacion'] = '7.1';
+(window.DPD_FILES = window.DPD_FILES || {})['navegacion'] = '7.2';
 
 function sanitizeSlug(str) {
     return String(str || '')
@@ -61,12 +61,7 @@ function navTo(viewId) {
         renderSessionUI();
     } else if (viewId === 'signature') {
         btnHome.classList.remove('hidden');
-        const flowLabel = activeFlow === 'dispatch'
-            ? 'Control de despacho'
-            : activeFlow === 'returns'
-                ? 'Recepción de devoluciones'
-                : 'Recepción de colectas';
-        subtitle.textContent = `${flowLabel} · ${selectedDepot} · Firma`;
+        subtitle.textContent = `Firma · ${selectedDepot}`;
         resizeCanvas();
         applyEditSignature();
     } else {
@@ -76,7 +71,7 @@ function navTo(viewId) {
         updateAllDateTimes();
         applyOperatorPrefill();
     }
-    if (editCtx && subtitle) subtitle.textContent += ' · EDICIÓN';
+    updateHeaderSession();
     if (viewId === 'ingresos') onEnterIngresos();
 }
 function resetAllFormsAndReturnMenu(dest) {
