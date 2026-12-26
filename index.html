@@ -54,7 +54,7 @@
     <!-- Main Container -->
     <main class="max-w-md mx-auto w-full flex-grow p-4">
 
-        <!-- VISTA 0: INICIO (depósito y módulo general) -->
+        <!-- VISTA 0: INICIO = INGRESO CON OPERADOR Y CLAVE -->
         <section id="view-home" class="space-y-5 py-3">
             <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-5 shadow-xl space-y-4">
                 <div class="text-center">
@@ -68,69 +68,9 @@
                         </svg>
                     </div>
                     <h2 class="text-xl font-bold text-white mb-1">DPD Argentina</h2>
-                    <p class="text-sm text-neutral-400">Seleccione el depósito y el módulo.</p>
-                </div>
-                <div class="pt-3 border-t border-neutral-800 text-left">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-2">
-                        <i class="fa-solid fa-warehouse text-red-500 mr-1"></i> Depósito operativo *
-                    </label>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <button type="button" id="btn-depo-fdl" onclick="selectDepot('DPD FDL')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-neutral-950 border-neutral-800 text-neutral-300 hover:border-red-600/50">
-                            <i class="fa-solid fa-building"></i>
-                            <span>DPD FDL</span>
-                        </button>
-                        <button type="button" id="btn-depo-lomas" onclick="selectDepot('DEPO LOMAS')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-neutral-950 border-neutral-800 text-neutral-300 hover:border-red-600/50">
-                            <i class="fa-solid fa-building"></i>
-                            <span>DEPO LOMAS</span>
-                        </button>
-                    </div>
-                    <p id="depot-warning" class="text-[11px] text-red-400 mt-1.5">Debe seleccionar DPD FDL o DEPO LOMAS para habilitar los módulos.</p>
+                    <p class="text-sm text-neutral-400">Ingresá con tu operador y tu clave.</p>
                 </div>
                 <div id="home-notice" class="hidden bg-amber-600/15 border border-amber-500/40 text-amber-300 text-xs rounded-xl px-3 py-2 font-semibold"></div>
-            </div>
-            <div class="grid gap-3.5">
-                <button id="btn-open-operaciones" onclick="startLogin('operaciones')" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
-                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
-                        <i class="fa-solid fa-dolly text-2xl"></i>
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-bold text-base text-white">Operaciones</span>
-                        <span class="block text-xs text-neutral-400">Despacho, devoluciones, colectas e ingresos</span>
-                    </div>
-                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
-                </button>
-
-                <button id="btn-open-guardia" onclick="startLogin('guardia')" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
-                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
-                        <i class="fa-solid fa-shield-halved text-2xl"></i>
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-bold text-base text-white">Guardia</span>
-                        <span class="block text-xs text-neutral-400">Ingresos a playa</span>
-                    </div>
-                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
-                </button>
-
-            </div>
-            <p class="text-[10px] text-neutral-600 text-center pt-1">Para ingresar necesitás tu operador y tu clave.</p>
-        </section>
-
-        <!-- VISTA 0B: INGRESO (operador y clave) -->
-        <section id="view-login" class="hidden space-y-5 py-3">
-            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-5 shadow-xl space-y-4">
-                <div class="text-center">
-                    <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-3 p-2 shadow-md border border-red-600/20">
-                        <svg viewBox="0 0 100 100" class="w-11 h-11" aria-label="Logo DPD">
-                            <polygon points="50,6 92,30 50,54 8,30" fill="#E30613"/>
-                            <polygon points="8,30 50,54 50,94 8,70" fill="#C80511"/>
-                            <polygon points="50,54 92,30 92,70 50,94" fill="#B0040E"/>
-                            <path d="M12,24 L50,46 L50,90" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M63,43 L88,29" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <h2 id="login-title" class="text-xl font-bold text-white mb-1">Módulo de operaciones</h2>
-                    <p id="login-depo" class="text-sm text-neutral-400"></p>
-                </div>
                 <form onsubmit="event.preventDefault(); doLogin();" class="space-y-3 text-left" autocomplete="off">
                     <div>
                         <label for="loginOperador" class="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
@@ -154,10 +94,8 @@
                     <p id="login-msg" class="text-xs text-amber-400 min-h-[1rem]"></p>
                     <button type="submit" id="login-btn" class="w-full py-3 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl transition">Ingresar</button>
                 </form>
-                <button type="button" onclick="navTo('home')" class="w-full py-2.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-xl transition">
-                    <i class="fa-solid fa-arrow-left mr-1"></i> Volver
-                </button>
             </div>
+            <p class="text-[10px] text-neutral-600 text-center">El depósito y los módulos disponibles dependen de tu usuario.</p>
         </section>
 
         <!-- VISTA 0C: ERROR DE INGRESO -->
@@ -168,21 +106,46 @@
                 </div>
                 <p id="login-error-text" class="text-sm text-white leading-relaxed"></p>
                 <button type="button" onclick="retryLogin()" class="w-full py-3 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl transition">Reintentar</button>
-                <button type="button" onclick="navTo('home')" class="w-full py-2.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-xl transition">Volver al inicio</button>
+            </div>
+        </section>
+
+        <!-- VISTA 3: SINCRONIZACIÓN DE LA CARGA (después de firmar un despacho) -->
+        <section id="view-sync-ask" class="hidden space-y-5 py-3">
+            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-5 shadow-xl space-y-4 text-center">
+                <div class="w-14 h-14 mx-auto rounded-full bg-emerald-600/15 border border-emerald-600/40 flex items-center justify-center">
+                    <i class="fa-solid fa-check text-2xl text-emerald-400"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-white">Control firmado</h2>
+                    <p id="sync-ask-driver" class="text-xs text-neutral-400 mt-1"></p>
+                </div>
+                <p class="text-base font-bold text-white">¿El chófer sincronizó la carga?</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" onclick="answerSync('Sí')" class="py-4 bg-emerald-700 hover:bg-emerald-600 text-white text-base font-bold rounded-xl transition">Sí</button>
+                    <button type="button" onclick="answerSync('No')" class="py-4 bg-neutral-700 hover:bg-neutral-600 text-white text-base font-bold rounded-xl transition">No</button>
+                </div>
+                <p class="text-[11px] text-neutral-500">Sincronizar es que la carga realmente impacte en el sistema.</p>
             </div>
         </section>
 
         <!-- VISTA 1: MENÚ DE OPERACIONES -->
         <section id="view-menu" class="hidden space-y-5 py-3">
-            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 shadow-xl">
+            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 shadow-xl space-y-3">
                 <div class="flex items-center justify-between gap-3">
                     <div class="min-w-0">
-                        <h2 class="text-lg font-bold text-white">Operaciones</h2>
+                        <h2 class="text-lg font-bold text-white">Menú</h2>
                         <p id="menu-session-line" class="text-[11px] text-neutral-400 truncate"></p>
                     </div>
                     <button type="button" onclick="logout()" class="shrink-0 px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-lg transition">
                         <i class="fa-solid fa-right-from-bracket text-red-500 mr-1"></i> Cerrar sesión
                     </button>
+                </div>
+                <div id="menu-depot-switch" class="hidden pt-3 border-t border-neutral-800">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-neutral-300 mb-2"><i class="fa-solid fa-warehouse text-red-500 mr-1"></i> Depósito</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" id="btn-depo-fdl" onclick="switchDepot('DPD FDL')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-neutral-950 border-neutral-800 text-neutral-300 hover:border-red-600/50"><i class="fa-solid fa-building"></i><span>DPD FDL</span></button>
+                        <button type="button" id="btn-depo-lomas" onclick="switchDepot('DEPO LOMAS')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-neutral-950 border-neutral-800 text-neutral-300 hover:border-red-600/50"><i class="fa-solid fa-building"></i><span>DEPO LOMAS</span></button>
+                    </div>
                 </div>
             </div>
 
@@ -232,6 +195,16 @@
                     <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
                 </button>
 
+                <button id="btn-mod-guardia" onclick="openGuardiaView()" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
+                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
+                        <i class="fa-solid fa-shield-halved text-2xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-white">Guardia</span>
+                        <span class="block text-xs text-neutral-400">Ingreso y salida de choferes</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
+                </button>
                 <button id="btn-mod-records" onclick="openRecordsView()" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
                     <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
                         <i class="fa-solid fa-table-list text-2xl"></i>
@@ -254,6 +227,40 @@
                     <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
                 </button>
             </div>
+            <div id="menu-future" class="hidden grid gap-3">
+                <div class="flex items-center p-4 bg-neutral-900/60 rounded-2xl border border-dashed border-neutral-800 opacity-60">
+                    <div class="bg-neutral-800 border border-neutral-700 p-3 rounded-xl mr-4 text-neutral-400"><i class="fa-solid fa-box-open text-2xl"></i></div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-neutral-300">Devoluciones MELI</span>
+                        <span class="block text-xs text-neutral-500">Etiqueta genérica, datos y foto</span>
+                    </div>
+                    <span class="ml-auto text-[10px] font-bold text-amber-400 border border-amber-500/40 rounded-full px-2 py-0.5">Próximamente</span>
+                </div>
+                <div class="flex items-center p-4 bg-neutral-900/60 rounded-2xl border border-dashed border-neutral-800 opacity-60">
+                    <div class="bg-neutral-800 border border-neutral-700 p-3 rounded-xl mr-4 text-neutral-400"><i class="fa-solid fa-recycle text-2xl"></i></div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-neutral-300">Paquetes reacondicionados</span>
+                        <span class="block text-xs text-neutral-500">Con fotos</span>
+                    </div>
+                    <span class="ml-auto text-[10px] font-bold text-amber-400 border border-amber-500/40 rounded-full px-2 py-0.5">Próximamente</span>
+                </div>
+                <div class="flex items-center p-4 bg-neutral-900/60 rounded-2xl border border-dashed border-neutral-800 opacity-60">
+                    <div class="bg-neutral-800 border border-neutral-700 p-3 rounded-xl mr-4 text-neutral-400"><i class="fa-solid fa-triangle-exclamation text-2xl"></i></div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-neutral-300">Roturas</span>
+                        <span class="block text-xs text-neutral-500">Paquetes devueltos por rotura</span>
+                    </div>
+                    <span class="ml-auto text-[10px] font-bold text-amber-400 border border-amber-500/40 rounded-full px-2 py-0.5">Próximamente</span>
+                </div>
+                <div class="flex items-center p-4 bg-neutral-900/60 rounded-2xl border border-dashed border-neutral-800 opacity-60">
+                    <div class="bg-neutral-800 border border-neutral-700 p-3 rounded-xl mr-4 text-neutral-400"><i class="fa-solid fa-magnifying-glass-chart text-2xl"></i></div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-neutral-300">Auditoría</span>
+                        <span class="block text-xs text-neutral-500">Módulo para supervisores</span>
+                    </div>
+                    <span class="ml-auto text-[10px] font-bold text-amber-400 border border-amber-500/40 rounded-full px-2 py-0.5">Próximamente</span>
+                </div>
+            </div>
         </section>
 
         <!-- VISTA 1G: MENÚ DE GUARDIA -->
@@ -273,19 +280,6 @@
                 <i class="fa-solid fa-hammer text-3xl text-red-500"></i>
                 <p class="text-base font-bold text-white">Control de ingresos a playa</p>
                 <p class="text-xs text-neutral-400">Próximamente</p>
-            </div>
-            <div class="grid gap-3.5">
-                <button id="btn-guardia-options" onclick="openOptionsView()" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
-                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
-                        <i class="fa-solid fa-gear text-2xl"></i>
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-bold text-base text-white">Opciones</span>
-                        <span class="block text-xs text-neutral-400">Sincronización y registros pendientes</span>
-                    </div>
-                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
-                </button>
-
             </div>
         </section>
 
@@ -313,6 +307,7 @@
                 </button>
             </div>
 
+            <div id="records-drafts-box" class="space-y-2.5"></div>
             <div id="records-list-container" class="space-y-2.5"></div>
         </section>
 
@@ -576,6 +571,10 @@
                         <i class="fa-solid fa-pen-nib"></i>
                         <span>Ir a Firmar</span>
                     </button>
+                    <button type="button" onclick="holdCurrentForm()" class="w-full mt-2 flex items-center justify-center space-x-2 py-2.5 px-4 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-xl transition">
+                        <i class="fa-solid fa-pause text-amber-400"></i>
+                        <span>Dejar en espera</span>
+                    </button>
                 </div>
             </form>
         </section>
@@ -729,6 +728,10 @@
                         <i class="fa-solid fa-pen-nib"></i>
                         <span>Ir a Firmar</span>
                     </button>
+                    <button type="button" onclick="holdCurrentForm()" class="w-full mt-2 flex items-center justify-center space-x-2 py-2.5 px-4 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-xl transition">
+                        <i class="fa-solid fa-pause text-amber-400"></i>
+                        <span>Dejar en espera</span>
+                    </button>
                 </div>
             </form>
         </section>
@@ -819,6 +822,10 @@
                     <button type="button" id="btnSignCollections" disabled onclick="goToSignature('collections')" class="w-full flex items-center justify-center space-x-2 py-3.5 px-4 bg-red-600 hover:bg-red-700 disabled:bg-neutral-900 disabled:text-neutral-600 text-white font-bold rounded-xl shadow-lg shadow-red-900/30 disabled:shadow-none transition-all duration-200 cursor-pointer disabled:cursor-not-allowed">
                         <i class="fa-solid fa-pen-nib"></i>
                         <span>Ir a Firmar Planilla</span>
+                    </button>
+                    <button type="button" onclick="holdCurrentForm()" class="w-full mt-2 flex items-center justify-center space-x-2 py-2.5 px-4 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-xl transition">
+                        <i class="fa-solid fa-pause text-amber-400"></i>
+                        <span>Dejar en espera</span>
                     </button>
                 </div>
             </form>
@@ -918,7 +925,7 @@
             dispatch: {
                 slug: 'control_de_despacho',
                 label: 'Control de despacho',
-                headers: ['FechaHora', 'Depo', 'Controlador', 'Chofer', 'DNI', 'Tour', 'Dock', 'Paradas', 'Paquetes', 'Observaciones', 'ArchivoPDF']
+                headers: ['FechaHora', 'Depo', 'Controlador', 'Chofer', 'DNI', 'Tour', 'Dock', 'Paradas', 'Paquetes', 'Observaciones', 'ArchivoPDF', 'SincronizoCarga']
             },
             returns: {
                 slug: 'recepcion_de_devoluciones',
@@ -934,8 +941,8 @@
 
         const VIEW_SUBTITLES = {
             'home': 'Inicio',
-            'login': 'Ingreso',
             'login-error': 'Ingreso',
+            'sync-ask': 'Sincronización de carga',
             'guardia': 'Guardia',
             'menu': 'Operaciones',
             'records': 'Registros del día',
@@ -956,6 +963,8 @@
             loadPersistedLists();
             loadPersistedDepot();
             loadSession();
+            loadDrafts();
+            initBackGuard();
             updateAllDateTimes();
             initSignatureCanvas();
             applyOperatorPrefill();
@@ -1191,35 +1200,52 @@
         }
         // ===== Fin listados =====
 
-        // ===== Acceso: depósito, módulo general, operador y clave =====
-        const SESSION_KEY = 'dpd_session_v2';
-        const LOGIN_OPS_KEY = 'dpd_login_ops_v1';
+        // ===== Acceso: operador y clave; el Tipo define depósito y permisos =====
+        const SESSION_KEY = 'dpd_session_v3';
+        const LOGIN_OPS_KEY = 'dpd_login_ops_v2';
         const LOGIN_TIMEOUT_MS = 20000;
-        const MODULO_LABEL = { operaciones: 'Módulo de operaciones', guardia: 'Módulo de guardia' };
-        const FORM_VIEWS = ['dispatch-form', 'dispatch-advanced', 'returns-form', 'returns-advanced', 'collections-form', 'signature'];
+        const FORM_VIEWS = ['dispatch-form', 'dispatch-advanced', 'returns-form', 'returns-advanced', 'collections-form', 'signature', 'sync-ask'];
         const CONTROLLER_FIELDS = ['controllerName', 'retControllerName', 'colControllerName'];
-        let session = null;            // { sesion, operador, modulo, depo, vence }
+        // qué permiso pide cada pantalla de entrada del menú
+        const PERMISO_DE_VISTA = { 'dispatch-mode': 'despacho', 'returns-mode': 'devoluciones', 'collections-form': 'colectas', 'ingresos': 'ingresos', 'records': 'registros', 'guardia': 'guardia' };
+        const MENU_PERMISOS = {
+            'btn-mod-dispatch': 'despacho', 'btn-mod-returns': 'devoluciones', 'btn-mod-collections': 'colectas',
+            'btn-mod-ingresos': 'ingresos', 'btn-mod-guardia': 'guardia', 'btn-mod-records': 'registros'
+        };
+        let session = null;            // { sesion, operador, tipo, depositos, permisos, vence }
         let sessionExpired = false;    // el servidor rechazó la sesión: hay que volver a ingresar
-        let loginModulo = 'operaciones';
-        let loginOpsCache = {};        // { operaciones: [...], guardia: [...] } (solo nombres)
+        let loginOpsList = [];         // nombres sugeridos en la pantalla de ingreso (nunca claves)
         let loginBusy = false;
         let homeNotice = '';
+
+        function can(permiso) {
+            return !!(session && Array.isArray(session.permisos) && session.permisos.includes(permiso));
+        }
 
         function loadSession() {
             try {
                 const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-                if (s && s.sesion && s.operador && s.vence && MODULO_LABEL[s.modulo]) session = s;
+                if (s && s.sesion && s.operador && s.vence && Array.isArray(s.depositos) && s.depositos.length && Array.isArray(s.permisos)) session = s;
             } catch (_) {}
             try {
                 const o = JSON.parse(localStorage.getItem(LOGIN_OPS_KEY) || 'null');
-                if (o && typeof o === 'object') loginOpsCache = o;
+                if (Array.isArray(o)) loginOpsList = o;
             } catch (_) {}
-            if (session) setActiveOperator(session.operador);
+            if (session) { enforceDepot(); setActiveOperator(session.operador); }
             syncOperatorSuggestions();
         }
 
         function saveSession() {
             try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (_) {}
+        }
+
+        // El depósito de trabajo sale del usuario: uno solo, o uno de los suyos si tiene varios
+        function enforceDepot() {
+            if (!session) return;
+            if (!session.depositos.includes(selectedDepot)) {
+                selectedDepot = session.depositos[0];
+                try { localStorage.setItem(DEPOT_STORAGE_KEY, selectedDepot); } catch (_) {}
+            }
         }
 
         // Vigente: sin señal se sigue trabajando aunque haya pasado la hora; con señal manda el servidor
@@ -1229,8 +1255,7 @@
         }
 
         function menuTargetView() {
-            if (!sessionAlive()) return 'home';
-            return session.modulo === 'guardia' ? 'guardia' : 'menu';
+            return sessionAlive() ? 'menu' : 'home';
         }
 
         function requireSession() {
@@ -1239,20 +1264,28 @@
             return false;
         }
 
+        function requirePermiso(permiso) {
+            if (!requireSession()) return false;
+            if (permiso && !can(permiso)) {
+                alert('Tu usuario no tiene permiso para este módulo. Consulta con el administrador.');
+                return false;
+            }
+            return true;
+        }
+
         // El servidor no aceptó la sesión (venció, baja del operador, cambio de clave)
         function onSessionRejected() {
             if (sessionExpired) return;
             sessionExpired = true;
             homeNotice = 'Tu sesión venció. Volvé a ingresar con tu operador y clave. Los registros pendientes se envían al iniciar sesión.';
             updateSyncStatus();
-            if (!FORM_VIEWS.includes(currentView) && currentView !== 'home' && currentView !== 'login' && currentView !== 'login-error') {
+            if (!FORM_VIEWS.includes(currentView) && currentView !== 'home' && currentView !== 'login-error') {
                 navTo('home');
             }
         }
 
         function syncOperatorSuggestions() {
-            const all = [];
-            Object.keys(loginOpsCache).forEach(m => (loginOpsCache[m] || []).forEach(n => all.push(n)));
+            const all = loginOpsList.slice();
             if (session) all.push(session.operador);
             operatorsServer = all;
             recomposeLists();
@@ -1263,8 +1296,19 @@
             return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
         }
 
+        function applyMenuPermissions() {
+            Object.keys(MENU_PERMISOS).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('hidden', !can(MENU_PERMISOS[id]));
+            });
+            const fut = document.getElementById('menu-future');
+            if (fut) fut.classList.toggle('hidden', !(session && session.tipo === 'Admin'));
+            const sw = document.getElementById('menu-depot-switch');
+            if (sw) sw.classList.toggle('hidden', !(session && session.depositos.length > 1));
+        }
+
         function renderSessionUI() {
-            const line = session ? `Operador: ${session.operador} · Depósito: ${selectedDepot || session.depo || '-'}` : '';
+            const line = session ? `${session.operador} · ${session.tipo || 'Usuario'} · ${selectedDepot || '-'}` : '';
             ['menu-session-line', 'guardia-session-line'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.textContent = line;
@@ -1272,9 +1316,12 @@
             const o = document.getElementById('options-session-text');
             if (o) {
                 o.textContent = session
-                    ? `${session.operador} · ${MODULO_LABEL[session.modulo]} · ${selectedDepot || ''} · la sesión vence a las ${fmtHora(session.vence)}`
+                    ? `${session.operador} · ${session.tipo || 'Usuario'} · ${selectedDepot || ''} · vence a las ${fmtHora(session.vence)}`
                     : 'Sin sesión iniciada';
             }
+            applyMenuPermissions();
+            renderDepotUI();
+            updateSummaryCounters();
         }
 
         function renderHomeUI() {
@@ -1285,35 +1332,24 @@
             }
         }
 
-        // ---- Ingreso ----
-        function startLogin(modulo) {
-            if (!VALID_DEPOTS.includes(selectedDepot)) {
-                alert('Seleccione primero en qué depósito está operando: DPD FDL o DEPO LOMAS.');
-                return;
-            }
-            loginModulo = modulo;
-            homeNotice = '';
-            const t = document.getElementById('login-title');
-            if (t) t.textContent = MODULO_LABEL[modulo];
-            const d = document.getElementById('login-depo');
-            if (d) d.textContent = `Depósito: ${selectedDepot}`;
-            const op = document.getElementById('loginOperador');
+        // ---- Pantalla de ingreso (es la pantalla inicial) ----
+        function prepareLoginScreen() {
             const cl = document.getElementById('loginClave');
-            if (op) op.value = '';
             if (cl) { cl.value = ''; cl.type = 'password'; }
+            const eye = document.getElementById('login-eye');
+            if (eye) eye.className = 'fa-solid fa-eye';
             setLoginMsg('');
             setLoginBusy(false);
-            fillLoginDatalist(modulo);
-            navTo('login');
-            loadLoginOperators(modulo);
+            fillLoginDatalist();
+            loadLoginOperators();
         }
 
-        function fillLoginDatalist(modulo) {
+        function fillLoginDatalist() {
             const dl = document.getElementById('loginOperatorsDatalist');
-            if (dl) dl.innerHTML = (loginOpsCache[modulo] || []).map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+            if (dl) dl.innerHTML = loginOpsList.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
         }
 
-        async function loadLoginOperators(modulo) {
+        async function loadLoginOperators() {
             const st = document.getElementById('login-ops-status');
             if (!navigator.onLine) {
                 if (st) st.textContent = 'Sin conexión: se necesita señal para ingresar.';
@@ -1321,13 +1357,13 @@
             }
             if (st) st.textContent = 'Cargando operadores...';
             try {
-                const r = await fetch(`${SYNC_URL}?accion=operadores&token=${encodeURIComponent(SYNC_TOKEN)}&modulo=${encodeURIComponent(modulo)}`);
+                const r = await fetch(`${SYNC_URL}?accion=operadores&token=${encodeURIComponent(SYNC_TOKEN)}`);
                 const j = await r.json();
                 if (j && j.version) { serverVersion = String(j.version); renderVersionText(); }
                 if (!j || !j.ok) throw new Error((j && j.error) || 'respuesta inválida');
-                loginOpsCache[modulo] = Array.isArray(j.operadores) ? j.operadores : [];
-                try { localStorage.setItem(LOGIN_OPS_KEY, JSON.stringify(loginOpsCache)); } catch (_) {}
-                if (loginModulo === modulo) fillLoginDatalist(modulo);
+                loginOpsList = Array.isArray(j.operadores) ? j.operadores : [];
+                try { localStorage.setItem(LOGIN_OPS_KEY, JSON.stringify(loginOpsList)); } catch (_) {}
+                fillLoginDatalist();
                 syncOperatorSuggestions();
                 if (st) st.textContent = '';
             } catch (_) {
@@ -1374,7 +1410,7 @@
             try {
                 const r = await fetch(SYNC_URL, {
                     method: 'POST',
-                    body: JSON.stringify({ token: SYNC_TOKEN, tipo: 'login', operador, clave, modulo: loginModulo }),
+                    body: JSON.stringify({ token: SYNC_TOKEN, tipo: 'login', operador, clave }),
                     signal: ctl ? ctl.signal : undefined
                 });
                 let j = null;
@@ -1386,13 +1422,16 @@
                 session = {
                     sesion: String(j.sesion),
                     operador: String(j.operador || operador),
-                    modulo: loginModulo,
-                    depo: selectedDepot,
+                    tipo: String(j.tipo || ''),
+                    depositos: (Array.isArray(j.depositos) ? j.depositos : []).filter(d => VALID_DEPOTS.includes(d)),
+                    permisos: Array.isArray(j.permisos) ? j.permisos.map(String) : [],
                     vence: Number(j.vence) || (Date.now() + 12 * 3600000)
                 };
+                if (!session.depositos.length) { session = null; showLoginError('sindepo'); return; }
                 sessionExpired = false;
                 homeNotice = '';
                 saveSession();
+                if (opEl) opEl.value = '';
                 if (clEl) clEl.value = '';
                 if (!editCtx && prev && prev !== session.operador) {
                     CONTROLLER_FIELDS.forEach(id => {
@@ -1400,8 +1439,10 @@
                         if (el && el.value.trim() === prev) el.value = '';
                     });
                 }
+                enforceDepot();
                 setActiveOperator(session.operador);
                 syncOperatorSuggestions();
+                renderDepotUI();
                 navTo('menu');
                 flushSyncQueue(true);
                 fetchListas(false);
@@ -1417,7 +1458,8 @@
             const MSG = {
                 credenciales: 'Has introducido un usuario o clave incorrecta. Consulta tu usuario y contraseña asignado con el administrador o intenta nuevamente.',
                 bloqueado: `Demasiados intentos fallidos: tu usuario quedó bloqueado por ${(j && j.minutos) || 10} minutos. Consulta con el administrador o intenta más tarde.`,
-                permiso: 'Tu usuario no tiene permiso para este módulo. Consulta con el administrador.',
+                sindepo: 'Tu usuario no tiene un depósito asignado. Consulta con el administrador.',
+                sinpermisos: 'Tu usuario no tiene permisos asignados. Consulta con el administrador.',
                 red: 'No se pudo conectar con el servidor. Revisa la señal e intenta nuevamente.',
                 token: 'La aplicación está desactualizada. Cerrá y volvé a abrirla, o consulta con el administrador.'
             };
@@ -1428,14 +1470,17 @@
 
         // "Reintentar": vuelve a la pantalla de ingreso conservando el operador y vaciando la clave
         function retryLogin() {
+            navTo('home');
             const cl = document.getElementById('loginClave');
-            if (cl) { cl.value = ''; cl.type = 'password'; }
-            const eye = document.getElementById('login-eye');
-            if (eye) eye.className = 'fa-solid fa-eye';
-            setLoginMsg('');
-            setLoginBusy(false);
-            navTo('login');
             if (cl) cl.focus();
+        }
+
+        // El Admin con dos depósitos cambia de depósito desde el menú
+        function switchDepot(depotName) {
+            if (!session || !session.depositos.includes(depotName)) return;
+            selectDepot(depotName);
+            renderSessionUI();
+            updateIngresosMenuSub();
         }
 
         async function logout() {
@@ -1443,6 +1488,7 @@
             try { pend = (await qAll()).length; } catch (_) {}
             const extra = pend ? `\n\nHay ${pend} envío${pend === 1 ? '' : 's'} pendiente${pend === 1 ? '' : 's'}: se enviarán cuando alguien inicie sesión con conexión.` : '';
             if (!confirm('¿Cerrar sesión?' + extra)) return;
+            if (typeof saveDraftNow === 'function') { saveDraftNow(); parkForm(); }
             session = null;
             sessionExpired = false;
             homeNotice = '';
@@ -1461,6 +1507,309 @@
         }
         // ===== Fin acceso =====
 
+        // ===== Controles en espera (borradores), botón atrás y pregunta de sincronización =====
+        const DRAFTS_KEY = 'dpd_drafts_v1';
+        const DRAFT_TTL_MS = 48 * 3600 * 1000;
+        const DRAFT_FLOWS = {
+            dispatch:    { form: 'dispatchForm',    view: 'dispatch-form',    label: 'Control de despacho',       driver: 'driverName',    tour: 'tourCode' },
+            returns:     { form: 'returnsForm',     view: 'returns-form',     label: 'Recepción de devoluciones', driver: 'retDriverName', tour: 'retTourCode' },
+            collections: { form: 'collectionsForm', view: 'collections-form', label: 'Recepción de colectas',     driver: 'colDriverName', tour: '' }
+        };
+        const DRAFT_SKIP_FIELDS = ['controlDateTime', 'retDateTime', 'colDateTime'];
+        let drafts = [];
+        let currentDraftId = null;
+        let draftTimer = null;
+        let draftSuppress = false;
+        let syncAskPdf = '';
+        let lastDispatchPdf = '';
+
+        function loadDrafts() {
+            try {
+                const arr = JSON.parse(localStorage.getItem(DRAFTS_KEY) || '[]');
+                drafts = Array.isArray(arr) ? arr.filter(d => d && d.id && DRAFT_FLOWS[d.flow] && d.fields && (Date.now() - Number(d.updatedAt || 0)) < DRAFT_TTL_MS) : [];
+            } catch (_) { drafts = []; }
+            persistDrafts();
+        }
+
+        function persistDrafts() {
+            try { localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts)); } catch (_) {}
+        }
+
+        function formFlowOfView(v) {
+            return v === 'dispatch-form' ? 'dispatch' : v === 'returns-form' ? 'returns' : v === 'collections-form' ? 'collections' : null;
+        }
+
+        function activeFormFlow() {
+            return currentView === 'signature' ? activeFlow : formFlowOfView(currentView);
+        }
+
+        function collectDraftFields(flow) {
+            const fields = {};
+            const form = document.getElementById(DRAFT_FLOWS[flow].form);
+            if (!form) return fields;
+            form.querySelectorAll('input,select,textarea').forEach(el => {
+                if (!el.id || DRAFT_SKIP_FIELDS.includes(el.id)) return;
+                fields[el.id] = (el.type === 'checkbox' || el.type === 'radio') ? el.checked : el.value;
+            });
+            return fields;
+        }
+
+        // "Hay datos" = algo escrito además del operador que se completa solo
+        function draftHasData(flow) {
+            if (!flow || !DRAFT_FLOWS[flow]) return false;
+            const f = collectDraftFields(flow);
+            const typed = Object.keys(f).some(id => !CONTROLLER_FIELDS.includes(id) && (typeof f[id] === 'string' ? f[id].trim() !== '' : f[id] === true));
+            return typed || (flow === 'collections' && collectionItems.length > 0);
+        }
+
+        function saveDraftNow() {
+            clearTimeout(draftTimer); draftTimer = null;
+            if (draftSuppress || editCtx || !session) return null;
+            const flow = activeFormFlow();
+            if (!flow) return null;
+            if (!draftHasData(flow)) {
+                if (currentDraftId) removeDraft(currentDraftId);
+                return null;
+            }
+            let d = drafts.find(x => x.id === currentDraftId);
+            if (!d) {
+                d = { id: 'd' + Date.now() + Math.random().toString(36).slice(2, 6), createdAt: Date.now(), depo: selectedDepot, operador: session.operador };
+                drafts.push(d);
+                currentDraftId = d.id;
+            }
+            d.flow = flow;
+            d.updatedAt = Date.now();
+            d.fields = collectDraftFields(flow);
+            d.items = flow === 'collections' ? collectionItems.map(i => ({ seller: i.seller, scanned: i.scanned, controlled: i.controlled })) : null;
+            persistDrafts();
+            updateSummaryCounters();
+            return d;
+        }
+
+        function scheduleDraftSave() {
+            if (draftSuppress || editCtx) return;
+            clearTimeout(draftTimer);
+            draftTimer = setTimeout(saveDraftNow, 500);
+        }
+        document.addEventListener('input', e => {
+            if (e.target && e.target.closest && e.target.closest('#dispatchForm,#returnsForm,#collectionsForm')) scheduleDraftSave();
+        });
+        document.addEventListener('change', e => {
+            if (e.target && e.target.closest && e.target.closest('#dispatchForm,#returnsForm,#collectionsForm')) scheduleDraftSave();
+        });
+
+        function removeDraft(id) {
+            drafts = drafts.filter(d => d.id !== id);
+            if (currentDraftId === id) currentDraftId = null;
+            persistDrafts();
+            updateSummaryCounters();
+        }
+
+        // El control se firmó: el borrador ya no hace falta
+        function discardCurrentDraft() {
+            clearTimeout(draftTimer); draftTimer = null;
+            if (currentDraftId) removeDraft(currentDraftId);
+            currentDraftId = null;
+        }
+
+        // Deja el formulario vacío (el borrador ya quedó guardado)
+        function parkForm() {
+            if (editCtx) return;
+            draftSuppress = true;
+            try {
+                resetFormsOnly();
+                applyOperatorPrefill();
+                updateAllDateTimes();
+                clearSignature();
+            } finally { draftSuppress = false; }
+            currentDraftId = null;
+        }
+
+        function holdCurrentForm() {
+            const flow = activeFormFlow();
+            if (!flow || editCtx) return;
+            if (!draftHasData(flow)) { toast('No hay datos para dejar en espera.'); return; }
+            saveDraftNow();
+            parkForm();
+            navTo('menu');
+            toast('Control en espera. Lo retomás desde Registros del día.');
+        }
+
+        function visibleDrafts() {
+            if (!session) return [];
+            return drafts.filter(d => d.depo === selectedDepot && (d.operador === session.operador || can('ver_todos')))
+                .sort((a, b) => b.updatedAt - a.updatedAt);
+        }
+
+        function resumeDraft(id) {
+            const d = drafts.find(x => x.id === id);
+            if (!d) return;
+            if (!requireSession()) return;
+            draftSuppress = true;
+            try {
+                resetFormsOnly();
+                Object.keys(d.fields).forEach(k => {
+                    const el = document.getElementById(k);
+                    if (!el) return;
+                    if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!d.fields[k];
+                    else el.value = d.fields[k];
+                });
+                if (d.flow === 'collections') {
+                    collectionItems = (d.items || []).map(i => ({ seller: i.seller, scanned: i.scanned, controlled: i.controlled }));
+                    renderCollectionsList();
+                }
+            } finally { draftSuppress = false; }
+            currentDraftId = d.id;
+            activeFlow = d.flow;
+            validateDispatchForm(); validateReturnsForm(); validateCollectionsForm();
+            navTo(DRAFT_FLOWS[d.flow].view);
+        }
+
+        function discardDraft(id) {
+            if (!confirm('¿Descartar este control pendiente? Se pierden los datos cargados.')) return;
+            removeDraft(id);
+            renderDraftsBox();
+        }
+
+        function renderDraftsBox() {
+            const box = document.getElementById('records-drafts-box');
+            if (!box) return;
+            const list = visibleDrafts();
+            if (!list.length) { box.innerHTML = ''; return; }
+            const today = getTodayKey();
+            box.innerHTML = `
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400"><i class="fa-solid fa-pause mr-1"></i> Pendientes de firma (${list.length})</div>` +
+                list.map(d => {
+                    const cfg = DRAFT_FLOWS[d.flow];
+                    const dt = new Date(d.updatedAt);
+                    const hh = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+                    const old = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}` !== today;
+                    const driver = String(d.fields[cfg.driver] || '').trim() || '—';
+                    const tour = cfg.tour ? String(d.fields[cfg.tour] || '').trim() : '';
+                    return `
+                    <div class="bg-amber-600/10 border border-amber-500/40 rounded-2xl p-3.5 text-xs space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-white text-sm">${escapeHtml(cfg.label)}</span>
+                            <span class="text-[11px] font-mono ${old ? 'text-red-400' : 'text-amber-300'}">${old ? 'de ayer · ' : ''}${hh}</span>
+                        </div>
+                        <div class="text-neutral-300">Chófer: <strong class="text-white">${escapeHtml(driver)}</strong>${tour ? ` · Tour: <strong class="text-white">${escapeHtml(tour)}</strong>` : ''} · ${escapeHtml(d.operador || '')}</div>
+                        <div class="flex gap-2 pt-2">
+                            <button type="button" onclick="resumeDraft('${d.id}')" class="flex-1 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg transition"><i class="fa-solid fa-play mr-1"></i> Retomar</button>
+                            <button type="button" onclick="discardDraft('${d.id}')" class="px-3 py-2 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-lg transition"><i class="fa-solid fa-trash text-red-500"></i></button>
+                        </div>
+                    </div>`;
+                }).join('');
+        }
+
+        // Pregunta al salir de un control con datos: se guarda como pendiente y el formulario queda limpio
+        function confirmLeaveForm(targetView) {
+            if (editCtx) return true;
+            const leaving = currentView === 'signature' ? activeFlow : formFlowOfView(currentView);
+            if (!leaving) return true;
+            if (targetView === 'signature' || formFlowOfView(targetView)) return true;
+            if (draftHasData(leaving)) {
+                if (!confirm('Hay datos cargados en este control. Se guardan como "pendiente de firma" para retomarlos desde Registros del día.\n\n¿Salir?')) return false;
+            }
+            saveDraftNow();
+            parkForm();
+            return true;
+        }
+
+        // ---- Botón atrás del celular: nunca saca de la app ni pierde datos ----
+        function initBackGuard() {
+            try {
+                history.replaceState({ dpd: 0 }, '');
+                history.pushState({ dpd: 1 }, '');
+            } catch (_) { return; }
+            window.addEventListener('popstate', () => {
+                try { history.pushState({ dpd: 1 }, ''); } catch (_) {}
+                backAction();
+            });
+        }
+
+        function backAction() {
+            if (currentView === 'signature') return backFromSignature();
+            if (currentView === 'login-error') return retryLogin();
+            if (['home', 'menu', 'sync-ask'].includes(currentView)) return;   // ahí no se retrocede
+            if (['dispatch-form', 'dispatch-advanced'].includes(currentView)) return navTo(currentView === 'dispatch-form' ? 'dispatch-mode' : 'dispatch-mode');
+            if (currentView === 'returns-form' || currentView === 'returns-advanced') return navTo('returns-mode');
+            navTo('menu');
+        }
+
+        function toast(msg) {
+            let t = document.getElementById('app-toast');
+            if (!t) {
+                t = document.createElement('div');
+                t.id = 'app-toast';
+                t.className = 'hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] bg-neutral-800 border border-neutral-600 text-white text-xs font-semibold rounded-xl px-4 py-2.5 shadow-lg text-center';
+                document.body.appendChild(t);
+            }
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(t._h);
+            t._h = setTimeout(() => t.classList.add('hidden'), 3500);
+        }
+
+        // ---- ¿El chófer sincronizó la carga? (Control de despacho) ----
+        function findDispatchByPdf(pdfName) {
+            for (const k of Object.keys(recordsByDate)) {
+                const b = recordsByDate[k];
+                const i = (b.dispatch || []).findIndex(r => r[r.length - 1] === pdfName);
+                if (i >= 0) return { bucket: b, idx: i, row: b.dispatch[i] };
+            }
+            return null;
+        }
+
+        function syncAnswerOf(pdfName) {
+            const f = findDispatchByPdf(pdfName);
+            return f && f.bucket.sync ? String(f.bucket.sync[pdfName] || '') : '';
+        }
+
+        async function saveSyncAnswer(pdfName, value) {
+            const f = findDispatchByPdf(pdfName);
+            if (!f) return false;
+            f.bucket.sync = f.bucket.sync || {};
+            f.bucket.sync[pdfName] = value;
+            persistRecords();
+            const cfg = MODULE_CONFIG.dispatch;
+            await syncEnqueue('row:' + cfg.slug + ':' + pdfName,
+                { tipo: 'row', modulo: cfg.slug, headers: cfg.headers, row: f.row.concat([value]) });
+            return true;
+        }
+
+        function renderSyncAsk() {
+            const el = document.getElementById('sync-ask-driver');
+            const f = syncAskPdf ? findDispatchByPdf(syncAskPdf) : null;
+            if (el) el.textContent = f ? `${f.row[3]} · Tour ${f.row[5]} · ${f.row[1]}` : '';
+        }
+
+        async function answerSync(value) {
+            const pdf = syncAskPdf;
+            syncAskPdf = '';
+            if (pdf) await saveSyncAnswer(pdf, value);
+            navTo('menu');
+            toast('Control guardado.');
+        }
+
+        async function setRecordSync(idx, value) {
+            const row = (ensureDateBucket(getTodayKey()).dispatch || [])[idx];
+            if (!row) return;
+            await saveSyncAnswer(row[row.length - 1], value);
+            renderRecordsView();
+        }
+
+        function syncRowHtml(r, idx) {
+            const ans = syncAnswerOf(r[r.length - 1]);
+            if (ans) return `<div class="text-neutral-300 pt-0.5">Sincronizó la carga: <strong class="${ans === 'Sí' ? 'text-emerald-400' : 'text-amber-400'}">${escapeHtml(ans)}</strong></div>`;
+            return `<div class="bg-amber-600/10 border border-amber-500/40 rounded-xl p-2.5 mt-1 space-y-1.5">
+                <div class="text-amber-300 font-semibold">Falta indicar: ¿el chófer sincronizó la carga?</div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="setRecordSync(${idx}, 'Sí')" class="flex-1 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold rounded-lg">Sí</button>
+                    <button type="button" onclick="setRecordSync(${idx}, 'No')" class="flex-1 py-1.5 bg-neutral-700 hover:bg-neutral-600 text-white text-xs font-bold rounded-lg">No</button>
+                </div></div>`;
+        }
+        // ===== Fin controles en espera =====
+
         function loadPersistedDepot() {
             try {
                 const saved = localStorage.getItem(DEPOT_STORAGE_KEY);
@@ -1473,6 +1822,7 @@
 
         function selectDepot(depotName) {
             if (!VALID_DEPOTS.includes(depotName)) return;
+            if (session && !session.depositos.includes(depotName)) return;
             selectedDepot = depotName;
             try {
                 localStorage.setItem(DEPOT_STORAGE_KEY, depotName);
@@ -1509,10 +1859,7 @@
             const btnFdl = document.getElementById('btn-depo-fdl');
             const btnLomas = document.getElementById('btn-depo-lomas');
             const warnEl = document.getElementById('depot-warning');
-            const modButtons = [
-                document.getElementById('btn-open-operaciones'),
-                document.getElementById('btn-open-guardia')
-            ];
+            const modButtons = [];
 
             const activeCls = 'py-2.5 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-red-600 border-red-500 text-white shadow-md shadow-red-950/50';
             const inactiveCls = 'py-2.5 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-neutral-950 border-neutral-800 text-neutral-300 hover:border-red-600/50';
@@ -1539,14 +1886,19 @@
                 }
             });
 
-            if (currentView === 'home') {
+            if (currentView === 'menu') {
                 const sub = document.getElementById('header-subtitle');
-                if (sub) sub.textContent = hasDepot ? `${VIEW_SUBTITLES['home']} · ${selectedDepot}` : VIEW_SUBTITLES['home'];
+                if (sub) sub.textContent = hasDepot ? `${VIEW_SUBTITLES['menu']} · ${selectedDepot}` : VIEW_SUBTITLES['menu'];
             }
         }
 
+        function openGuardiaView() {
+            if (!requirePermiso('guardia')) return;
+            navTo('guardia');
+        }
+
         function handleModuleClick(targetView) {
-            if (!requireSession()) return;
+            if (!requirePermiso(PERMISO_DE_VISTA[targetView])) return;
             if (!VALID_DEPOTS.includes(selectedDepot)) {
                 alert('Seleccione primero en qué depósito está operando: DPD FDL o DEPO LOMAS.');
                 return;
@@ -1563,7 +1915,7 @@
         }
 
         function openRecordsView() {
-            if (!requireSession()) return;
+            if (!requirePermiso('registros')) return;
             if (!VALID_DEPOTS.includes(selectedDepot)) {
                 alert('Seleccione primero en qué depósito está operando: DPD FDL o DEPO LOMAS.');
                 return;
@@ -1582,6 +1934,7 @@
         }
 
         function renderRecordsView() {
+            renderDraftsBox();
             const today = getTodayKey();
             const bucket = ensureDateBucket(today);
             const dateLabel = document.getElementById('records-date-label');
@@ -1656,6 +2009,7 @@
                             <span class="text-[11px] font-mono text-neutral-400">${escapeHtml((r[0] || '').split(' ')[1] || '')}</span>
                         </div>
                         <div class="flex flex-wrap gap-3 text-neutral-300 pt-0.5">${stats}</div>
+                        ${flow === 'dispatch' ? syncRowHtml(r, idx) : ''}
                         <div class="flex gap-2 pt-2">
                             <button type="button" onclick="previewRecordPdf('${flow}', ${idx})" class="flex-1 py-2 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-white text-xs font-semibold rounded-lg transition flex items-center justify-center space-x-1.5">
                                 <i class="fa-solid fa-file-pdf text-red-500"></i><span>Ver PDF</span>
@@ -1679,9 +2033,10 @@
             const menuRecSub = document.getElementById('menu-records-sub');
             if (menuRecSub) {
                 const totalToday = dCnt + rCnt + cCnt;
-                menuRecSub.textContent = totalToday > 0
+                const pend = typeof visibleDrafts === 'function' ? visibleDrafts().length : 0;
+                menuRecSub.textContent = (totalToday > 0
                     ? `Hoy (${today}): ${totalToday} registro${totalToday === 1 ? '' : 's'}`
-                    : 'Conteos del día por módulo';
+                    : 'Conteos del día por módulo') + (pend ? ` · ${pend} pendiente${pend === 1 ? '' : 's'} de firma` : '');
             }
         }
 
@@ -1854,7 +2209,7 @@
         window.addEventListener('load', () => flushSyncQueue());
         setInterval(() => flushSyncQueue(), 60000);
 
-        const APP_VERSION = 'v6 · 25/12/2026';
+        const APP_VERSION = 'v7 · 26/12/2026';
         let serverVersion = '';
         function renderVersionText() {
             const el = document.getElementById('version-text');
@@ -1875,6 +2230,7 @@
             if (m === 'token') return 'La app está desactualizada (token)';
             if (m === 'sesion') return 'Sesión vencida: volvé a iniciar sesión';
             if (m === 'permiso') return 'Tu usuario no tiene permiso para guardar este registro';
+            if (m === 'depo') return 'Tu usuario no puede guardar en ese depósito';
             return m;
         }
 
@@ -1985,8 +2341,9 @@
             if (idx >= 0) bucket[flowKey][idx] = rowValues;
             else bucket[flowKey].push(rowValues);
             persistRecords();
+            const extra = flowKey === 'dispatch' ? [String((bucket.sync || {})[pdfName] || '')] : [];   // columna SincronizoCarga
             await syncEnqueue('row:' + cfg.slug + ':' + pdfName,
-                { tipo: 'row', modulo: cfg.slug, headers: cfg.headers, row: rowValues });
+                { tipo: 'row', modulo: cfg.slug, headers: cfg.headers, row: rowValues.concat(extra) });
         }
 
         // ----- Vista previa del PDF -----
@@ -2465,14 +2822,15 @@
 
         function navTo(viewId) {
             if (viewId === 'menu') viewId = menuTargetView();
+            if (!confirmLeaveForm(viewId)) return;
             if (editCtx && !EDIT_VIEWS.includes(viewId)) cancelEdit();
             if (viewId !== 'ingresos') stopIngresosPoll();
             currentView = viewId;
             const views = [
                 'view-home',
-                'view-login',
                 'view-login-error',
                 'view-guardia',
+                'view-sync-ask',
                 'view-menu',
                 'view-records',
                 'view-options',
@@ -2494,10 +2852,11 @@
             const btnHome = document.getElementById('btn-home');
             const subtitle = document.getElementById('header-subtitle');
 
-            if (['home', 'login', 'login-error', 'menu', 'guardia'].includes(viewId)) {
-                btnHome.classList.add('hidden');
-                subtitle.textContent = selectedDepot ? `${VIEW_SUBTITLES[viewId]} · ${selectedDepot}` : VIEW_SUBTITLES[viewId];
-                if (viewId === 'home') { renderDepotUI(); renderHomeUI(); }
+            if (['home', 'login-error', 'menu', 'guardia', 'sync-ask'].includes(viewId)) {
+                if (viewId === 'guardia') btnHome.classList.remove('hidden'); else btnHome.classList.add('hidden');
+                subtitle.textContent = (selectedDepot && viewId !== 'home' && viewId !== 'login-error') ? `${VIEW_SUBTITLES[viewId]} · ${selectedDepot}` : VIEW_SUBTITLES[viewId];
+                if (viewId === 'home') { renderHomeUI(); prepareLoginScreen(); }
+                if (viewId === 'sync-ask') renderSyncAsk();
                 renderSessionUI();
             } else if (viewId === 'signature') {
                 btnHome.classList.remove('hidden');
@@ -2520,7 +2879,7 @@
             if (viewId === 'ingresos') onEnterIngresos();
         }
 
-        function resetAllFormsAndReturnMenu() {
+        function resetAllFormsAndReturnMenu(dest) {
             editCtx = null;
             editSigKeep = false;
             setEditBanners('');
@@ -2540,7 +2899,7 @@
             updateAllDateTimes();
             clearSignature();
             activeFlow = 'dispatch';
-            navTo('menu');
+            navTo(dest || 'menu');
         }
 
         function getFormattedNow() {
@@ -2881,7 +3240,14 @@
                 await generateCollectionsOutputs();
             }
 
-            resetAllFormsAndReturnMenu();
+            const askPdf = activeFlow === 'dispatch' ? lastDispatchPdf : '';
+            discardCurrentDraft();
+            if (askPdf && !syncAnswerOf(askPdf)) {
+                syncAskPdf = askPdf;
+                resetAllFormsAndReturnMenu('sync-ask');
+            } else {
+                resetAllFormsAndReturnMenu();
+            }
         }
 
         async function generateDispatchOutputs() {
@@ -2991,6 +3357,7 @@
 
             const pdfName = editCtx ? editCtx.pdfName : buildPdfFileName(controlDateTime, 'control_de_despacho', controllerName, tourCode, driverName);
             await storeRecordPdf(pdfName, doc.output('blob'), 'dispatch', controlDateTime, depotName);
+            lastDispatchPdf = pdfName;
 
             await commitRecord(
                 'dispatch',
