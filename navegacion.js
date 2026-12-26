@@ -1,5 +1,5 @@
 /* DPD Argentina · navegacion.js · navegación entre pantallas y utilidades */
-(window.DPD_FILES = window.DPD_FILES || {})['navegacion'] = '7.6';
+(window.DPD_FILES = window.DPD_FILES || {})['navegacion'] = '7.7';
 
 function sanitizeSlug(str) {
     return String(str || '')
@@ -35,6 +35,7 @@ function navTo(viewId) {
         'view-guardia',
         'view-motivos',
         'view-meli',
+        'view-reac',
         'view-sync-ask',
         'view-menu',
         'view-records',
@@ -80,6 +81,7 @@ function navTo(viewId) {
     if (viewId === 'guardia') onEnterGuardia();
     if (viewId === 'motivos') onEnterMotivos();
     if (viewId === 'meli') onEnterMeli();
+    if (viewId === 'reac') onEnterReac();
 }
 function resetAllFormsAndReturnMenu(dest) {
     editCtx = null;

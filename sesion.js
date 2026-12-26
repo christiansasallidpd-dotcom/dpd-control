@@ -1,5 +1,5 @@
 /* DPD Argentina · sesion.js · ingreso con operador y clave, sesión, permisos y depósito */
-(window.DPD_FILES = window.DPD_FILES || {})['sesion'] = '7.6';
+(window.DPD_FILES = window.DPD_FILES || {})['sesion'] = '7.7';
 
 // ===== Acceso: operador y clave; el Tipo define depósito y permisos =====
 const SESSION_KEY = 'dpd_session_v3';
@@ -8,10 +8,10 @@ const LOGIN_TIMEOUT_MS = 20000;
 const FORM_VIEWS = ['dispatch-form', 'dispatch-advanced', 'returns-form', 'returns-advanced', 'collections-form', 'signature', 'sync-ask'];
 const CONTROLLER_FIELDS = ['controllerName', 'retControllerName', 'colControllerName'];
 // qué permiso pide cada pantalla de entrada del menú
-const PERMISO_DE_VISTA = { 'dispatch-mode': 'despacho', 'returns-mode': 'devoluciones', 'collections-form': 'colectas', 'ingresos': 'ingresos', 'records': 'registros', 'guardia': 'guardia', 'motivos': 'roturas', 'meli': 'meli' };
+const PERMISO_DE_VISTA = { 'dispatch-mode': 'despacho', 'returns-mode': 'devoluciones', 'collections-form': 'colectas', 'ingresos': 'ingresos', 'records': 'registros', 'guardia': 'guardia', 'motivos': 'roturas', 'meli': 'meli', 'reac': 'reacondicionados' };
 const MENU_PERMISOS = {
     'btn-mod-dispatch': 'despacho', 'btn-mod-returns': 'devoluciones', 'btn-mod-collections': 'colectas',
-    'btn-mod-ingresos': 'ingresos', 'btn-mod-guardia': 'guardia', 'btn-mod-records': 'registros', 'btn-mod-motivos': 'roturas', 'btn-mod-meli': 'meli'
+    'btn-mod-ingresos': 'ingresos', 'btn-mod-guardia': 'guardia', 'btn-mod-records': 'registros', 'btn-mod-motivos': 'roturas', 'btn-mod-meli': 'meli', 'btn-mod-reac': 'reacondicionados'
 };
 let session = null;            // { sesion, operador, tipo, depositos, permisos, vence }
 let sessionExpired = false;    // el servidor rechazó la sesión: hay que volver a ingresar
