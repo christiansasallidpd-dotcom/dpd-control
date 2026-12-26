@@ -1,5 +1,5 @@
 /* DPD Argentina · sync.js · cola de envío a Google (planillas y PDF) */
-(window.DPD_FILES = window.DPD_FILES || {})['sync'] = '7.5';
+(window.DPD_FILES = window.DPD_FILES || {})['sync'] = '7.6';
 
 // ===== Sincronización automática con Google Drive (Apps Script) =====
 const SYNC_URL   = 'https://script.google.com/macros/s/AKfycbxXzIJIz-47bLdPRukZzLK4RSLuSp5JBzi8nShjHr7PHk14kTYZYMR7aFSLKHGj-dzu/exec';
@@ -171,7 +171,7 @@ window.addEventListener('online', () => { flushSyncQueue(); fetchListas(false); 
 window.addEventListener('load', () => flushSyncQueue());
 setInterval(() => flushSyncQueue(), 60000);
 
-const APP_VERSION = 'v7.5 · 26/12/2026';
+const APP_VERSION = 'v7.6 · 26/12/2026';
 let serverVersion = '';
 function renderVersionText() {
     const el = document.getElementById('version-text');
@@ -183,7 +183,7 @@ function syncItemLabel(it) {
     if (pl.tipo === 'pdf') return 'PDF · ' + String(pl.nombre || '').replace(/^\d{8}_\d{6}-/, '').replace(/\.pdf$/i, '');
     if (pl.tipo === 'row') return 'Registro · ' + String((pl.row && pl.row[3]) || '') + ' (' + String(pl.modulo || '') + ')';
     if (pl.tipo === 'ingreso') return (typeof pl.presente === 'boolean' ? (pl.presente ? 'Presente' : 'Ausente') : 'Observación') + ' · ' + String(pl.chofer || pl.ruta || '');
-    if (pl.tipo === 'reg') return `Registro · ${String(pl.codigo || '')} (${pl.modulo === 'motivos' ? 'motivos de retorno' : String(pl.modulo || '')})`;
+    if (pl.tipo === 'reg') return `Registro · ${String(pl.codigo || '')} (${pl.modulo === 'motivos' ? 'motivos de retorno' : (pl.modulo === 'meli' ? 'devoluciones MELI' : String(pl.modulo || ''))})`;
     if (pl.tipo === 'foto') return `Foto ${pl.n || ''} · ${String(pl.codigo || '')}`;
     if (pl.tipo === 'guardia') {
         const nom = { ingreso: 'Ingreso', egreso: 'Egreso', datos: 'Datos', anular: 'Anular visita', reabrir: 'Deshacer egreso', agregar: 'Agregar chofer' }[pl.op] || 'Guardia';
