@@ -76,7 +76,7 @@
                         </svg>
                     </div>
                     <h2 class="text-xl font-bold text-white mb-1">DPD Argentina</h2>
-                    <p class="text-sm text-neutral-400">Ingresá con tu operador y tu clave.</p>
+                    <p class="text-sm text-neutral-400">Ingresá con tu usuario y clave.</p>
                 </div>
                 <div id="home-notice" class="hidden bg-amber-600/15 border border-amber-500/40 text-amber-300 text-xs rounded-xl px-3 py-2 font-semibold"></div>
                 <form onsubmit="event.preventDefault(); doLogin();" class="space-y-3 text-left" autocomplete="off">
@@ -84,7 +84,7 @@
                         <label for="loginOperador" class="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
                             <i class="fa-solid fa-user text-red-500 mr-1"></i> Operador
                         </label>
-                        <input type="text" id="loginOperador" list="loginOperatorsDatalist" autocomplete="off" autocapitalize="words" placeholder="Elegir o escribir tu nombre..." class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 px-3.5 text-white text-sm placeholder-neutral-600 outline-none transition">
+                        <input type="text" id="loginOperador" list="loginOperatorsDatalist" autocomplete="off" autocapitalize="words" placeholder="Tu nombre y apellido" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 px-3.5 text-white text-sm placeholder-neutral-600 outline-none transition">
                         <datalist id="loginOperatorsDatalist"></datalist>
                         <p id="login-ops-status" class="text-[11px] text-neutral-500 mt-1"></p>
                     </div>
@@ -153,8 +153,8 @@
                         <i class="fa-solid fa-clipboard-check text-2xl"></i>
                     </div>
                     <div class="text-left">
-                        <span class="block font-bold text-base text-white">Control de despacho</span>
-                        <span class="block text-xs text-neutral-400">Salida de unidades, carga y firma</span>
+                        <span class="block font-bold text-base text-white">Control del despacho</span>
+                        <span class="block text-xs text-neutral-400">Planilla de ingreso y planilla de control</span>
                     </div>
                     <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
                 </button>
@@ -165,7 +165,7 @@
                     </div>
                     <div class="text-left">
                         <span class="block font-bold text-base text-white">Recepción de devoluciones</span>
-                        <span class="block text-xs text-neutral-400">Ingreso de devoluciones y retiros</span>
+                        <span class="block text-xs text-neutral-400">Devoluciones DPD, Devoluciones MELI</span>
                     </div>
                     <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
                 </button>
@@ -181,24 +181,13 @@
                     <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
                 </button>
 
-                <button id="btn-mod-meli" onclick="handleModuleClick('meli')" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
-                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
-                        <i class="fa-solid fa-box-open text-2xl"></i>
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-bold text-base text-white">Devoluciones MELI</span>
-                        <span class="block text-xs text-neutral-400">Etiqueta DPD, referencia y foto</span>
-                    </div>
-                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
-                </button>
-
                 <button id="btn-mod-reac" onclick="handleModuleClick('reac')" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
                     <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
                         <i class="fa-solid fa-recycle text-2xl"></i>
                     </div>
                     <div class="text-left">
                         <span class="block font-bold text-base text-white">Paquetes reacondicionados</span>
-                        <span class="block text-xs text-neutral-400">EAN dañados, cantidades y fotos</span>
+                        <span class="block text-xs text-neutral-400">Planilla de paquetes reacondicionados</span>
                     </div>
                     <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
                 </button>
@@ -208,19 +197,8 @@
                         <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
                     </div>
                     <div class="text-left">
-                        <span class="block font-bold text-base text-white">Motivos de retorno</span>
-                        <span class="block text-xs text-neutral-400">Por qué un paquete vuelve al seller, con fotos</span>
-                    </div>
-                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
-                </button>
-
-                <button id="btn-mod-ingresos" onclick="handleModuleClick('ingresos')" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
-                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
-                        <i class="fa-solid fa-clipboard-user text-2xl"></i>
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-bold text-base text-white">Control de ingresos</span>
-                        <span id="menu-ingresos-sub" class="block text-xs text-neutral-400">Lista de citados y presentes</span>
+                        <span class="block font-bold text-base text-white">Motivos de retornos</span>
+                        <span class="block text-xs text-neutral-400">Paquetes pasados a 06</span>
                     </div>
                     <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
                 </button>
@@ -240,8 +218,8 @@
                         <i class="fa-solid fa-table-list text-2xl"></i>
                     </div>
                     <div class="text-left">
-                        <span class="block font-bold text-base text-white">Registros</span>
-                        <span id="menu-records-sub" class="block text-xs text-neutral-400">Conteos del día por módulo</span>
+                        <span class="block font-bold text-base text-white">Registros del día</span>
+                        <span id="menu-records-sub" class="block text-xs text-neutral-400">Conteos realizados por módulo</span>
                     </div>
                     <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
                 </button>
@@ -262,7 +240,15 @@
                     <div class="bg-neutral-800 border border-neutral-700 p-3 rounded-xl mr-4 text-neutral-400"><i class="fa-solid fa-magnifying-glass-chart text-2xl"></i></div>
                     <div class="text-left">
                         <span class="block font-bold text-base text-neutral-300">Auditoría</span>
-                        <span class="block text-xs text-neutral-500">Módulo para supervisores</span>
+                        <span class="block text-xs text-neutral-500">Realizar chequeo de auditoría</span>
+                    </div>
+                    <span class="ml-auto text-[10px] font-bold text-amber-400 border border-amber-500/40 rounded-full px-2 py-0.5">Próximamente</span>
+                </div>
+                <div class="flex items-center p-4 bg-neutral-900/60 rounded-2xl border border-dashed border-neutral-800 opacity-60">
+                    <div class="bg-neutral-800 border border-neutral-700 p-3 rounded-xl mr-4 text-neutral-400"><i class="fa-solid fa-truck-ramp-box text-2xl"></i></div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-neutral-300">Chequeo de autoelevador</span>
+                        <span class="block text-xs text-neutral-500">Chequeo diario, obligatorio, para utilizar el autoelevador</span>
                     </div>
                     <span class="ml-auto text-[10px] font-bold text-amber-400 border border-amber-500/40 rounded-full px-2 py-0.5">Próximamente</span>
                 </div>
@@ -333,7 +319,7 @@
                     <h2 class="text-xl font-bold text-white">Devoluciones MELI</h2>
                     <p class="text-[11px] text-neutral-400">Un chofer, sus paquetes agrupados por motivo. Cargá todo y guardá junto.</p>
                 </div>
-                <button onclick="navTo('menu')" class="shrink-0 text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
+                <button onclick="navTo('returns-mode')" class="shrink-0 text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
                     <i class="fa-solid fa-arrow-left mr-1"></i> Volver
                 </button>
             </div>
@@ -363,8 +349,8 @@
         <section id="view-motivos" class="hidden space-y-3 py-3 pb-28">
             <div class="flex items-center justify-between">
                 <div class="min-w-0 pr-2">
-                    <h2 class="text-xl font-bold text-white">Motivos de retorno</h2>
-                    <p class="text-[11px] text-neutral-400">Código del paquete, motivo y fotos. Cargá varios y guardá todo junto.</p>
+                    <h2 class="text-xl font-bold text-white">Motivos de retornos</h2>
+                    <p class="text-[11px] text-neutral-400">Paquetes pasados a 06: código DPD, motivo y fotos. Cargá varios y guardá todo junto.</p>
                 </div>
                 <button onclick="navTo('menu')" class="shrink-0 text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
                     <i class="fa-solid fa-arrow-left mr-1"></i> Volver
@@ -474,7 +460,7 @@
                     <button onclick="fetchListas(true)" title="Actualizar lista" class="text-neutral-300 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
                         <i class="fa-solid fa-rotate"></i>
                     </button>
-                    <button onclick="navTo('menu')" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
+                    <button onclick="navTo('dispatch-mode')" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
                         <i class="fa-solid fa-arrow-left mr-1"></i> Volver
                     </button>
                 </div>
@@ -506,8 +492,8 @@
         <section id="view-dispatch-mode" class="hidden space-y-5 py-3">
             <div class="flex items-center justify-between">
                 <div>
-                    <h2 class="text-xl font-bold text-white">Control de despacho</h2>
-                    <p class="text-xs text-neutral-400">Elegí la modalidad de registro</p>
+                    <h2 class="text-xl font-bold text-white">Control del despacho</h2>
+                    <p class="text-xs text-neutral-400">Elegí la planilla</p>
                 </div>
                 <button onclick="navTo('menu')" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
                     <i class="fa-solid fa-arrow-left mr-1"></i> Volver
@@ -515,24 +501,35 @@
             </div>
 
             <div class="grid gap-3.5">
-                <button onclick="navTo('dispatch-form')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
+                <button id="btn-sub-ingresos" onclick="handleModuleClick('ingresos')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
+                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 text-red-500">
+                        <i class="fa-solid fa-clipboard-user text-xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-white">Ingreso de choferes</span>
+                        <span class="block text-xs text-neutral-400">Planilla de rutas y docks</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500"></i>
+                </button>
+
+                <button id="btn-sub-dispatch-simple" onclick="navTo('dispatch-form')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
                     <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 text-red-500">
                         <i class="fa-solid fa-file-signature text-xl"></i>
                     </div>
                     <div class="text-left">
                         <span class="block font-bold text-base text-white">Control de despacho simple</span>
-                        <span class="block text-xs text-neutral-400">Formulario estándar, firma y remito PDF</span>
+                        <span class="block text-xs text-neutral-400">Planilla de conteo de despacho</span>
                     </div>
                     <i class="fa-solid fa-chevron-right ml-auto text-neutral-500"></i>
                 </button>
 
-                <button onclick="navTo('dispatch-advanced')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
+                <button id="btn-sub-dispatch-adv" onclick="navTo('dispatch-advanced')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
                     <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 text-red-500">
                         <i class="fa-solid fa-sliders text-xl"></i>
                     </div>
                     <div class="text-left">
                         <span class="block font-bold text-base text-white">Control de despacho avanzado</span>
-                        <span class="block text-xs text-neutral-400">Modo ampliado con códigos de paquetes cargados</span>
+                        <span class="block text-xs text-neutral-400">Planilla de conteo de despacho con hoja de ruta y control de paquetes, se usa con TC</span>
                     </div>
                     <i class="fa-solid fa-chevron-right ml-auto text-neutral-500"></i>
                 </button>
@@ -686,7 +683,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <h2 class="text-xl font-bold text-white">Recepción de devoluciones</h2>
-                    <p class="text-xs text-neutral-400">Elegí la modalidad de recepción</p>
+                    <p class="text-xs text-neutral-400">Elegí la planilla</p>
                 </div>
                 <button onclick="navTo('menu')" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
                     <i class="fa-solid fa-arrow-left mr-1"></i> Volver
@@ -694,24 +691,35 @@
             </div>
 
             <div class="grid gap-3.5">
-                <button onclick="navTo('returns-form')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
+                <button id="btn-sub-returns-simple" onclick="navTo('returns-form')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
                     <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 text-red-500">
                         <i class="fa-solid fa-rotate-left text-xl"></i>
                     </div>
                     <div class="text-left">
                         <span class="block font-bold text-base text-white">Recepción simple</span>
-                        <span class="block text-xs text-neutral-400">Chófer, tour, paquetes, retiros y firma</span>
+                        <span class="block text-xs text-neutral-400">Planilla de recepción de devoluciones</span>
                     </div>
                     <i class="fa-solid fa-chevron-right ml-auto text-neutral-500"></i>
                 </button>
 
-                <button onclick="navTo('returns-advanced')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
+                <button id="btn-sub-returns-adv" onclick="navTo('returns-advanced')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
                     <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 text-red-500">
                         <i class="fa-solid fa-list-check text-xl"></i>
                     </div>
                     <div class="text-left">
                         <span class="block font-bold text-base text-white">Recepción avanzada</span>
-                        <span class="block text-xs text-neutral-400">Modo ampliado (preparado para próximos campos)</span>
+                        <span class="block text-xs text-neutral-400">Planilla avanzada con escaneo de paquetes, requiere una TC</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500"></i>
+                </button>
+
+                <button id="btn-sub-meli" onclick="handleModuleClick('meli')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
+                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 text-red-500">
+                        <i class="fa-solid fa-box-open text-xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-bold text-base text-white">Devoluciones MELI</span>
+                        <span class="block text-xs text-neutral-400">Planilla de devoluciones Meli</span>
                     </div>
                     <i class="fa-solid fa-chevron-right ml-auto text-neutral-500"></i>
                 </button>
@@ -1053,14 +1061,14 @@
     </footer>
 
     <!-- LÓGICA JAVASCRIPT -->
-    <script>window.DPD_ESPERADOS = {"nucleo": "7.7", "listados": "7.1", "sesion": "7.7", "borradores": "7.7", "menu": "7.3", "guardia": "7.4", "sync": "7.7", "registros": "7.3", "ingresos": "7.1", "navegacion": "7.7", "firma": "7.3", "pdf": "7.2", "despacho": "7.1", "devoluciones": "7.1", "colectas": "7.2", "compartidos": "7.7", "fotos": "7.5", "meli": "7.8", "motivos": "7.5", "reac": "7.7"};</script>
+    <script>window.DPD_ESPERADOS = {"nucleo": "7.7", "listados": "7.1", "sesion": "7.8", "borradores": "7.7", "menu": "7.8", "guardia": "7.4", "sync": "7.8", "registros": "7.3", "ingresos": "7.1", "navegacion": "7.7", "firma": "7.3", "pdf": "7.2", "despacho": "7.1", "devoluciones": "7.1", "colectas": "7.2", "compartidos": "7.7", "fotos": "7.5", "meli": "7.9", "motivos": "7.9", "reac": "7.9"};</script>
     <script src="nucleo.js?v=7.7"></script>
     <script src="listados.js?v=7.1"></script>
-    <script src="sesion.js?v=7.7"></script>
+    <script src="sesion.js?v=7.8"></script>
     <script src="borradores.js?v=7.7"></script>
-    <script src="menu.js?v=7.3"></script>
+    <script src="menu.js?v=7.8"></script>
     <script src="guardia.js?v=7.4"></script>
-    <script src="sync.js?v=7.7"></script>
+    <script src="sync.js?v=7.8"></script>
     <script src="registros.js?v=7.3"></script>
     <script src="ingresos.js?v=7.1"></script>
     <script src="navegacion.js?v=7.7"></script>
@@ -1071,9 +1079,9 @@
     <script src="colectas.js?v=7.2"></script>
     <script src="compartidos.js?v=7.7"></script>
     <script src="fotos.js?v=7.5"></script>
-    <script src="meli.js?v=7.8"></script>
-    <script src="motivos.js?v=7.5"></script>
-    <script src="reac.js?v=7.7"></script>
+    <script src="meli.js?v=7.9"></script>
+    <script src="motivos.js?v=7.9"></script>
+    <script src="reac.js?v=7.9"></script>
     <script>
         (function () {
             var esp = window.DPD_ESPERADOS || {}, got = window.DPD_FILES || {}, mal = [];

@@ -1,5 +1,5 @@
 /* DPD Argentina · motivos.js · Motivos de retorno: por qué un paquete pasa a devolución al seller (con fotos) */
-(window.DPD_FILES = window.DPD_FILES || {})['motivos'] = '7.5';
+(window.DPD_FILES = window.DPD_FILES || {})['motivos'] = '7.9';
 
 const MOT_MAX_FOTOS = 3;
 const MOT_MAX_FILAS = 150;
@@ -28,7 +28,8 @@ function motPintarSugerencias() {
     if (dl) dl.innerHTML = motRecientes().map(m => `<option value="${escapeHtml(m).replace(/"/g, '&quot;')}"></option>`).join('');
 }
 
-const motCompleta = r => !!(r.codigo.trim() && r.motivo.trim());
+const motCodigoOk = c => /^\d{14}$/.test(String(c).trim());
+const motCompleta = r => motCodigoOk(r.codigo) && !!r.motivo.trim();
 const motVacia = r => !r.codigo.trim() && !r.motivo.trim() && !r.fotos.length;
 function motHayDatos() { return motRows.some(r => r.codigo.trim() || r.fotos.length || (r.motivo.trim() && motRows.length > 1)); }
 
@@ -79,12 +80,20 @@ function motPintarFila(r) {
             <span class="text-[11px] font-bold uppercase tracking-wider text-neutral-400">Paquete ${n}</span>
             <button type="button" onclick="motQuitarFila('${r.id}')" class="text-neutral-500 hover:text-red-400 text-xs px-2 py-1" title="Quitar este paquete"><i class="fa-solid fa-trash-can"></i></button>
         </div>
-        <input type="text" id="mot-codigo-${r.id}" value="${q(r.codigo)}" maxlength="40" autocomplete="off" autocapitalize="characters" enterkeyhint="next" placeholder="Código de paquete DPD" oninput="motSet('${r.id}','codigo',this.value)" onchange="motCambio('${r.id}')" onkeydown="motTecla(event,'${r.id}','codigo')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
+        <input type="text" id="mot-codigo-${r.id}" value="${q(r.codigo)}" maxlength="14" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Código de paquete DPD (14 dígitos)" oninput="motSetCodigo('${r.id}',this)" onchange="motCambio('${r.id}')" onkeydown="motTecla(event,'${r.id}','codigo')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
         <input type="text" id="mot-motivo-${r.id}" value="${q(r.motivo)}" maxlength="80" autocomplete="off" list="mot-motivos-list" enterkeyhint="next" placeholder="Motivo de devolución (ej. Rotura)" oninput="motSet('${r.id}','motivo',this.value)" onchange="motCambio('${r.id}')" onkeydown="motTecla(event,'${r.id}','motivo')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
         <div class="flex items-center gap-2 flex-wrap">${miniaturas}${botonFoto}<span class="text-[10px] text-neutral-500">${r.fotos.length ? r.fotos.length + '/' + MOT_MAX_FOTOS + ' fotos' : 'Foto opcional (hasta ' + MOT_MAX_FOTOS + ')'}</span></div>
         <p class="text-[11px] text-red-400 ${r.error ? '' : 'hidden'}">${escapeHtml(r.error || '')}</p>`;
 }
 
+function motSetCodigo(id, input) {
+    const limpio = input.value.replace(/\D/g, '');
+    if (limpio !== input.value) input.value = limpio;      // el código solo lleva números
+    motSet(id, 'codigo', limpio);
+    const r = motFila(id);
+    // con los 14 dígitos completos (lector) se pasa al motivo, o al paquete siguiente si ya hay motivo
+    if (r && motCodigoOk(limpio)) { if (r.motivo.trim()) motCambio(id); else motFoco(id, 'motivo'); }
+}
 function motSet(id, campo, valor) {
     const r = motFila(id);
     if (!r) return;
@@ -103,7 +112,7 @@ function motTecla(e, id, campo) {
     const r = motFila(id);
     if (!r) return;
     if (campo === 'codigo' && !r.motivo.trim()) { motFoco(id, 'motivo'); return; }
-    if (!r.codigo.trim()) { motFoco(id, 'codigo'); return; }
+    if (!motCodigoOk(r.codigo)) { motFoco(id, 'codigo'); return; }
     const i = motRows.indexOf(r);
     if (i === motRows.length - 1) { const nueva = motAgregarFila(r.motivo.trim(), true); if (!nueva) return; }
     else motFoco(motRows[i + 1].id, 'codigo');
@@ -160,6 +169,7 @@ async function motGuardar() {
     usadas.forEach(r => {
         r.error = '';
         if (!r.codigo.trim()) r.error = 'Falta el código del paquete.';
+        else if (!motCodigoOk(r.codigo)) r.error = 'El código de paquete DPD debe tener 14 números' + ` (tiene ${r.codigo.trim().length}).`;
         else if (!r.motivo.trim()) r.error = 'Falta el motivo de devolución.';
         else if (vistos[r.codigo.trim().toLowerCase()]) r.error = 'Este código está repetido en la carga.';
         vistos[r.codigo.trim().toLowerCase()] = true;

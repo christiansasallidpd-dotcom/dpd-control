@@ -1,5 +1,5 @@
 /* DPD Argentina · reac.js · Paquetes reacondicionados: por paquete, EAN dañados con cantidad y fotos */
-(window.DPD_FILES = window.DPD_FILES || {})['reac'] = '7.7';
+(window.DPD_FILES = window.DPD_FILES || {})['reac'] = '7.9';
 
 const REAC_MAX_FOTOS = 7;
 const REAC_MAX_PAQUETES = 60;
@@ -14,6 +14,7 @@ function openReacView() {
 }
 
 const reacQ = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const reacPaqOk = t => /^\d{14}$/.test(String(t).trim());
 const reacEanOk = t => /^\d{8,14}$/.test(String(t).trim());
 const reacCantOk = t => /^\d{1,4}$/.test(String(t).trim()) && parseInt(t, 10) >= 1;
 const reacItemVacio = it => !it.ean.trim() && !it.cant.trim();
@@ -61,7 +62,7 @@ function reacPintar(p) {
             <span class="text-[11px] font-bold uppercase tracking-wider text-red-400">Paquete ${n}</span>
             <button type="button" onclick="reacQuitarPaquete('${p.id}')" class="text-neutral-500 hover:text-red-400 text-xs px-2 py-1" title="Quitar este paquete"><i class="fa-solid fa-trash-can"></i></button>
         </div>
-        <input type="text" id="reac-paquete-${p.id}" value="${reacQ(p.paquete)}" maxlength="40" autocomplete="off" enterkeyhint="next" placeholder="N° de paquete (nuestro)" oninput="reacSet('${p.id}','paquete',this.value)" onkeydown="reacTecla(event,'${p.id}','paquete')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
+        <input type="text" id="reac-paquete-${p.id}" value="${reacQ(p.paquete)}" maxlength="14" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="N° de paquete DPD (14 dígitos)" oninput="reacSetPaquete('${p.id}',this)" onkeydown="reacTecla(event,'${p.id}','paquete')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
         <input type="text" id="reac-ref-${p.id}" value="${reacQ(p.ref)}" maxlength="40" autocomplete="off" enterkeyhint="next" placeholder="N° de referencia del cliente" oninput="reacSet('${p.id}','ref',this.value)" onkeydown="reacTecla(event,'${p.id}','ref')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
         <div class="pt-1"><span class="text-[11px] text-neutral-400">Productos dañados (código EAN y cantidad)</span></div>
         <div id="reac-items-${p.id}" class="space-y-1.5"></div>
@@ -70,6 +71,12 @@ function reacPintar(p) {
         <input type="text" id="reac-obs-${p.id}" value="${reacQ(p.obs)}" maxlength="100" autocomplete="off" placeholder="Observaciones (ej. faltan productos)" oninput="reacSet('${p.id}','obs',this.value)" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
         <p class="text-[11px] text-red-400 ${p.error ? '' : 'hidden'}">${escapeHtml(p.error || '')}</p>`;
     p.items.forEach(it => reacItemEl(p, it));
+}
+function reacSetPaquete(pid, input) {
+    const limpio = input.value.replace(/\D/g, '');
+    if (limpio !== input.value) input.value = limpio;
+    reacSet(pid, 'paquete', limpio);
+    if (reacPaqOk(limpio)) { const r = document.getElementById('reac-ref-' + pid); if (r) r.focus(); }
 }
 function reacSet(pid, campo, v) {
     const p = reacPaq(pid); if (!p) return;
@@ -172,6 +179,7 @@ function reacQuitarFoto(pid, i) {
 // ---------- guardar ----------
 function reacProblema(p) {
     if (!p.paquete.trim()) return 'Falta el N° de paquete.';
+    if (!reacPaqOk(p.paquete)) return `El N° de paquete DPD debe tener 14 números (tiene ${p.paquete.trim().length}).`;
     const items = p.items.filter(it => !reacItemVacio(it));
     if (!items.length) return 'Cargá al menos un EAN con su cantidad.';
     const vistos = {};

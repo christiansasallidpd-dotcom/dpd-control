@@ -1,5 +1,5 @@
 /* DPD Argentina · meli.js · Devoluciones MELI: paquetes de un chofer, agrupados por motivo, con etiqueta DPD y foto */
-(window.DPD_FILES = window.DPD_FILES || {})['meli'] = '7.8';
+(window.DPD_FILES = window.DPD_FILES || {})['meli'] = '7.9';
 
 const MELI_RECIENTES_KEY = 'dpd_meli_motivos_v1';
 const MELI_MAX_PAQUETES = 200;
@@ -14,7 +14,7 @@ function openMeliView() {
 }
 
 const meliQ = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-const meliEtiquetaOk = t => /^\d{14,16}$/.test(String(t).trim());
+const meliEtiquetaOk = t => /^\d{14}$/.test(String(t).trim());
 const meliVacia = f => !f.etiqueta.trim() && !f.ref.trim() && !f.foto;
 const meliLista = () => { const out = []; meliGrupos.forEach(g => g.filas.forEach(f => out.push({ g, f }))); return out; };
 function meliGrupo(id) { return meliGrupos.find(g => g.id === id) || null; }
@@ -139,7 +139,7 @@ function meliPintarFila(g, f) {
         </div>
         <div class="flex items-center gap-2">
             <div class="flex-grow min-w-0 space-y-1.5">
-                <input type="text" id="meli-etiqueta-${f.id}" value="${meliQ(f.etiqueta)}" inputmode="numeric" maxlength="16" autocomplete="off" enterkeyhint="next" placeholder="Etiqueta DPD (solo números)" oninput="meliSetEtiqueta('${g.id}','${f.id}',this)" onkeydown="meliTecla(event,'${g.id}','${f.id}','etiqueta')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-lg py-2 px-2.5 text-white text-sm tracking-wide placeholder-neutral-600 outline-none">
+                <input type="text" id="meli-etiqueta-${f.id}" value="${meliQ(f.etiqueta)}" inputmode="numeric" maxlength="14" autocomplete="off" enterkeyhint="next" placeholder="Etiqueta DPD (14 dígitos)" oninput="meliSetEtiqueta('${g.id}','${f.id}',this)" onkeydown="meliTecla(event,'${g.id}','${f.id}','etiqueta')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-lg py-2 px-2.5 text-white text-sm tracking-wide placeholder-neutral-600 outline-none">
                 <input type="text" id="meli-ref-${f.id}" value="${meliQ(f.ref)}" maxlength="60" autocomplete="off" enterkeyhint="next" placeholder="Shipment / MLA / referencia" oninput="meliSetRef('${g.id}','${f.id}',this.value)" onkeydown="meliTecla(event,'${g.id}','${f.id}','ref')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-lg py-2 px-2.5 text-white text-sm placeholder-neutral-600 outline-none">
             </div>
             ${foto}
@@ -153,8 +153,8 @@ function meliSetEtiqueta(gid, fid, input) {
     if (limpio !== input.value) input.value = limpio;          // el campo solo acepta números
     f.etiqueta = limpio;
     if (f.error) { f.error = ''; meliPintarFila(g, f); const i = document.getElementById('meli-etiqueta-' + fid); if (i) { i.focus(); } }
-    // al completar la etiqueta (16 dígitos, o 14 y pasar con Enter/siguiente campo) se habilita el siguiente paquete
-    if (limpio.length === 16 && g.filas[g.filas.length - 1] === f) meliAgregarFila(gid, false);
+    // al completar la etiqueta (14 dígitos) se habilita el siguiente paquete
+    if (meliEtiquetaOk(limpio) && g.filas[g.filas.length - 1] === f) meliAgregarFila(gid, false);
     meliResumen();
 }
 function meliSetRef(gid, fid, v) {
@@ -226,7 +226,7 @@ async function meliGuardar() {
     usados.forEach(({ g, f }) => {
         f.error = '';
         if (!g.motivo.trim()) { const e = document.getElementById('meli-motivo-err-' + g.id); e.textContent = 'Falta el motivo de estos paquetes.'; e.classList.remove('hidden'); if (!primero) primero = document.getElementById('meli-motivo-' + g.id); }
-        if (!meliEtiquetaOk(f.etiqueta)) fallo(document.getElementById('meli-fila-' + f.id), f, g, 'La etiqueta DPD debe tener entre 14 y 16 números' + (f.etiqueta ? ` (tiene ${f.etiqueta.length}).` : '.'));
+        if (!meliEtiquetaOk(f.etiqueta)) fallo(document.getElementById('meli-fila-' + f.id), f, g, 'La etiqueta DPD debe tener 14 números' + (f.etiqueta ? ` (tiene ${f.etiqueta.length}).` : '.'));
         else if (vistos[f.etiqueta]) fallo(document.getElementById('meli-fila-' + f.id), f, g, 'Esta etiqueta está repetida en la carga.');
         else if (!f.foto) fallo(document.getElementById('meli-fila-' + f.id), f, g, 'Falta la foto del paquete.');
         vistos[f.etiqueta] = true;

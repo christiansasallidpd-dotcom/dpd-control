@@ -1,5 +1,5 @@
 /* DPD Argentina · menu.js · depósito, menú y Registros del día */
-(window.DPD_FILES = window.DPD_FILES || {})['menu'] = '7.3';
+(window.DPD_FILES = window.DPD_FILES || {})['menu'] = '7.8';
 
 function loadPersistedDepot() {
     try {
@@ -204,6 +204,6 @@ function updateSummaryCounters() {
         const pend = typeof visibleDrafts === 'function' ? visibleDrafts().length : 0;
         menuRecSub.textContent = (totalToday > 0
             ? `Hoy (${today}): ${totalToday} registro${totalToday === 1 ? '' : 's'}`
-            : 'Conteos del día por módulo') + (pend ? ` · ${pend} pendiente${pend === 1 ? '' : 's'} de firma` : '');
+            : 'Conteos realizados por módulo') + (pend ? ` · ${pend} pendiente${pend === 1 ? '' : 's'} de firma` : '');
     }
 }
