@@ -1,0 +1,309 @@
+/* DPD Argentina · sesion.js · ingreso con operador y clave, sesión, permisos y depósito */
+(window.DPD_FILES = window.DPD_FILES || {})['sesion'] = '7.1';
+
+// ===== Acceso: operador y clave; el Tipo define depósito y permisos =====
+const SESSION_KEY = 'dpd_session_v3';
+const LOGIN_OPS_KEY = 'dpd_login_ops_v2';
+const LOGIN_TIMEOUT_MS = 20000;
+const FORM_VIEWS = ['dispatch-form', 'dispatch-advanced', 'returns-form', 'returns-advanced', 'collections-form', 'signature', 'sync-ask'];
+const CONTROLLER_FIELDS = ['controllerName', 'retControllerName', 'colControllerName'];
+// qué permiso pide cada pantalla de entrada del menú
+const PERMISO_DE_VISTA = { 'dispatch-mode': 'despacho', 'returns-mode': 'devoluciones', 'collections-form': 'colectas', 'ingresos': 'ingresos', 'records': 'registros', 'guardia': 'guardia' };
+const MENU_PERMISOS = {
+    'btn-mod-dispatch': 'despacho', 'btn-mod-returns': 'devoluciones', 'btn-mod-collections': 'colectas',
+    'btn-mod-ingresos': 'ingresos', 'btn-mod-guardia': 'guardia', 'btn-mod-records': 'registros'
+};
+let session = null;            // { sesion, operador, tipo, depositos, permisos, vence }
+let sessionExpired = false;    // el servidor rechazó la sesión: hay que volver a ingresar
+let loginOpsList = [];         // nombres sugeridos en la pantalla de ingreso (nunca claves)
+let loginBusy = false;
+let homeNotice = '';
+
+function can(permiso) {
+    return !!(session && Array.isArray(session.permisos) && session.permisos.includes(permiso));
+}
+
+function loadSession() {
+    try {
+        const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+        if (s && s.sesion && s.operador && s.vence && Array.isArray(s.depositos) && s.depositos.length && Array.isArray(s.permisos)) session = s;
+    } catch (_) {}
+    try {
+        const o = JSON.parse(localStorage.getItem(LOGIN_OPS_KEY) || 'null');
+        if (Array.isArray(o)) loginOpsList = o;
+    } catch (_) {}
+    if (session) { enforceDepot(); setActiveOperator(session.operador); }
+    syncOperatorSuggestions();
+}
+
+function saveSession() {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (_) {}
+}
+
+// El depósito de trabajo sale del usuario: uno solo, o uno de los suyos si tiene varios
+function enforceDepot() {
+    if (!session) return;
+    if (!session.depositos.includes(selectedDepot)) {
+        selectedDepot = session.depositos[0];
+        try { localStorage.setItem(DEPOT_STORAGE_KEY, selectedDepot); } catch (_) {}
+    }
+}
+
+// Vigente: sin señal se sigue trabajando aunque haya pasado la hora; con señal manda el servidor
+function sessionAlive() {
+    if (!session || sessionExpired) return false;
+    return Number(session.vence) > Date.now() || !navigator.onLine;
+}
+
+function menuTargetView() {
+    return sessionAlive() ? 'menu' : 'home';
+}
+
+function requireSession() {
+    if (sessionAlive()) return true;
+    navTo('home');
+    return false;
+}
+
+function requirePermiso(permiso) {
+    if (!requireSession()) return false;
+    if (permiso && !can(permiso)) {
+        alert('Tu usuario no tiene permiso para este módulo. Consulta con el administrador.');
+        return false;
+    }
+    return true;
+}
+
+// El servidor no aceptó la sesión (venció, baja del operador, cambio de clave)
+function onSessionRejected() {
+    if (sessionExpired) return;
+    sessionExpired = true;
+    homeNotice = 'Tu sesión venció. Volvé a ingresar con tu operador y clave. Los registros pendientes se envían al iniciar sesión.';
+    updateSyncStatus();
+    if (!FORM_VIEWS.includes(currentView) && currentView !== 'home' && currentView !== 'login-error') {
+        navTo('home');
+    }
+}
+
+function syncOperatorSuggestions() {
+    const all = loginOpsList.slice();
+    if (session) all.push(session.operador);
+    operatorsServer = all;
+    recomposeLists();
+}
+
+function fmtHora(ms) {
+    const d = new Date(Number(ms));
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function applyMenuPermissions() {
+    Object.keys(MENU_PERMISOS).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !can(MENU_PERMISOS[id]));
+    });
+    const fut = document.getElementById('menu-future');
+    if (fut) fut.classList.toggle('hidden', !(session && session.tipo === 'Admin'));
+    const sw = document.getElementById('menu-depot-switch');
+    if (sw) sw.classList.toggle('hidden', !(session && session.depositos.length > 1));
+}
+
+function renderSessionUI() {
+    const line = session ? `${session.operador} · ${session.tipo || 'Usuario'} · ${selectedDepot || '-'}` : '';
+    ['menu-session-line', 'guardia-session-line'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = line;
+    });
+    const o = document.getElementById('options-session-text');
+    if (o) {
+        o.textContent = session
+            ? `${session.operador} · ${session.tipo || 'Usuario'} · ${selectedDepot || ''} · vence a las ${fmtHora(session.vence)}`
+            : 'Sin sesión iniciada';
+    }
+    applyMenuPermissions();
+    renderDepotUI();
+    updateSummaryCounters();
+}
+
+function renderHomeUI() {
+    const n = document.getElementById('home-notice');
+    if (n) {
+        n.textContent = homeNotice;
+        n.classList.toggle('hidden', !homeNotice);
+    }
+}
+
+// ---- Pantalla de ingreso (es la pantalla inicial) ----
+function prepareLoginScreen() {
+    const cl = document.getElementById('loginClave');
+    if (cl) { cl.value = ''; cl.type = 'password'; }
+    const eye = document.getElementById('login-eye');
+    if (eye) eye.className = 'fa-solid fa-eye';
+    setLoginMsg('');
+    setLoginBusy(false);
+    fillLoginDatalist();
+    loadLoginOperators();
+}
+
+function fillLoginDatalist() {
+    const dl = document.getElementById('loginOperatorsDatalist');
+    if (dl) dl.innerHTML = loginOpsList.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+}
+
+async function loadLoginOperators() {
+    const st = document.getElementById('login-ops-status');
+    if (!navigator.onLine) {
+        if (st) st.textContent = 'Sin conexión: se necesita señal para ingresar.';
+        return;
+    }
+    if (st) st.textContent = 'Cargando operadores...';
+    try {
+        const r = await fetch(`${SYNC_URL}?accion=operadores&token=${encodeURIComponent(SYNC_TOKEN)}`);
+        const j = await r.json();
+        if (j && j.version) { serverVersion = String(j.version); renderVersionText(); }
+        if (!j || !j.ok) throw new Error((j && j.error) || 'respuesta inválida');
+        loginOpsList = Array.isArray(j.operadores) ? j.operadores : [];
+        try { localStorage.setItem(LOGIN_OPS_KEY, JSON.stringify(loginOpsList)); } catch (_) {}
+        fillLoginDatalist();
+        syncOperatorSuggestions();
+        if (st) st.textContent = '';
+    } catch (_) {
+        if (st) st.textContent = 'No se pudo cargar la lista de operadores. Igual podés escribir tu nombre.';
+    }
+}
+
+function setLoginMsg(text) {
+    const el = document.getElementById('login-msg');
+    if (el) el.textContent = text || '';
+}
+
+function setLoginBusy(busy) {
+    loginBusy = busy;
+    const b = document.getElementById('login-btn');
+    if (b) {
+        b.disabled = busy;
+        b.textContent = busy ? 'Verificando...' : 'Ingresar';
+        b.classList.toggle('opacity-60', busy);
+    }
+}
+
+function toggleLoginClave() {
+    const cl = document.getElementById('loginClave');
+    const eye = document.getElementById('login-eye');
+    if (!cl) return;
+    const show = cl.type === 'password';
+    cl.type = show ? 'text' : 'password';
+    if (eye) eye.className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+}
+
+async function doLogin() {
+    if (loginBusy) return;
+    const opEl = document.getElementById('loginOperador');
+    const clEl = document.getElementById('loginClave');
+    const operador = String(opEl ? opEl.value : '').replace(/\s+/g, ' ').trim();
+    const clave = String(clEl ? clEl.value : '').trim();
+    if (!operador || !clave) { setLoginMsg('Ingresá tu operador y tu clave.'); return; }
+    if (!navigator.onLine) { showLoginError('red'); return; }
+    setLoginMsg('');
+    setLoginBusy(true);
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), LOGIN_TIMEOUT_MS) : null;
+    try {
+        const r = await fetch(SYNC_URL, {
+            method: 'POST',
+            body: JSON.stringify({ token: SYNC_TOKEN, tipo: 'login', operador, clave }),
+            signal: ctl ? ctl.signal : undefined
+        });
+        let j = null;
+        try { j = JSON.parse(await r.text()); } catch (_) {}
+        if (!j) { showLoginError('red'); return; }
+        if (!j.ok) { showLoginError(j.error || 'error', j); return; }
+
+        const prev = activeOperator;
+        session = {
+            sesion: String(j.sesion),
+            operador: String(j.operador || operador),
+            tipo: String(j.tipo || ''),
+            depositos: (Array.isArray(j.depositos) ? j.depositos : []).filter(d => VALID_DEPOTS.includes(d)),
+            permisos: Array.isArray(j.permisos) ? j.permisos.map(String) : [],
+            vence: Number(j.vence) || (Date.now() + 12 * 3600000)
+        };
+        if (!session.depositos.length) { session = null; showLoginError('sindepo'); return; }
+        sessionExpired = false;
+        homeNotice = '';
+        saveSession();
+        if (opEl) opEl.value = '';
+        if (clEl) clEl.value = '';
+        if (!editCtx && prev && prev !== session.operador) {
+            CONTROLLER_FIELDS.forEach(id => {
+                const el = document.getElementById(id);
+                if (el && el.value.trim() === prev) el.value = '';
+            });
+        }
+        enforceDepot();
+        setActiveOperator(session.operador);
+        syncOperatorSuggestions();
+        renderDepotUI();
+        navTo('menu');
+        flushSyncQueue(true);
+        fetchListas(false);
+    } catch (_) {
+        showLoginError('red');
+    } finally {
+        if (timer) clearTimeout(timer);
+        setLoginBusy(false);
+    }
+}
+
+function showLoginError(code, j) {
+    const MSG = {
+        credenciales: 'Has introducido un usuario o clave incorrecta. Consulta tu usuario y contraseña asignado con el administrador o intenta nuevamente.',
+        bloqueado: `Demasiados intentos fallidos: tu usuario quedó bloqueado por ${(j && j.minutos) || 10} minutos. Consulta con el administrador o intenta más tarde.`,
+        sindepo: 'Tu usuario no tiene un depósito asignado. Consulta con el administrador.',
+        sinpermisos: 'Tu usuario no tiene permisos asignados. Consulta con el administrador.',
+        red: 'No se pudo conectar con el servidor. Revisa la señal e intenta nuevamente.',
+        token: 'La aplicación está desactualizada. Cerrá y volvé a abrirla, o consulta con el administrador.'
+    };
+    const el = document.getElementById('login-error-text');
+    if (el) el.textContent = MSG[code] || `No se pudo iniciar sesión (${code}). Intenta nuevamente o consulta con el administrador.`;
+    navTo('login-error');
+}
+
+// "Reintentar": vuelve a la pantalla de ingreso conservando el operador y vaciando la clave
+function retryLogin() {
+    navTo('home');
+    const cl = document.getElementById('loginClave');
+    if (cl) cl.focus();
+}
+
+// El Admin con dos depósitos cambia de depósito desde el menú
+function switchDepot(depotName) {
+    if (!session || !session.depositos.includes(depotName)) return;
+    selectDepot(depotName);
+    renderSessionUI();
+    updateIngresosMenuSub();
+}
+
+async function logout() {
+    let pend = 0;
+    try { pend = (await qAll()).length; } catch (_) {}
+    const extra = pend ? `\n\nHay ${pend} envío${pend === 1 ? '' : 's'} pendiente${pend === 1 ? '' : 's'}: se enviarán cuando alguien inicie sesión con conexión.` : '';
+    if (!confirm('¿Cerrar sesión?' + extra)) return;
+    if (typeof saveDraftNow === 'function') { saveDraftNow(); parkForm(); }
+    session = null;
+    sessionExpired = false;
+    homeNotice = '';
+    try {
+        localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(OPERATOR_STORAGE_KEY);
+    } catch (_) {}
+    activeOperator = '';
+    if (!editCtx) {
+        CONTROLLER_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        validateDispatchForm(); validateReturnsForm(); validateCollectionsForm();
+    }
+    renderSessionUI();
+    updateSyncStatus();
+    navTo('home');
+}
+// ===== Fin acceso =====
