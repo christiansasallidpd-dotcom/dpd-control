@@ -1,0 +1,30 @@
+DPD Control - app v7.1 (archivos separados)
+
+SUBIR A GITHUB (repositorio dpd-control, rama main):
+  1. Descomprimir este zip.
+  2. En GitHub: Add file > Upload files.
+  3. Arrastrar index.html y la carpeta js (con sus 15 archivos). Los de la misma ruta se reemplazan.
+  4. Commit changes. Esperar el check verde y abrir la app.
+  (LEEME.txt no hace falta subirlo.)
+
+El Apps Script NO cambia en esta etapa (sigue v7).
+
+Si aparece una franja roja arriba que dice "archivos desactualizados o faltantes",
+falta subir algun archivo de la carpeta js: subir la carpeta completa y recargar.
+
+Archivos (cada uno es una parte de la app):
+  nucleo.js        estado general, configuracion de modulos, arranque
+  listados.js      choferes citados y sugerencias
+  sesion.js        ingreso, sesion, permisos, deposito
+  borradores.js    controles en espera, boton atras, pregunta de sincronizacion
+  menu.js          menu, deposito y Registros del dia
+  guardia.js       modulo de Guardia
+  sync.js          cola de envio a Google
+  registros.js     registros locales, vista previa PDF, edicion
+  ingresos.js      Control de ingresos
+  navegacion.js    navegacion y utilidades
+  firma.js         pantalla de firma
+  pdf.js           dibujo comun de los PDF
+  despacho.js      Control de despacho
+  devoluciones.js  Recepcion de devoluciones
+  colectas.js      Recepcion de colectas
