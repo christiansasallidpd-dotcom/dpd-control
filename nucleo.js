@@ -1,5 +1,5 @@
 /* DPD Argentina · nucleo.js · estado general, configuración de módulos, arranque */
-(window.DPD_FILES = window.DPD_FILES || {})['nucleo'] = '7.7';
+(window.DPD_FILES = window.DPD_FILES || {})['nucleo'] = '8.0';
 
 const RECORDS_STORAGE_KEY = 'dpd_argentina_csv_rows_by_day_v1';
 const DEPOT_STORAGE_KEY = 'dpd_argentina_selected_depot_v1';
@@ -50,7 +50,7 @@ const VIEW_SUBTITLES = {
     'motivos': 'Retornos',
     'meli': 'MELI',
     'reac': 'Reacond.',
-    'menu': 'Operaciones',
+    'menu': 'Control operativo',
     'records': 'Registros',
     'options': 'Opciones',
     'dispatch-mode': 'Despacho',

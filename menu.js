@@ -1,5 +1,5 @@
 /* DPD Argentina · menu.js · depósito, menú y Registros del día */
-(window.DPD_FILES = window.DPD_FILES || {})['menu'] = '7.8';
+(window.DPD_FILES = window.DPD_FILES || {})['menu'] = '8.0';
 
 function loadPersistedDepot() {
     try {
@@ -65,7 +65,7 @@ function renderDepotUI() {
 
     if (currentView === 'menu') {
         const sub = document.getElementById('header-subtitle');
-        if (sub) sub.textContent = hasDepot ? `${VIEW_SUBTITLES['menu']} · ${selectedDepot}` : VIEW_SUBTITLES['menu'];
+        if (sub) sub.textContent = VIEW_SUBTITLES['menu'];
     }
 }
 function handleModuleClick(targetView) {
@@ -198,12 +198,125 @@ function updateSummaryCounters() {
     const rCnt = (bucket.returns || []).length;
     const cCnt = (bucket.collections || []).length;
 
-    const menuRecSub = document.getElementById('menu-records-sub');
-    if (menuRecSub) {
-        const totalToday = dCnt + rCnt + cCnt;
-        const pend = typeof visibleDrafts === 'function' ? visibleDrafts().length : 0;
-        menuRecSub.textContent = (totalToday > 0
-            ? `Hoy (${today}): ${totalToday} registro${totalToday === 1 ? '' : 's'}`
-            : 'Conteos realizados por módulo') + (pend ? ` · ${pend} pendiente${pend === 1 ? '' : 's'} de firma` : '');
+    const pend = typeof visibleDrafts === 'function' ? visibleDrafts().length : 0;
+    const badge = document.getElementById('nav-reg-badge');
+    if (badge) { badge.textContent = pend; badge.title = `${pend} pendiente${pend === 1 ? '' : 's'} de firma`; badge.classList.toggle('hidden', !pend); }
+    if (typeof renderMenuStats === 'function') renderMenuStats();
+}
+
+// ===== v8: módulos generales (Operaciones, Guardia, Supervisores), inicio por módulo y barra inferior =====
+const MODULO_KEY = 'dpd_modulo_v1';
+const OPS_PERMISOS = ['despacho', 'devoluciones', 'colectas', 'ingresos', 'meli', 'reacondicionados', 'roturas'];
+const MODULOS = {
+    operaciones: { label: 'Operaciones', icon: 'fa-gauge' },
+    guardia: { label: 'Guardia', icon: 'fa-shield-halved' },
+    supervisores: { label: 'Supervisores', icon: 'fa-user-tie' }
+};
+let moduloActual = '';
+let guaInicioTs = 0;
+
+// Cada usuario ve solo los módulos que sus permisos habilitan; el selector aparece si tiene más de uno
+function modulosDisponibles() {
+    const r = [];
+    if (!session) return r;
+    if (can(OPS_PERMISOS)) r.push('operaciones');
+    if (can('guardia')) r.push('guardia');
+    if (session.tipo === 'Admin' || can('auditoria')) r.push('supervisores');
+    return r;
+}
+function resolverModulo() {
+    const disp = modulosDisponibles();
+    if (!disp.length) { moduloActual = ''; return ''; }
+    if (!disp.includes(moduloActual)) {
+        let guardado = '';
+        try { guardado = localStorage.getItem(MODULO_KEY) || ''; } catch (_) {}
+        moduloActual = disp.includes(guardado) ? guardado : disp[0];
     }
+    return moduloActual;
+}
+function setModulo(m) {
+    if (!modulosDisponibles().includes(m)) return;
+    moduloActual = m;
+    try { localStorage.setItem(MODULO_KEY, m); } catch (_) {}
+    cerrarModuloSheet();
+    renderModuloHome();
+}
+function cerrarModuloSheet() {
+    const sh = document.getElementById('menu-mod-sheet');
+    if (sh) sh.classList.add('hidden');
+}
+function toggleModuloSheet() {
+    if (modulosDisponibles().length < 2) return;
+    const sh = document.getElementById('menu-mod-sheet');
+    if (sh) sh.classList.toggle('hidden');
+}
+function renderModuloHome() {
+    if (!session) return;
+    const m = resolverModulo();
+    const disp = modulosDisponibles();
+    const hero = document.getElementById('menu-hero-depot');
+    if (hero) hero.textContent = selectedDepot || '';
+    const nm = document.getElementById('menu-mod-name');
+    if (nm) nm.textContent = m ? MODULOS[m].label : 'Sin módulos';
+    const chip = document.getElementById('menu-mod-chip');
+    const caret = document.getElementById('menu-mod-caret');
+    const multi = disp.length > 1;
+    if (chip) chip.classList.toggle('solo', !multi);
+    if (caret) caret.classList.toggle('hidden', !multi);
+    const sh = document.getElementById('menu-mod-sheet');
+    if (sh) {
+        sh.innerHTML = '<b>Cambiar de módulo</b>' + disp.map(k =>
+            `<button type="button" class="${k === m ? 'on' : ''}" onclick="setModulo('${k}')"><i class="fa-solid ${MODULOS[k].icon}"></i>${MODULOS[k].label}</button>`).join('');
+        if (!multi) sh.classList.add('hidden');
+    }
+    ['operaciones', 'guardia', 'supervisores'].forEach(k => {
+        const c = document.getElementById('mh-' + k);
+        if (c) c.classList.toggle('hidden', k !== m);
+    });
+    if (m === 'guardia' && (!gua.cargado || gua.depo !== selectedDepot) && typeof guaCargarCache === 'function') guaCargarCache();
+    // al entrar a Guardia se trae la lista para mostrar el resumen (como mucho una vez por minuto)
+    if (m === 'guardia' && currentView === 'menu' && navigator.onLine && Date.now() - guaInicioTs > 60000 && typeof guaRefrescar === 'function') {
+        guaInicioTs = Date.now();
+        try { guaRefrescar(true); } catch (_) {}
+    }
+    renderMenuStats();
+}
+function renderMenuStats() {
+    const box = document.getElementById('menu-stats');
+    if (!box || !session) return;
+    const m = moduloActual;
+    box.classList.toggle('hidden', m === 'supervisores' || !m);
+    const hr = document.getElementById('menu-hero'); if (hr) hr.classList.toggle('corto', m === 'supervisores' || !m);
+    const set = (i, n, l) => {
+        const b = document.getElementById('st-' + i), t = document.getElementById('st-' + i + 'l');
+        if (b) b.textContent = n; if (t) t.textContent = l;
+    };
+    const pend = typeof syncPendingCount === 'number' ? syncPendingCount : 0;
+    if (m === 'guardia') {
+        const ok = gua && gua.cargado && gua.depo === selectedDepot;
+        let ing = '—', den = '—';
+        if (ok) {
+            const vis = guaEfectivo().vis;
+            ing = vis.length; den = vis.filter(v => v.estado === 'En playa').length;
+        }
+        set(1, ing, 'Ingresos hoy'); set(2, den, 'Dentro ahora');
+    } else {
+        const bucket = ensureDateBucket(getTodayKey());
+        set(1, (bucket.dispatch || []).length, 'Despachos hoy'); set(2, (bucket.returns || []).length, 'Devoluciones');
+    }
+    set(3, pend, 'Sin sincronizar');
+    const b3 = document.getElementById('st-3box');
+    if (b3) b3.classList.toggle('warn', pend > 0);
+}
+
+// Barra inferior: solo en las pantallas de inicio (no tapa los formularios con botones fijos)
+const NAV_VIEWS = ['menu', 'dispatch-mode', 'returns-mode', 'records', 'options'];
+function renderBottomNav() {
+    const on = !!session && NAV_VIEWS.includes(currentView);
+    document.body.classList.toggle('con-nav', on);
+    const act = currentView === 'records' ? 'nav-registros' : currentView === 'options' ? 'nav-opciones' : 'nav-inicio';
+    ['nav-inicio', 'nav-registros', 'nav-opciones'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('on', id === act);
+    });
 }

@@ -1,5 +1,5 @@
 /* DPD Argentina · navegacion.js · navegación entre pantallas y utilidades */
-(window.DPD_FILES = window.DPD_FILES || {})['navegacion'] = '7.7';
+(window.DPD_FILES = window.DPD_FILES || {})['navegacion'] = '8.0';
 
 function sanitizeSlug(str) {
     return String(str || '')
@@ -77,6 +77,8 @@ function navTo(viewId) {
         applyOperatorPrefill();
     }
     updateHeaderSession();
+    renderBottomNav();
+    if (viewId === 'menu') { cerrarModuloSheet(); renderModuloHome(); }
     if (viewId === 'ingresos') onEnterIngresos();
     if (viewId === 'guardia') onEnterGuardia();
     if (viewId === 'motivos') onEnterMotivos();

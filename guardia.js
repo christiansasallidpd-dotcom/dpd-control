@@ -1,5 +1,5 @@
 /* DPD Argentina · guardia.js · módulo Guardia: citados del día, ingresos y egresos de choferes */
-(window.DPD_FILES = window.DPD_FILES || {})['guardia'] = '7.4';
+(window.DPD_FILES = window.DPD_FILES || {})['guardia'] = '8.0';
 
 const GUA_CACHE_KEY = 'dpd_guardia_cache_v1';
 let gua = { depo: '', fecha: '', lista: [], agregados: [], visitas: [], listaVieja: false, listaDesde: '', cargado: false, cargando: false, error: '', filtro: 'todos' };
@@ -70,10 +70,11 @@ async function guaRefrescar(traer) {
     if ((traer || salieron) && navigator.onLine) await guaFetch();
     guaPend = nueva;
     if (currentView === 'guardia') guaRender();
+    else if (typeof renderMenuStats === 'function') renderMenuStats();
 }
 // Cada vez que la cola de envío cambia
 function onSyncQueueChanged() {
-    if (currentView === 'guardia') guaRefrescar(false);
+    if (currentView === 'guardia' || (currentView === 'menu' && typeof moduloActual !== 'undefined' && moduloActual === 'guardia')) guaRefrescar(false);
 }
 
 function onEnterGuardia() {

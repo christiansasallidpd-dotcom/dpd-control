@@ -15,13 +15,102 @@
             font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             touch-action: manipulation;
         }
+
+        /* ===== Tema claro v8 (sobrescribe las clases oscuras sin tocar las pantallas) ===== */
+        body.tema-claro{background:#f4f5f7;color:#1c1f26}
+        body.tema-claro .bg-neutral-950{background-color:#f4f5f7}
+        body.tema-claro .bg-neutral-900{background-color:#fff}
+        body.tema-claro .bg-neutral-900\/60{background-color:#ffffffb3}
+        body.tema-claro .bg-neutral-900\/95{background-color:#fffffff2}
+        body.tema-claro .bg-neutral-950\/95{background-color:#f4f5f7f2}
+        body.tema-claro .bg-neutral-800{background-color:#eef0f3}
+        body.tema-claro .bg-neutral-700{background-color:#dfe2e7}
+        body.tema-claro .hover\:bg-neutral-800:hover,body.tema-claro .hover\:bg-neutral-800\/90:hover,body.tema-claro .active\:bg-neutral-800:active{background-color:#eef0f3}
+        body.tema-claro .hover\:bg-neutral-700:hover,body.tema-claro .active\:bg-neutral-700:active{background-color:#dfe2e7}
+        body.tema-claro .hover\:bg-neutral-600:hover{background-color:#d3d7de}
+        body.tema-claro .border-neutral-900,body.tema-claro .border-neutral-800{border-color:#e4e6eb}
+        body.tema-claro .border-neutral-700{border-color:#d3d7de}
+        body.tema-claro .border-neutral-600{border-color:#c3c8d0}
+        body.tema-claro .text-white,body.tema-claro .text-neutral-100{color:#1c1f26}
+        body.tema-claro .text-neutral-200{color:#2b2f38}
+        body.tema-claro .text-neutral-300{color:#4a505c}
+        body.tema-claro .text-neutral-400{color:#6b7280}
+        body.tema-claro .text-neutral-500{color:#7b8190}
+        body.tema-claro .text-neutral-600{color:#a0a6b2}
+        body.tema-claro .hover\:text-white:hover{color:#000}
+        body.tema-claro .text-red-500{color:#dc0032}
+        body.tema-claro .text-red-400,body.tema-claro .hover\:text-red-400:hover{color:#c4002d}
+        body.tema-claro .text-amber-300,body.tema-claro .text-amber-400{color:#b45309}
+        body.tema-claro .text-emerald-400{color:#047857}
+        body.tema-claro .bg-red-600{background-color:#dc0032}
+        body.tema-claro .bg-red-700,body.tema-claro .hover\:bg-red-700:hover{background-color:#b8002a}
+        body.tema-claro :is(.bg-red-600,.bg-red-700,.bg-emerald-600,.bg-emerald-700,.bg-green-600,.bg-amber-600,.bg-amber-700):not(:disabled).text-white,
+        body.tema-claro :is(.bg-red-600,.bg-red-700,.bg-emerald-600,.bg-emerald-700,.bg-green-600,.bg-amber-600,.bg-amber-700):not(:disabled) .text-white,
+        body.tema-claro :is(.bg-red-600,.bg-red-700,.bg-emerald-600,.bg-emerald-700,.bg-green-600,.bg-amber-600,.bg-amber-700):not(:disabled) .text-red-500{color:#fff}
+        body.tema-claro .disabled\:bg-neutral-900:disabled{background-color:#e9ebef}
+        body.tema-claro .disabled\:text-neutral-600:disabled{color:#a0a6b2}
+        body.tema-claro #pdf-modal > div:first-child .text-white{color:#1c1f26}
+        body.tema-claro input,body.tema-claro select,body.tema-claro textarea{color:#1c1f26}
+        body.tema-claro ::placeholder{color:#9aa0ac}
+        /* encabezado rojo */
+        body.tema-claro header[class]{background-color:#dc0032;border-bottom:0;box-shadow:none}
+        body.tema-claro header[class] h1{color:#fff}
+        body.tema-claro header #header-subtitle{color:#ffd6df}
+        body.tema-claro header #header-operator{color:#fff;background:#ffffff26;border-radius:999px;padding:3px 10px}
+        body.tema-claro header #header-operator i{color:#fff}
+        body.tema-claro header #btn-logout{background:#ffffff26;border-color:transparent;color:#fff}
+        body.tema-claro header #btn-logout:hover{background:#ffffff40}
+        body.tema-claro header #btn-logout i{color:#fff}
+        body.tema-claro header #btn-home{color:#fff}
+        body.tema-claro header #btn-home:hover{background:#ffffff26;color:#fff}
+        body.tema-claro header #sync-pill{color:#fff;background:#ffffff26;border-color:#ffffff80}
+        body.con-nav{padding-bottom:76px}
+        body.con-nav #btn-home{display:none}
+        /* inicio por módulo */
+        .hero-red{background:#dc0032;color:#fff;margin:-1rem -1rem 0;padding:6px 20px 48px;border-radius:0 0 28px 28px;position:relative}
+        .hero-red.corto{padding-bottom:22px}
+        .hero-red small{display:block;font-size:12px;opacity:.88}
+        .mod-chip{display:inline-flex;align-items:center;gap:6px;font-size:24px;font-weight:800;color:#fff;background:none;border:0;padding:0;text-align:left}
+        .mod-chip i{font-size:13px;background:#ffffff33;padding:6px 8px;border-radius:99px}
+        .mod-chip.solo{pointer-events:none}
+        #menu-mod-sheet{position:absolute;left:12px;right:12px;top:92px;background:#fff;color:#1c1f26;border-radius:18px;padding:10px;box-shadow:0 14px 40px #0004;z-index:45}
+        #menu-mod-sheet b{display:block;font-size:12px;color:#888;margin:2px 6px 8px}
+        #menu-mod-sheet button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 10px;border-radius:10px;font-size:14px;font-weight:600;color:#1c1f26;background:none;border:0}
+        #menu-mod-sheet button i{width:22px;color:#dc0032}
+        #menu-mod-sheet button.on{background:#fde6eb}
+        .stats{display:flex;gap:8px;margin:-34px 0 6px;position:relative}
+        .stat{flex:1;background:#fff;border-radius:14px;padding:10px 6px;box-shadow:0 4px 14px #0001;text-align:center}
+        .stat b{display:block;font-size:20px;color:#1c1f26}.stat small{font-size:10.5px;color:#6b7280}
+        .stat.warn b{color:#d98a00}
+        .sec{margin-top:16px}.sec.hidden,.tile.hidden,.rw.hidden{display:none}
+        .sec-t{margin:0 4px 8px;font-size:12px;font-weight:800;color:#dc0032;text-transform:uppercase;letter-spacing:.1em}
+        .grid-t{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .tile{background:#fff;border-radius:18px;padding:14px;box-shadow:0 2px 8px #0000000d;min-height:104px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;border:0;width:100%}
+        .tile:active,.rw:active{transform:scale(.98)}
+        .tile-ico{width:40px;height:40px;border-radius:12px;font-size:17px;display:flex;align-items:center;justify-content:center}
+        .tile b{display:block;margin-top:10px;font-size:14px;color:#1c1f26;line-height:1.2}
+        .c-red{background:#fde6eb;color:#dc0032}.c-blue{background:#e5eefc;color:#2a63c8}.c-amber{background:#fff1d6;color:#c98a00}.c-green{background:#e3f6ec;color:#2f9e6e}.c-purple{background:#f0e8fb;color:#7a45c9}
+        .rw{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:13px;box-shadow:0 2px 8px #0000000d;margin-bottom:8px;width:100%;text-align:left;border:0}
+        .rw b{font-size:14px;color:#1c1f26}.rw .ch{margin-left:auto;color:#bbb;font-size:12px}
+        .rw.dis{opacity:.55;pointer-events:none}
+        .rw .soon{margin-left:auto;font-size:10px;font-weight:700;color:#b45309;border:1px solid #b4530966;border-radius:99px;padding:2px 8px}
+        #bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:35;background:#fff;border-top:1px solid #e6e6ea;display:none}
+        body.con-nav #bottom-nav{display:block}
+        #bottom-nav .in{max-width:28rem;margin:0 auto;display:flex;padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
+        #bottom-nav .nv{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:10.5px;color:#9aa0ac;background:none;border:0}
+        #bottom-nav .nv i{display:block;font-size:18px;margin-bottom:3px;width:auto}
+        #bottom-nav .nv.on{color:#dc0032;font-weight:700}
+        #bottom-nav .nv.hidden{display:none}
+        #bottom-nav .nv{position:relative}
+        #bottom-nav .nvb{position:absolute;top:-2px;left:calc(50% + 8px);min-width:16px;height:16px;border-radius:99px;background:#dc0032;color:#fff;font-size:10px;font-weight:700;line-height:16px;padding:0 4px}
+        #bottom-nav .nvb.hidden{display:none}
         #signature-pad {
             touch-action: none;
             cursor: crosshair;
         }
     </style>
 </head>
-<body class="bg-neutral-950 text-neutral-100 min-h-screen flex flex-col justify-between selection:bg-red-600 selection:text-white">
+<body class="tema-claro bg-neutral-950 text-neutral-100 min-h-screen flex flex-col justify-between selection:bg-red-600 selection:text-white">
 
     <!-- Header Principal -->
     <header class="bg-neutral-900/95 backdrop-blur border-b border-red-900/40 sticky top-0 z-40">
@@ -137,8 +226,19 @@
         </section>
 
         <!-- VISTA 1: MENÚ DE OPERACIONES -->
-        <section id="view-menu" class="hidden space-y-5 py-3">
-            <div id="menu-depot-switch" class="hidden bg-neutral-900 border border-neutral-800 rounded-2xl p-3 shadow-xl">
+        <section id="view-menu" class="hidden py-0">
+            <div id="menu-hero" class="hero-red">
+                <small id="menu-hero-depot"></small>
+                <button id="menu-mod-chip" type="button" onclick="toggleModuloSheet()" class="mod-chip solo"><span id="menu-mod-name">Operaciones</span><i id="menu-mod-caret" class="fa-solid fa-chevron-down hidden"></i></button>
+                <div id="menu-mod-sheet" class="hidden"></div>
+            </div>
+            <div id="menu-stats" class="stats">
+                <div class="stat"><b id="st-1">0</b><small id="st-1l">Despachos hoy</small></div>
+                <div class="stat"><b id="st-2">0</b><small id="st-2l">Devoluciones</small></div>
+                <div id="st-3box" class="stat"><b id="st-3">0</b><small id="st-3l">Sin sincronizar</small></div>
+            </div>
+
+            <div id="menu-depot-switch" class="hidden bg-neutral-900 border border-neutral-800 rounded-2xl p-3 shadow-sm mt-4">
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-neutral-300 mb-2"><i class="fa-solid fa-warehouse text-red-500 mr-1"></i> Depósito de trabajo</label>
                 <div class="grid grid-cols-2 gap-2.5">
                     <button type="button" id="btn-depo-fdl" onclick="switchDepot('DPD FDL')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-neutral-950 border-neutral-800 text-neutral-300 hover:border-red-600/50"><i class="fa-solid fa-building"></i><span>DPD FDL</span></button>
@@ -146,111 +246,37 @@
                 </div>
             </div>
 
-            <!-- Botones del Menú -->
-            <div class="grid gap-3.5">
-                <button id="btn-mod-dispatch" onclick="handleModuleClick('dispatch-mode')" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
-                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
-                        <i class="fa-solid fa-clipboard-check text-2xl"></i>
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-bold text-base text-white">Control del despacho</span>
-                        <span class="block text-xs text-neutral-400">Planilla de ingreso y planilla de control</span>
-                    </div>
-                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
-                </button>
-
-                <button id="btn-mod-returns" onclick="handleModuleClick('returns-mode')" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
-                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
-                        <i class="fa-solid fa-rotate-left text-2xl"></i>
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-bold text-base text-white">Recepción de devoluciones</span>
-                        <span class="block text-xs text-neutral-400">Devoluciones DPD, Devoluciones MELI</span>
-                    </div>
-                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
-                </button>
-
-                <button id="btn-mod-collections" onclick="handleModuleClick('collections-form')" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
-                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
-                        <i class="fa-solid fa-boxes-stacked text-2xl"></i>
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-bold text-base text-white">Recepción de colectas</span>
-                        <span class="block text-xs text-neutral-400">Múltiples sellers en una planilla</span>
-                    </div>
-                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
-                </button>
-
-                <button id="btn-mod-reac" onclick="handleModuleClick('reac')" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
-                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
-                        <i class="fa-solid fa-recycle text-2xl"></i>
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-bold text-base text-white">Paquetes reacondicionados</span>
-                        <span class="block text-xs text-neutral-400">Planilla de paquetes reacondicionados</span>
-                    </div>
-                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
-                </button>
-
-                <button id="btn-mod-motivos" onclick="handleModuleClick('motivos')" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
-                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
-                        <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-bold text-base text-white">Motivos de retornos</span>
-                        <span class="block text-xs text-neutral-400">Paquetes pasados a 06</span>
-                    </div>
-                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
-                </button>
-
-                <button id="btn-mod-guardia" onclick="openGuardiaView()" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
-                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
-                        <i class="fa-solid fa-shield-halved text-2xl"></i>
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-bold text-base text-white">Guardia</span>
-                        <span class="block text-xs text-neutral-400">Ingreso y salida de choferes</span>
-                    </div>
-                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
-                </button>
-                <button id="btn-mod-records" onclick="openRecordsView()" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
-                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
-                        <i class="fa-solid fa-table-list text-2xl"></i>
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-bold text-base text-white">Registros del día</span>
-                        <span id="menu-records-sub" class="block text-xs text-neutral-400">Conteos realizados por módulo</span>
-                    </div>
-                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
-                </button>
-
-                <button id="btn-mod-options" onclick="openOptionsView()" class="group relative flex items-center p-4 bg-neutral-900 hover:bg-neutral-800/90 rounded-2xl shadow-lg active:scale-[0.98] transition-all duration-200 border border-neutral-800 hover:border-red-600/50">
-                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 group-hover:scale-105 transition-transform text-red-500">
-                        <i class="fa-solid fa-gear text-2xl"></i>
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-bold text-base text-white">Opciones</span>
-                        <span class="block text-xs text-neutral-400">Sincronización y listados</span>
-                    </div>
-                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500 group-hover:translate-x-1 transition-transform"></i>
-                </button>
-            </div>
-            <div id="menu-future" class="hidden grid gap-3">
-                <div class="flex items-center p-4 bg-neutral-900/60 rounded-2xl border border-dashed border-neutral-800 opacity-60">
-                    <div class="bg-neutral-800 border border-neutral-700 p-3 rounded-xl mr-4 text-neutral-400"><i class="fa-solid fa-magnifying-glass-chart text-2xl"></i></div>
-                    <div class="text-left">
-                        <span class="block font-bold text-base text-neutral-300">Auditoría</span>
-                        <span class="block text-xs text-neutral-500">Realizar chequeo de auditoría</span>
-                    </div>
-                    <span class="ml-auto text-[10px] font-bold text-amber-400 border border-amber-500/40 rounded-full px-2 py-0.5">Próximamente</span>
+            <div id="mh-operaciones">
+                <div class="sec" id="sec-despacho"><div class="sec-t">Despacho</div><div class="grid-t">
+                    <button id="btn-mod-dispatch" type="button" onclick="handleModuleClick('dispatch-mode')" class="tile"><span class="tile-ico c-red"><i class="fa-solid fa-truck-ramp-box"></i></span><b>Control de despacho</b></button>
+                    <button id="btn-mod-ingresos" type="button" onclick="handleModuleClick('ingresos')" class="tile"><span class="tile-ico c-blue"><i class="fa-solid fa-clipboard-user"></i></span><b>Ingreso de choferes</b></button>
+                </div></div>
+                <div class="sec" id="sec-devol"><div class="sec-t">Devoluciones</div><div class="grid-t">
+                    <button id="btn-mod-returns" type="button" onclick="handleModuleClick('returns-mode')" class="tile"><span class="tile-ico c-red"><i class="fa-solid fa-rotate-left"></i></span><b>Control de devoluciones</b></button>
+                    <button id="btn-mod-meli" type="button" onclick="handleModuleClick('meli')" class="tile"><span class="tile-ico c-amber"><i class="fa-solid fa-box-open"></i></span><b>Devoluciones MELI</b></button>
+                    <button id="btn-mod-reac" type="button" onclick="handleModuleClick('reac')" class="tile"><span class="tile-ico c-green"><i class="fa-solid fa-recycle"></i></span><b>Reacondicionados</b></button>
+                    <button id="btn-mod-motivos" type="button" onclick="handleModuleClick('motivos')" class="tile"><span class="tile-ico c-purple"><i class="fa-solid fa-triangle-exclamation"></i></span><b>Motivos de retornos</b></button>
+                </div></div>
+                <div class="sec" id="sec-colectas"><div class="sec-t">Colectas</div><div class="grid-t">
+                    <button id="btn-mod-collections" type="button" onclick="handleModuleClick('collections-form')" class="tile"><span class="tile-ico c-blue"><i class="fa-solid fa-boxes-stacked"></i></span><b>Control de colectas</b></button>
+                </div></div>
+                <div class="sec fut hidden"><div class="sec-t">Próximamente</div>
+                    <div class="rw dis"><span class="tile-ico c-red"><i class="fa-solid fa-truck-ramp-box"></i></span><b>Chequeo de autoelevador</b><span class="soon">Próximamente</span></div>
                 </div>
-                <div class="flex items-center p-4 bg-neutral-900/60 rounded-2xl border border-dashed border-neutral-800 opacity-60">
-                    <div class="bg-neutral-800 border border-neutral-700 p-3 rounded-xl mr-4 text-neutral-400"><i class="fa-solid fa-truck-ramp-box text-2xl"></i></div>
-                    <div class="text-left">
-                        <span class="block font-bold text-base text-neutral-300">Chequeo de autoelevador</span>
-                        <span class="block text-xs text-neutral-500">Chequeo diario, obligatorio, para utilizar el autoelevador</span>
-                    </div>
-                    <span class="ml-auto text-[10px] font-bold text-amber-400 border border-amber-500/40 rounded-full px-2 py-0.5">Próximamente</span>
+            </div>
+
+            <div id="mh-guardia" class="hidden">
+                <div class="sec" id="sec-guardia"><div class="sec-t">Ingresos</div>
+                    <button id="btn-mod-guardia" type="button" onclick="openGuardiaView()" class="rw"><span class="tile-ico c-red"><i class="fa-solid fa-id-card"></i></span><b>Planilla de ingreso a DPD</b><i class="fa-solid fa-chevron-right ch"></i></button>
+                </div>
+                <div class="sec fut hidden"><div class="sec-t">Próximamente</div>
+                    <div class="rw dis"><span class="tile-ico c-blue"><i class="fa-solid fa-user-plus"></i></span><b>Recepción de operarios nuevos</b><span class="soon">Próximamente</span></div>
+                </div>
+            </div>
+
+            <div id="mh-supervisores" class="hidden">
+                <div class="sec"><div class="sec-t">Próximamente</div>
+                    <div class="rw dis"><span class="tile-ico c-purple"><i class="fa-solid fa-magnifying-glass-chart"></i></span><b>Auditoría</b><span class="soon">Próximamente</span></div>
                 </div>
             </div>
         </section>
@@ -319,7 +345,7 @@
                     <h2 class="text-xl font-bold text-white">Devoluciones MELI</h2>
                     <p class="text-[11px] text-neutral-400">Un chofer, sus paquetes agrupados por motivo. Cargá todo y guardá junto.</p>
                 </div>
-                <button onclick="navTo('returns-mode')" class="shrink-0 text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
+                <button onclick="navTo('menu')" class="shrink-0 text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
                     <i class="fa-solid fa-arrow-left mr-1"></i> Volver
                 </button>
             </div>
@@ -453,14 +479,14 @@
         <section id="view-ingresos" class="hidden space-y-3 py-3 pb-8">
             <div class="flex items-center justify-between">
                 <div class="min-w-0 pr-2">
-                    <h2 class="text-xl font-bold text-white">Control de ingresos</h2>
+                    <h2 class="text-xl font-bold text-white">Ingreso de choferes</h2>
                     <p id="ingresos-sub" class="text-[11px] text-neutral-400 truncate"></p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <button onclick="fetchListas(true)" title="Actualizar lista" class="text-neutral-300 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
                         <i class="fa-solid fa-rotate"></i>
                     </button>
-                    <button onclick="navTo('dispatch-mode')" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
+                    <button onclick="navTo('menu')" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
                         <i class="fa-solid fa-arrow-left mr-1"></i> Volver
                     </button>
                 </div>
@@ -492,7 +518,7 @@
         <section id="view-dispatch-mode" class="hidden space-y-5 py-3">
             <div class="flex items-center justify-between">
                 <div>
-                    <h2 class="text-xl font-bold text-white">Control del despacho</h2>
+                    <h2 class="text-xl font-bold text-white">Control de despacho</h2>
                     <p class="text-xs text-neutral-400">Elegí la planilla</p>
                 </div>
                 <button onclick="navTo('menu')" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
@@ -501,17 +527,6 @@
             </div>
 
             <div class="grid gap-3.5">
-                <button id="btn-sub-ingresos" onclick="handleModuleClick('ingresos')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
-                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 text-red-500">
-                        <i class="fa-solid fa-clipboard-user text-xl"></i>
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-bold text-base text-white">Ingreso de choferes</span>
-                        <span class="block text-xs text-neutral-400">Planilla de rutas y docks</span>
-                    </div>
-                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500"></i>
-                </button>
-
                 <button id="btn-sub-dispatch-simple" onclick="navTo('dispatch-form')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
                     <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 text-red-500">
                         <i class="fa-solid fa-file-signature text-xl"></i>
@@ -682,7 +697,7 @@
         <section id="view-returns-mode" class="hidden space-y-5 py-3">
             <div class="flex items-center justify-between">
                 <div>
-                    <h2 class="text-xl font-bold text-white">Recepción de devoluciones</h2>
+                    <h2 class="text-xl font-bold text-white">Control de devoluciones</h2>
                     <p class="text-xs text-neutral-400">Elegí la planilla</p>
                 </div>
                 <button onclick="navTo('menu')" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
@@ -713,16 +728,6 @@
                     <i class="fa-solid fa-chevron-right ml-auto text-neutral-500"></i>
                 </button>
 
-                <button id="btn-sub-meli" onclick="handleModuleClick('meli')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
-                    <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 text-red-500">
-                        <i class="fa-solid fa-box-open text-xl"></i>
-                    </div>
-                    <div class="text-left">
-                        <span class="block font-bold text-base text-white">Devoluciones MELI</span>
-                        <span class="block text-xs text-neutral-400">Planilla de devoluciones Meli</span>
-                    </div>
-                    <i class="fa-solid fa-chevron-right ml-auto text-neutral-500"></i>
-                </button>
             </div>
         </section>
 
@@ -1060,18 +1065,25 @@
         DPD ARGENTINA APP &copy; 2026 - Desarrollado por Operaciones
     </footer>
 
+    <!-- Barra inferior -->
+    <nav id="bottom-nav" aria-label="Navegación principal"><div class="in">
+        <button type="button" id="nav-inicio" class="nv" onclick="navTo('menu')"><i class="fa-solid fa-house"></i>Inicio</button>
+        <button type="button" id="nav-registros" class="nv" onclick="openRecordsView()"><i class="fa-solid fa-list-check"></i>Registros<span id="nav-reg-badge" class="hidden nvb"></span></button>
+        <button type="button" id="nav-opciones" class="nv" onclick="openOptionsView()"><i class="fa-solid fa-gear"></i>Opciones</button>
+    </div></nav>
+
     <!-- LÓGICA JAVASCRIPT -->
-    <script>window.DPD_ESPERADOS = {"nucleo": "7.7", "listados": "7.1", "sesion": "7.8", "borradores": "7.7", "menu": "7.8", "guardia": "7.4", "sync": "7.8", "registros": "7.3", "ingresos": "7.1", "navegacion": "7.7", "firma": "7.3", "pdf": "7.2", "despacho": "7.1", "devoluciones": "7.1", "colectas": "7.2", "compartidos": "7.7", "fotos": "7.5", "meli": "7.9", "motivos": "7.9", "reac": "7.9"};</script>
-    <script src="nucleo.js?v=7.7"></script>
+    <script>window.DPD_ESPERADOS = {"nucleo": "8.0", "listados": "7.1", "sesion": "8.0", "borradores": "7.7", "menu": "8.0", "guardia": "8.0", "sync": "8.0", "registros": "7.3", "ingresos": "7.1", "navegacion": "8.0", "firma": "7.3", "pdf": "7.2", "despacho": "7.1", "devoluciones": "7.1", "colectas": "7.2", "compartidos": "7.7", "fotos": "7.5", "meli": "7.9", "motivos": "7.9", "reac": "7.9"};</script>
+    <script src="nucleo.js?v=8.0"></script>
     <script src="listados.js?v=7.1"></script>
-    <script src="sesion.js?v=7.8"></script>
+    <script src="sesion.js?v=8.0"></script>
     <script src="borradores.js?v=7.7"></script>
-    <script src="menu.js?v=7.8"></script>
-    <script src="guardia.js?v=7.4"></script>
-    <script src="sync.js?v=7.8"></script>
+    <script src="menu.js?v=8.0"></script>
+    <script src="guardia.js?v=8.0"></script>
+    <script src="sync.js?v=8.0"></script>
     <script src="registros.js?v=7.3"></script>
     <script src="ingresos.js?v=7.1"></script>
-    <script src="navegacion.js?v=7.7"></script>
+    <script src="navegacion.js?v=8.0"></script>
     <script src="firma.js?v=7.3"></script>
     <script src="pdf.js?v=7.2"></script>
     <script src="despacho.js?v=7.1"></script>
