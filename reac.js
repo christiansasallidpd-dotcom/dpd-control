@@ -1,5 +1,5 @@
 /* DPD Argentina · reac.js · Paquetes reacondicionados: por paquete, EAN dañados con cantidad y fotos */
-(window.DPD_FILES = window.DPD_FILES || {})['reac'] = '7.9';
+(window.DPD_FILES = window.DPD_FILES || {})['reac'] = '8.1';
 
 const REAC_MAX_FOTOS = 7;
 const REAC_MAX_PAQUETES = 60;
@@ -235,6 +235,7 @@ async function reacGuardar() {
         for (let i = 0; i < p.fotos.length; i++) {
             await syncEnqueue(`q-${pre()}-foto-reac-${id}-${i + 1}`, { tipo: 'foto', modulo: 'reac', depo, id, hora, codigo: paquete, n: i + 1, base64: p.fotos[i].base64 });
         }
+        if (typeof actSumar === 'function') actSumar('reac', 1);
     }
     const n = usados.length;
     reacReset();

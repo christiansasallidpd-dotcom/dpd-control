@@ -1,5 +1,5 @@
 /* DPD Argentina · sync.js · cola de envío a Google (planillas y PDF) */
-(window.DPD_FILES = window.DPD_FILES || {})['sync'] = '8.0';
+(window.DPD_FILES = window.DPD_FILES || {})['sync'] = '8.1';
 
 // ===== Sincronización automática con Google Drive (Apps Script) =====
 const SYNC_URL   = 'https://script.google.com/macros/s/AKfycbxXzIJIz-47bLdPRukZzLK4RSLuSp5JBzi8nShjHr7PHk14kTYZYMR7aFSLKHGj-dzu/exec';
@@ -171,7 +171,7 @@ window.addEventListener('online', () => { flushSyncQueue(); fetchListas(false); 
 window.addEventListener('load', () => flushSyncQueue());
 setInterval(() => flushSyncQueue(), 60000);
 
-const APP_VERSION = 'v8.0 · 27/12/2026';
+const APP_VERSION = 'v8.1 · 27/12/2026';
 let serverVersion = '';
 function renderVersionText() {
     const el = document.getElementById('version-text');
@@ -244,7 +244,7 @@ async function updateSyncStatus() {
     if (pill) {
         if (pending.length > 0) {
             pill.textContent = `⟳ ${pending.length}`;
-            pill.title = `${pending.length} envío${pending.length === 1 ? '' : 's'} sin enviar`;
+            pill.title = `${pending.length} envío${pending.length === 1 ? '' : 's'} pendiente${pending.length === 1 ? '' : 's'} de subir a la nube`;
             pill.classList.remove('hidden');
         } else {
             pill.classList.add('hidden');

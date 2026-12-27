@@ -1,5 +1,5 @@
 /* DPD Argentina · sesion.js · ingreso con operador y clave, sesión, permisos y depósito */
-(window.DPD_FILES = window.DPD_FILES || {})['sesion'] = '8.0';
+(window.DPD_FILES = window.DPD_FILES || {})['sesion'] = '8.1';
 
 // ===== Acceso: operador y clave; el Tipo define depósito y permisos =====
 const SESSION_KEY = 'dpd_session_v3';
@@ -13,7 +13,7 @@ const MENU_PERMISOS = {
     'btn-mod-dispatch': 'despacho', 'btn-mod-ingresos': 'ingresos', 'btn-mod-returns': 'devoluciones', 'btn-mod-meli': 'meli',
     'btn-mod-reac': 'reacondicionados', 'btn-mod-motivos': 'roturas', 'btn-mod-collections': 'colectas', 'btn-mod-guardia': 'guardia',
     'btn-sub-dispatch-simple': 'despacho', 'btn-sub-dispatch-adv': 'despacho', 'btn-sub-returns-simple': 'devoluciones', 'btn-sub-returns-adv': 'devoluciones',
-    'nav-registros': 'registros'
+    'nav-registros': ['registros', 'guardia']
 };
 let session = null;            // { sesion, operador, tipo, depositos, permisos, vence }
 let sessionExpired = false;    // el servidor rechazó la sesión: hay que volver a ingresar

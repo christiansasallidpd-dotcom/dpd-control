@@ -1,5 +1,5 @@
 /* DPD Argentina · menu.js · depósito, menú y Registros del día */
-(window.DPD_FILES = window.DPD_FILES || {})['menu'] = '8.0';
+(window.DPD_FILES = window.DPD_FILES || {})['menu'] = '8.1';
 
 function loadPersistedDepot() {
     try {
@@ -84,7 +84,7 @@ function openOptionsView() {
     navTo('options');
 }
 function openRecordsView() {
-    if (!requirePermiso('registros')) return;
+    if (!requirePermiso(['registros', 'guardia'])) return;
     if (!VALID_DEPOTS.includes(selectedDepot)) {
         alert('Tu usuario no tiene un depósito asignado. Consultá con el administrador.');
         return;
@@ -94,9 +94,15 @@ function openRecordsView() {
     const firstWithData = ['dispatch', 'returns', 'collections'].find(k => (bucket[k] || []).length > 0);
     activeRecordsModule = firstWithData || 'dispatch';
     recordsPanel = 'registros';
+    resolverModulo();
     renderRecordsView();
     navTo('records');
-    loadRecordsPanel(false);
+    if (moduloActual === 'guardia' && typeof guaRefrescar === 'function') {
+        if (!gua.cargado || gua.depo !== selectedDepot) guaCargarCache();
+        renderRecordsSummary();
+        if (navigator.onLine) guaRefrescar(true);
+    }
+    if (can('registros')) loadRecordsPanel(false);
 }
 function selectRecordsModule(modKey) {
     activeRecordsModule = modKey;
@@ -104,6 +110,14 @@ function selectRecordsModule(modKey) {
     loadRecordsPanel(false);
 }
 function renderRecordsView() {
+    // La lista de controles con PDF (y su edición) es de Operaciones; el resumen cambia según el módulo
+    const verLista = can('registros') && (moduloActual === 'operaciones' || !moduloActual);
+    const rc = document.getElementById('records-controls');
+    if (rc) rc.classList.toggle('hidden', !verLista);
+    if (typeof renderRecordsSummary === 'function') renderRecordsSummary();
+    const dl = document.getElementById('records-date-label');
+    if (dl) dl.textContent = `Fecha: ${getTodayKey()}`;
+    if (!verLista) return;
     renderDraftsBox();
     renderRecordsExtras();
     const today = getTodayKey();
@@ -287,26 +301,18 @@ function renderMenuStats() {
     const m = moduloActual;
     box.classList.toggle('hidden', m === 'supervisores' || !m);
     const hr = document.getElementById('menu-hero'); if (hr) hr.classList.toggle('corto', m === 'supervisores' || !m);
-    const set = (i, n, l) => {
-        const b = document.getElementById('st-' + i), t = document.getElementById('st-' + i + 'l');
+    const set = (i, n, l, warn) => {
+        const b = document.getElementById('st-' + i), t = document.getElementById('st-' + i + 'l'), bx = document.getElementById('st-' + i + 'box');
         if (b) b.textContent = n; if (t) t.textContent = l;
+        if (bx) bx.classList.toggle('warn', !!warn);
     };
     const pend = typeof syncPendingCount === 'number' ? syncPendingCount : 0;
-    if (m === 'guardia') {
-        const ok = gua && gua.cargado && gua.depo === selectedDepot;
-        let ing = '—', den = '—';
-        if (ok) {
-            const vis = guaEfectivo().vis;
-            ing = vis.length; den = vis.filter(v => v.estado === 'En playa').length;
-        }
-        set(1, ing, 'Ingresos hoy'); set(2, den, 'Dentro ahora');
-    } else {
-        const bucket = ensureDateBucket(getTodayKey());
-        set(1, (bucket.dispatch || []).length, 'Despachos hoy'); set(2, (bucket.returns || []).length, 'Devoluciones');
-    }
-    set(3, pend, 'Sin sincronizar');
-    const b3 = document.getElementById('st-3box');
-    if (b3) b3.classList.toggle('warn', pend > 0);
+    const drafts = typeof visibleDrafts === 'function' ? visibleDrafts().length : 0;
+    // Controles en espera de firma: solo aplican a Operaciones (despacho, devoluciones, colectas)
+    const b1 = document.getElementById('st-1box');
+    if (b1) b1.classList.toggle('hidden', !(m === 'operaciones' && can('registros')));
+    set(1, drafts, drafts === 1 ? 'Control en espera' : 'Controles en espera', drafts > 0);
+    set(2, pend, pend === 1 ? 'Envío pendiente' : 'Envíos pendientes', pend > 0);
 }
 
 // Barra inferior: solo en las pantallas de inicio (no tapa los formularios con botones fijos)

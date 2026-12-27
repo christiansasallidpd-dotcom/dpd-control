@@ -1,5 +1,5 @@
 /* DPD Argentina · meli.js · Devoluciones MELI: paquetes de un chofer, agrupados por motivo, con etiqueta DPD y foto */
-(window.DPD_FILES = window.DPD_FILES || {})['meli'] = '7.9';
+(window.DPD_FILES = window.DPD_FILES || {})['meli'] = '8.1';
 
 const MELI_RECIENTES_KEY = 'dpd_meli_motivos_v1';
 const MELI_MAX_PAQUETES = 200;
@@ -248,6 +248,7 @@ async function meliGuardar() {
         await syncEnqueue(`q-${pre()}-reg-meli-${id}`, { tipo: 'reg', modulo: 'meli', depo, id, hora, fecha, chofer, patente, motivo, codigo: f.etiqueta, ref: f.ref.replace(/\s+/g, ' ').trim(), fotos: 1 });
         await syncEnqueue(`q-${pre()}-foto-meli-${id}-1`, { tipo: 'foto', modulo: 'meli', depo, id, hora, codigo: f.etiqueta, ref: f.ref.replace(/\s+/g, ' ').trim(), n: 1, base64: f.foto.base64 });
         meliRecordar(motivo);
+        if (typeof actSumar === 'function') actSumar('meli', 1);
     }
     const n = usados.length;
     meliReset();

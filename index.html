@@ -82,6 +82,8 @@
         .stat{flex:1;background:#fff;border-radius:14px;padding:10px 6px;box-shadow:0 4px 14px #0001;text-align:center}
         .stat b{display:block;font-size:20px;color:#1c1f26}.stat small{font-size:10.5px;color:#6b7280}
         .stat.warn b{color:#d98a00}
+        button.stat{border:0;font:inherit;cursor:pointer}
+        .stat.hidden{display:none}
         .sec{margin-top:16px}.sec.hidden,.tile.hidden,.rw.hidden{display:none}
         .sec-t{margin:0 4px 8px;font-size:12px;font-weight:800;color:#dc0032;text-transform:uppercase;letter-spacing:.1em}
         .grid-t{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -118,13 +120,7 @@
             <div class="flex items-center space-x-3 min-w-0">
                 <div class="bg-white p-1.5 rounded-xl shadow-lg shadow-red-950/60 border border-red-600/30 flex items-center justify-center w-11 h-11 shrink-0">
                     <!-- Logo DPD Argentina -->
-                    <svg viewBox="0 0 100 100" class="w-8 h-8" aria-label="Logo DPD Argentina">
-                        <polygon points="50,6 92,30 50,54 8,30" fill="#E30613"/>
-                        <polygon points="8,30 50,54 50,94 8,70" fill="#C80511"/>
-                        <polygon points="50,54 92,30 92,70 50,94" fill="#B0040E"/>
-                        <path d="M12,24 L50,46 L50,90" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M63,43 L88,29" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
-                    </svg>
+                    <i class="fa-solid fa-cube text-2xl" style="color:#dc0032" role="img" aria-label="Logo DPD Argentina"></i>
                 </div>
                 <div class="min-w-0">
                     <h1 class="font-bold text-base text-white tracking-wide leading-tight whitespace-nowrap">DPD ARGENTINA</h1>
@@ -156,13 +152,7 @@
             <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-5 shadow-xl space-y-4">
                 <div class="text-center">
                     <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-3 p-2 shadow-md border border-red-600/20">
-                        <svg viewBox="0 0 100 100" class="w-11 h-11" aria-label="Logo DPD">
-                            <polygon points="50,6 92,30 50,54 8,30" fill="#E30613"/>
-                            <polygon points="8,30 50,54 50,94 8,70" fill="#C80511"/>
-                            <polygon points="50,54 92,30 92,70 50,94" fill="#B0040E"/>
-                            <path d="M12,24 L50,46 L50,90" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M63,43 L88,29" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
-                        </svg>
+                        <i class="fa-solid fa-cube text-4xl" style="color:#dc0032" role="img" aria-label="Logo DPD Argentina"></i>
                     </div>
                     <h2 class="text-xl font-bold text-white mb-1">DPD Argentina</h2>
                     <p class="text-sm text-neutral-400">Ingresá con tu usuario y clave.</p>
@@ -233,9 +223,8 @@
                 <div id="menu-mod-sheet" class="hidden"></div>
             </div>
             <div id="menu-stats" class="stats">
-                <div class="stat"><b id="st-1">0</b><small id="st-1l">Despachos hoy</small></div>
-                <div class="stat"><b id="st-2">0</b><small id="st-2l">Devoluciones</small></div>
-                <div id="st-3box" class="stat"><b id="st-3">0</b><small id="st-3l">Sin sincronizar</small></div>
+                <button type="button" id="st-1box" onclick="openRecordsView()" class="stat"><b id="st-1">0</b><small id="st-1l">Controles en espera</small></button>
+                <button type="button" id="st-2box" onclick="openOptionsView()" class="stat"><b id="st-2">0</b><small id="st-2l">Envíos pendientes</small></button>
             </div>
 
             <div id="menu-depot-switch" class="hidden bg-neutral-900 border border-neutral-800 rounded-2xl p-3 shadow-sm mt-4">
@@ -254,23 +243,25 @@
                 <div class="sec" id="sec-devol"><div class="sec-t">Devoluciones</div><div class="grid-t">
                     <button id="btn-mod-returns" type="button" onclick="handleModuleClick('returns-mode')" class="tile"><span class="tile-ico c-red"><i class="fa-solid fa-rotate-left"></i></span><b>Control de devoluciones</b></button>
                     <button id="btn-mod-meli" type="button" onclick="handleModuleClick('meli')" class="tile"><span class="tile-ico c-amber"><i class="fa-solid fa-box-open"></i></span><b>Devoluciones MELI</b></button>
-                    <button id="btn-mod-reac" type="button" onclick="handleModuleClick('reac')" class="tile"><span class="tile-ico c-green"><i class="fa-solid fa-recycle"></i></span><b>Reacondicionados</b></button>
+                </div></div>
+                <div class="sec" id="sec-otros"><div class="sec-t">Otros</div><div class="grid-t">
+                    <button id="btn-mod-reac" type="button" onclick="handleModuleClick('reac')" class="tile"><span class="tile-ico c-green"><i class="fa-solid fa-recycle"></i></span><b>Paquetes reacondicionados</b></button>
+                    <button id="btn-mod-collections" type="button" onclick="handleModuleClick('collections-form')" class="tile"><span class="tile-ico c-blue"><i class="fa-solid fa-boxes-stacked"></i></span><b>Control de colectas</b></button>
                     <button id="btn-mod-motivos" type="button" onclick="handleModuleClick('motivos')" class="tile"><span class="tile-ico c-purple"><i class="fa-solid fa-triangle-exclamation"></i></span><b>Motivos de retornos</b></button>
                 </div></div>
-                <div class="sec" id="sec-colectas"><div class="sec-t">Colectas</div><div class="grid-t">
-                    <button id="btn-mod-collections" type="button" onclick="handleModuleClick('collections-form')" class="tile"><span class="tile-ico c-blue"><i class="fa-solid fa-boxes-stacked"></i></span><b>Control de colectas</b></button>
-                </div></div>
                 <div class="sec fut hidden"><div class="sec-t">Próximamente</div>
-                    <div class="rw dis"><span class="tile-ico c-red"><i class="fa-solid fa-truck-ramp-box"></i></span><b>Chequeo de autoelevador</b><span class="soon">Próximamente</span></div>
+                    <div class="rw dis"><span class="tile-ico c-green"><i class="fa-solid fa-clipboard-check"></i></span><b>Chequeo de autoelevador</b><span class="soon">Próximamente</span></div>
                 </div>
             </div>
 
             <div id="mh-guardia" class="hidden">
-                <div class="sec" id="sec-guardia"><div class="sec-t">Ingresos</div>
-                    <button id="btn-mod-guardia" type="button" onclick="openGuardiaView()" class="rw"><span class="tile-ico c-red"><i class="fa-solid fa-id-card"></i></span><b>Planilla de ingreso a DPD</b><i class="fa-solid fa-chevron-right ch"></i></button>
+                <div class="sec" id="sec-guardia"><div class="sec-t">Listas</div>
+                    <button id="btn-mod-guardia" type="button" onclick="openGuardiaView()" class="rw"><span class="tile-ico c-red"><i class="fa-solid fa-id-card"></i></span><b>Lista de choferes citados</b><i class="fa-solid fa-chevron-right ch"></i></button>
                 </div>
                 <div class="sec fut hidden"><div class="sec-t">Próximamente</div>
-                    <div class="rw dis"><span class="tile-ico c-blue"><i class="fa-solid fa-user-plus"></i></span><b>Recepción de operarios nuevos</b><span class="soon">Próximamente</span></div>
+                    <div class="rw dis"><span class="tile-ico c-blue"><i class="fa-solid fa-users"></i></span><b>Lista de empleados</b><span class="soon">Próximamente</span></div>
+                    <div class="rw dis"><span class="tile-ico c-amber"><i class="fa-solid fa-user-clock"></i></span><b>Lista de eventuales</b><span class="soon">Próximamente</span></div>
+                    <div class="rw dis"><span class="tile-ico c-green"><i class="fa-solid fa-user-plus"></i></span><b>Formulario de nuevos operarios</b><span class="soon">Próximamente</span></div>
                 </div>
             </div>
 
@@ -285,7 +276,7 @@
         <section id="view-guardia" class="hidden space-y-3 py-3 pb-28">
             <div class="flex items-center justify-between">
                 <div class="min-w-0 pr-2">
-                    <h2 class="text-xl font-bold text-white">Guardia</h2>
+                    <h2 class="text-xl font-bold text-white">Lista de choferes citados</h2>
                     <p id="guardia-sub" class="text-[11px] text-neutral-400 truncate"></p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
@@ -405,6 +396,9 @@
                 </button>
             </div>
 
+            <div id="records-summary" class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 shadow-sm"></div>
+
+            <div id="records-controls" class="space-y-4">
             <div class="grid grid-cols-3 gap-2">
                 <button type="button" id="rec-tab-dispatch" onclick="selectRecordsModule('dispatch')" class="py-2.5 px-2 rounded-xl border text-xs font-bold transition text-center bg-neutral-900 border-neutral-800 text-neutral-300">
                     Despacho <span id="rec-cnt-dispatch" class="block text-[10px] font-normal text-neutral-400">0 hoy</span>
@@ -426,6 +420,7 @@
             <div id="records-list-container" class="space-y-2.5"></div>
             <div id="records-others-box" class="space-y-2.5"></div>
             <div id="records-history-box" class="hidden space-y-2.5"></div>
+            </div>
         </section>
 
         <!-- VISTA 1C: OPCIONES -->
@@ -433,7 +428,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <h2 class="text-xl font-bold text-white">Opciones</h2>
-                    <p class="text-xs text-neutral-400">Sincronización y registros pendientes</p>
+                    <p class="text-xs text-neutral-400">Envío a la nube y registros pendientes</p>
                 </div>
                 <button onclick="navTo('menu')" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800">
                     <i class="fa-solid fa-arrow-left mr-1"></i> Volver
@@ -443,7 +438,7 @@
             <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 space-y-4">
                 <div class="flex items-center justify-between gap-2">
                     <div class="text-xs">
-                        <span class="text-neutral-400 block">Envío de registros a Google</span>
+                        <span class="text-neutral-400 block">Envío de registros a la nube</span>
                         <span id="sync-status-text" class="text-[11px] text-neutral-500">Verificando...</span>
                     </div>
                     <button type="button" onclick="flushSyncQueue(true)" class="shrink-0 px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-xs font-semibold text-white rounded-lg transition">
@@ -580,12 +575,13 @@
 
         <!-- VISTA 2C: FORMULARIO CONTROL DE DESPACHO SIMPLE -->
         <section id="view-dispatch-form" class="hidden space-y-5 pb-8">
-            <div class="flex items-center justify-between mb-2">
-                <div>
+            <div class="flex items-center justify-between">
+                <button type="button" onclick="backAction()" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800"><i class="fa-solid fa-arrow-left mr-1"></i> Volver</button>
+                <span data-paso="1" class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold whitespace-nowrap">Paso 1 de 2</span>
+            </div>
+            <div class="mb-1">
                     <h2 class="text-xl font-bold text-white">Control de despacho simple</h2>
                     <p class="text-xs text-neutral-400">Completá los datos obligatorios (*) para habilitar la firma</p>
-                </div>
-                <span data-paso="1" class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold whitespace-nowrap">Paso 1 de 2</span>
             </div>
 
             <div id="edit-banner-dispatch" class="hidden bg-amber-600/15 border border-amber-500/40 text-amber-300 text-xs rounded-xl px-3 py-2 font-semibold"></div>
@@ -633,25 +629,7 @@
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Nombre del Controlador *</label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
-                            <i class="fa-solid fa-user-check"></i>
-                        </span>
-                        <input type="text" id="controllerName" list="operatorsDatalist" required placeholder="Ej. Carlos Mendoza" oninput="validateDispatchForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
-                    </div>
-                </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Fecha y Hora de Control</label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
-                            <i class="fa-solid fa-clock"></i>
-                        </span>
-                        <input type="text" id="controlDateTime" readonly class="w-full bg-neutral-900/60 border border-neutral-800 text-neutral-400 rounded-xl py-3 pl-10 pr-4 text-sm font-mono cursor-not-allowed outline-none">
-                    </div>
-                </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -679,6 +657,31 @@
                     <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Observaciones</label>
                     <textarea id="observations" rows="3" placeholder="Detalles de la carga, anomalías, etc." class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl p-3 text-white text-sm placeholder-neutral-600 outline-none transition resize-none"></textarea>
                 </div>
+
+                <details id="dispatch-form-datos" class="bg-neutral-900 border border-neutral-800 rounded-2xl px-4 py-2.5">
+                    <summary class="text-xs font-semibold text-neutral-400 cursor-pointer"><i class="fa-solid fa-user-check text-red-500 mr-1.5"></i> Datos del control (operador, fecha y hora)</summary>
+                    <div class="space-y-3 pt-3">
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Nombre del Controlador *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                            <i class="fa-solid fa-user-check"></i>
+                        </span>
+                        <input type="text" id="controllerName" list="operatorsDatalist" required placeholder="Ej. Carlos Mendoza" oninput="validateDispatchForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Fecha y Hora de Control</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                            <i class="fa-solid fa-clock"></i>
+                        </span>
+                        <input type="text" id="controlDateTime" readonly class="w-full bg-neutral-900/60 border border-neutral-800 text-neutral-400 rounded-xl py-3 pl-10 pr-4 text-sm font-mono cursor-not-allowed outline-none">
+                    </div>
+                </div>
+                    </div>
+                </details>
 
                 <div class="pt-2">
                     <button type="button" id="btnSignDispatch" disabled onclick="goToSignature('dispatch')" class="w-full flex items-center justify-center space-x-2 py-3.5 px-4 bg-red-600 hover:bg-red-700 disabled:bg-neutral-900 disabled:text-neutral-600 text-white font-bold rounded-xl shadow-lg shadow-red-900/30 disabled:shadow-none transition-all duration-200 cursor-pointer disabled:cursor-not-allowed">
@@ -760,36 +763,19 @@
 
         <!-- VISTA 3C: FORMULARIO RECEPCIÓN DE DEVOLUCIONES -->
         <section id="view-returns-form" class="hidden space-y-5 pb-8">
-            <div class="flex items-center justify-between mb-2">
-                <div>
+            <div class="flex items-center justify-between">
+                <button type="button" onclick="backAction()" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800"><i class="fa-solid fa-arrow-left mr-1"></i> Volver</button>
+                <span data-paso="1" class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold whitespace-nowrap">Paso 1 de 2</span>
+            </div>
+            <div class="mb-1">
                     <h2 class="text-xl font-bold text-white">Recepción simple</h2>
                     <p class="text-xs text-neutral-400">Registro de devoluciones y retiros del chófer</p>
-                </div>
-                <span data-paso="1" class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold whitespace-nowrap">Paso 1 de 2</span>
             </div>
 
             <div id="edit-banner-returns" class="hidden bg-amber-600/15 border border-amber-500/40 text-amber-300 text-xs rounded-xl px-3 py-2 font-semibold"></div>
 
             <form id="returnsForm" onsubmit="event.preventDefault();" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Fecha y Hora</label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
-                            <i class="fa-solid fa-clock"></i>
-                        </span>
-                        <input type="text" id="retDateTime" readonly class="w-full bg-neutral-900/60 border border-neutral-800 text-neutral-400 rounded-xl py-3 pl-10 pr-4 text-sm font-mono cursor-not-allowed outline-none">
-                    </div>
-                </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Nombre del Controlador *</label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
-                            <i class="fa-solid fa-user-check"></i>
-                        </span>
-                        <input type="text" id="retControllerName" list="operatorsDatalist" required placeholder="Ej. Carlos Mendoza" oninput="validateReturnsForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
-                    </div>
-                </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Chófer *</label>
@@ -838,6 +824,31 @@
                     <textarea id="retObservations" rows="3" placeholder="Detalles de devoluciones o retiros..." class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl p-3 text-white text-sm placeholder-neutral-600 outline-none transition resize-none"></textarea>
                 </div>
 
+                <details id="returns-form-datos" class="bg-neutral-900 border border-neutral-800 rounded-2xl px-4 py-2.5">
+                    <summary class="text-xs font-semibold text-neutral-400 cursor-pointer"><i class="fa-solid fa-user-check text-red-500 mr-1.5"></i> Datos del control (operador, fecha y hora)</summary>
+                    <div class="space-y-3 pt-3">
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Fecha y Hora</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                            <i class="fa-solid fa-clock"></i>
+                        </span>
+                        <input type="text" id="retDateTime" readonly class="w-full bg-neutral-900/60 border border-neutral-800 text-neutral-400 rounded-xl py-3 pl-10 pr-4 text-sm font-mono cursor-not-allowed outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Nombre del Controlador *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                            <i class="fa-solid fa-user-check"></i>
+                        </span>
+                        <input type="text" id="retControllerName" list="operatorsDatalist" required placeholder="Ej. Carlos Mendoza" oninput="validateReturnsForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
+                    </div>
+                </div>
+                    </div>
+                </details>
+
                 <div class="pt-2">
                     <button type="button" id="btnSignReturns" disabled onclick="goToSignature('returns')" class="w-full flex items-center justify-center space-x-2 py-3.5 px-4 bg-red-600 hover:bg-red-700 disabled:bg-neutral-900 disabled:text-neutral-600 text-white font-bold rounded-xl shadow-lg shadow-red-900/30 disabled:shadow-none transition-all duration-200 cursor-pointer disabled:cursor-not-allowed">
                         <i class="fa-solid fa-pen-nib"></i>
@@ -853,36 +864,19 @@
 
         <!-- VISTA 4: FORMULARIO RECEPCIÓN DE COLECTAS -->
         <section id="view-collections-form" class="hidden space-y-5 pb-8">
-            <div class="flex items-center justify-between mb-1">
-                <div>
+            <div class="flex items-center justify-between">
+                <button type="button" onclick="backAction()" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800"><i class="fa-solid fa-arrow-left mr-1"></i> Volver</button>
+                <span data-paso="1" class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold whitespace-nowrap">Paso 1 de 2</span>
+            </div>
+            <div class="mb-1">
                     <h2 class="text-xl font-bold text-white">Recepción de colectas</h2>
                     <p class="text-xs text-neutral-400">Cargá uno o más sellers; el chófer firma una sola planilla</p>
-                </div>
-                <span data-paso="1" class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold whitespace-nowrap">Paso 1 de 2</span>
             </div>
 
             <div id="edit-banner-collections" class="hidden bg-amber-600/15 border border-amber-500/40 text-amber-300 text-xs rounded-xl px-3 py-2 font-semibold"></div>
 
             <form id="collectionsForm" onsubmit="event.preventDefault();" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Fecha y Hora</label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
-                            <i class="fa-solid fa-clock"></i>
-                        </span>
-                        <input type="text" id="colDateTime" readonly class="w-full bg-neutral-900/60 border border-neutral-800 text-neutral-400 rounded-xl py-3 pl-10 pr-4 text-sm font-mono cursor-not-allowed outline-none">
-                    </div>
-                </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Nombre del Controlador *</label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
-                            <i class="fa-solid fa-user-check"></i>
-                        </span>
-                        <input type="text" id="colControllerName" list="operatorsDatalist" required placeholder="Ej. Carlos Mendoza" oninput="validateCollectionsForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
-                    </div>
-                </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Chófer *</label>
@@ -932,6 +926,31 @@
                     <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Observaciones</label>
                     <textarea id="colObservations" rows="3" placeholder="Diferencias, demoras, observaciones generales..." class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl p-3 text-white text-sm placeholder-neutral-600 outline-none transition resize-none"></textarea>
                 </div>
+
+                <details id="collections-form-datos" class="bg-neutral-900 border border-neutral-800 rounded-2xl px-4 py-2.5">
+                    <summary class="text-xs font-semibold text-neutral-400 cursor-pointer"><i class="fa-solid fa-user-check text-red-500 mr-1.5"></i> Datos del control (operador, fecha y hora)</summary>
+                    <div class="space-y-3 pt-3">
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Fecha y Hora</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                            <i class="fa-solid fa-clock"></i>
+                        </span>
+                        <input type="text" id="colDateTime" readonly class="w-full bg-neutral-900/60 border border-neutral-800 text-neutral-400 rounded-xl py-3 pl-10 pr-4 text-sm font-mono cursor-not-allowed outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Nombre del Controlador *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                            <i class="fa-solid fa-user-check"></i>
+                        </span>
+                        <input type="text" id="colControllerName" list="operatorsDatalist" required placeholder="Ej. Carlos Mendoza" oninput="validateCollectionsForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-600 outline-none transition">
+                    </div>
+                </div>
+                    </div>
+                </details>
 
                 <div class="pt-2">
                     <button type="button" id="btnSignCollections" disabled onclick="goToSignature('collections')" class="w-full flex items-center justify-center space-x-2 py-3.5 px-4 bg-red-600 hover:bg-red-700 disabled:bg-neutral-900 disabled:text-neutral-600 text-white font-bold rounded-xl shadow-lg shadow-red-900/30 disabled:shadow-none transition-all duration-200 cursor-pointer disabled:cursor-not-allowed">
@@ -1073,15 +1092,15 @@
     </div></nav>
 
     <!-- LÓGICA JAVASCRIPT -->
-    <script>window.DPD_ESPERADOS = {"nucleo": "8.0", "listados": "7.1", "sesion": "8.0", "borradores": "7.7", "menu": "8.0", "guardia": "8.0", "sync": "8.0", "registros": "7.3", "ingresos": "7.1", "navegacion": "8.0", "firma": "7.3", "pdf": "7.2", "despacho": "7.1", "devoluciones": "7.1", "colectas": "7.2", "compartidos": "7.7", "fotos": "7.5", "meli": "7.9", "motivos": "7.9", "reac": "7.9"};</script>
+    <script>window.DPD_ESPERADOS = {"nucleo": "8.0", "listados": "7.1", "sesion": "8.1", "borradores": "7.7", "menu": "8.1", "guardia": "8.1", "sync": "8.1", "registros": "8.1", "ingresos": "7.1", "navegacion": "8.0", "firma": "7.3", "pdf": "7.2", "despacho": "7.1", "devoluciones": "7.1", "colectas": "7.2", "actividad": "8.1", "compartidos": "7.7", "fotos": "7.5", "meli": "8.1", "motivos": "8.1", "reac": "8.1"};</script>
     <script src="nucleo.js?v=8.0"></script>
     <script src="listados.js?v=7.1"></script>
-    <script src="sesion.js?v=8.0"></script>
+    <script src="sesion.js?v=8.1"></script>
     <script src="borradores.js?v=7.7"></script>
-    <script src="menu.js?v=8.0"></script>
-    <script src="guardia.js?v=8.0"></script>
-    <script src="sync.js?v=8.0"></script>
-    <script src="registros.js?v=7.3"></script>
+    <script src="menu.js?v=8.1"></script>
+    <script src="guardia.js?v=8.1"></script>
+    <script src="sync.js?v=8.1"></script>
+    <script src="registros.js?v=8.1"></script>
     <script src="ingresos.js?v=7.1"></script>
     <script src="navegacion.js?v=8.0"></script>
     <script src="firma.js?v=7.3"></script>
@@ -1089,11 +1108,12 @@
     <script src="despacho.js?v=7.1"></script>
     <script src="devoluciones.js?v=7.1"></script>
     <script src="colectas.js?v=7.2"></script>
+    <script src="actividad.js?v=8.1"></script>
     <script src="compartidos.js?v=7.7"></script>
     <script src="fotos.js?v=7.5"></script>
-    <script src="meli.js?v=7.9"></script>
-    <script src="motivos.js?v=7.9"></script>
-    <script src="reac.js?v=7.9"></script>
+    <script src="meli.js?v=8.1"></script>
+    <script src="motivos.js?v=8.1"></script>
+    <script src="reac.js?v=8.1"></script>
     <script>
         (function () {
             var esp = window.DPD_ESPERADOS || {}, got = window.DPD_FILES || {}, mal = [];

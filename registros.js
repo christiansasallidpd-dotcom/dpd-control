@@ -1,5 +1,5 @@
 /* DPD Argentina · registros.js · registros locales, vista previa de PDF y edición */
-(window.DPD_FILES = window.DPD_FILES || {})['registros'] = '7.3';
+(window.DPD_FILES = window.DPD_FILES || {})['registros'] = '8.1';
 
 // ===== Registros locales (PDF para vista previa y datos para editar) =====
 async function recGet(id) {
@@ -48,7 +48,10 @@ async function commitRecord(flowKey, rowValues, dateTimeStr) {
     const pdfName = rowValues[rowValues.length - 1];
     const idx = bucket[flowKey].findIndex(r => r[r.length - 1] === pdfName);
     if (idx >= 0) bucket[flowKey][idx] = rowValues;
-    else bucket[flowKey].push(rowValues);
+    else {
+        bucket[flowKey].push(rowValues);
+        if (!editCtx && typeof actSumar === 'function') actSumar({ dispatch: 'despacho', returns: 'devoluciones', collections: 'colectas' }[flowKey], 1);
+    }
     persistRecords();
     const extra = flowKey === 'dispatch' ? [String((bucket.sync || {})[pdfName] || '')] : [];   // columna SincronizoCarga
     await syncEnqueue('row:' + cfg.slug + ':' + pdfName,

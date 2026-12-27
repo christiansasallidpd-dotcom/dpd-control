@@ -1,5 +1,5 @@
 /* DPD Argentina · motivos.js · Motivos de retorno: por qué un paquete pasa a devolución al seller (con fotos) */
-(window.DPD_FILES = window.DPD_FILES || {})['motivos'] = '7.9';
+(window.DPD_FILES = window.DPD_FILES || {})['motivos'] = '8.1';
 
 const MOT_MAX_FOTOS = 3;
 const MOT_MAX_FILAS = 150;
@@ -190,6 +190,7 @@ async function motGuardar() {
             await syncEnqueue(`q-${pre()}-foto-motivos-${id}-${i + 1}`, { tipo: 'foto', modulo: 'motivos', depo, id, hora, codigo, n: i + 1, base64: r.fotos[i].base64 });
         }
         motRecordar(motivo);
+        if (typeof actSumar === 'function') actSumar('motivos', 1);
     }
     const n = usadas.length;
     motReset();
