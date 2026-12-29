@@ -1,5 +1,5 @@
 /* DPD Argentina · sync.js · cola de envío a Google (planillas y PDF) */
-(window.DPD_FILES = window.DPD_FILES || {})['sync'] = '8.1';
+(window.DPD_FILES = window.DPD_FILES || {})['sync'] = '8.2';
 
 // ===== Sincronización automática con Google Drive (Apps Script) =====
 const SYNC_URL   = 'https://script.google.com/macros/s/AKfycbxXzIJIz-47bLdPRukZzLK4RSLuSp5JBzi8nShjHr7PHk14kTYZYMR7aFSLKHGj-dzu/exec';
@@ -171,7 +171,7 @@ window.addEventListener('online', () => { flushSyncQueue(); fetchListas(false); 
 window.addEventListener('load', () => flushSyncQueue());
 setInterval(() => flushSyncQueue(), 60000);
 
-const APP_VERSION = 'v8.1 · 27/12/2026';
+const APP_VERSION = 'v8.2 · 28/12/2026';
 let serverVersion = '';
 function renderVersionText() {
     const el = document.getElementById('version-text');

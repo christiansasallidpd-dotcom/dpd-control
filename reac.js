@@ -1,5 +1,5 @@
 /* DPD Argentina · reac.js · Paquetes reacondicionados: por paquete, EAN dañados con cantidad y fotos */
-(window.DPD_FILES = window.DPD_FILES || {})['reac'] = '8.1';
+(window.DPD_FILES = window.DPD_FILES || {})['reac'] = '8.2';
 
 const REAC_MAX_FOTOS = 7;
 const REAC_MAX_PAQUETES = 60;
@@ -62,7 +62,7 @@ function reacPintar(p) {
             <span class="text-[11px] font-bold uppercase tracking-wider text-red-400">Paquete ${n}</span>
             <button type="button" onclick="reacQuitarPaquete('${p.id}')" class="text-neutral-500 hover:text-red-400 text-xs px-2 py-1" title="Quitar este paquete"><i class="fa-solid fa-trash-can"></i></button>
         </div>
-        <input type="text" id="reac-paquete-${p.id}" value="${reacQ(p.paquete)}" maxlength="14" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="N° de paquete DPD (14 dígitos)" oninput="reacSetPaquete('${p.id}',this)" onkeydown="reacTecla(event,'${p.id}','paquete')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
+        <input type="text" id="reac-paquete-${p.id}" value="${reacQ(p.paquete)}" inputmode="text" autocomplete="off" autocapitalize="off" enterkeyhint="next" placeholder="Escaneá o escribí la etiqueta DPD" onkeydown="reacTecla(event,'${p.id}','paquete')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
         <input type="text" id="reac-ref-${p.id}" value="${reacQ(p.ref)}" maxlength="40" autocomplete="off" enterkeyhint="next" placeholder="N° de referencia del cliente" oninput="reacSet('${p.id}','ref',this.value)" onkeydown="reacTecla(event,'${p.id}','ref')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
         <div class="pt-1"><span class="text-[11px] text-neutral-400">Productos dañados (código EAN y cantidad)</span></div>
         <div id="reac-items-${p.id}" class="space-y-1.5"></div>
@@ -71,12 +71,28 @@ function reacPintar(p) {
         <input type="text" id="reac-obs-${p.id}" value="${reacQ(p.obs)}" maxlength="100" autocomplete="off" placeholder="Observaciones (ej. faltan productos)" oninput="reacSet('${p.id}','obs',this.value)" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
         <p class="text-[11px] text-red-400 ${p.error ? '' : 'hidden'}">${escapeHtml(p.error || '')}</p>`;
     p.items.forEach(it => reacItemEl(p, it));
+    const inp = document.getElementById('reac-paquete-' + p.id);
+    if (inp && typeof dpdAtarCampo === 'function') {
+        dpdAtarCampo(inp, {
+            onCodigo: c => reacAceptarCodigo(p.id, c),
+            onEdit: d => { p.paquete = d; reacResumen(); },
+            onError: msg => { p.paquete = ''; p.error = msg; reacPintar(p); const i = document.getElementById('reac-paquete-' + p.id); if (i) i.focus(); reacResumen(); }
+        });
+    }
 }
-function reacSetPaquete(pid, input) {
-    const limpio = input.value.replace(/\D/g, '');
-    if (limpio !== input.value) input.value = limpio;
-    reacSet(pid, 'paquete', limpio);
-    if (reacPaqOk(limpio)) { const r = document.getElementById('reac-ref-' + pid); if (r) r.focus(); }
+// Llega un código válido (escaneado o escrito): se guarda y se avisa si ya estaba cargado en esta carga
+function reacAceptarCodigo(pid, codigo) {
+    const p = reacPaq(pid); if (!p) return;
+    if (reacPaquetes.some(x => x !== p && x.paquete === codigo)) {
+        p.paquete = ''; p.error = 'Este paquete ya está cargado (' + codigo + ').';
+        if (typeof dpdBip === 'function') dpdBip(false);
+        reacPintar(p); const i = document.getElementById('reac-paquete-' + pid); if (i) i.focus(); reacResumen();
+        return;
+    }
+    p.paquete = codigo; p.error = '';
+    if (typeof dpdBip === 'function') dpdBip(true);
+    const r = document.getElementById('reac-ref-' + pid); if (r) r.focus();
+    reacResumen();
 }
 function reacSet(pid, campo, v) {
     const p = reacPaq(pid); if (!p) return;

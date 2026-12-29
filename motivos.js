@@ -1,10 +1,10 @@
-/* DPD Argentina · motivos.js · Motivos de retorno: por qué un paquete pasa a devolución al seller (con fotos) */
-(window.DPD_FILES = window.DPD_FILES || {})['motivos'] = '8.1';
+/* DPD Argentina · motivos.js · Motivos de retorno: paquetes agrupados por motivo (con fotos opcionales) */
+(window.DPD_FILES = window.DPD_FILES || {})['motivos'] = '8.2';
 
 const MOT_MAX_FOTOS = 3;
 const MOT_MAX_FILAS = 150;
 const MOT_RECIENTES_KEY = 'dpd_motivos_recientes_v1';
-let motRows = [];        // { id, codigo, motivo, fotos: [{ base64, url }], error }
+let motGrupos = [];      // [{ id, motivo, filas: [{ id, codigo, fotos: [{base64,url}], error }] }]
 let motSeq = 0;
 let motGuardando = false;
 
@@ -14,6 +14,7 @@ function openMotivosView() {
     navTo('motivos');
 }
 
+const motQ = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 function motRecientes() {
     try { const a = JSON.parse(localStorage.getItem(MOT_RECIENTES_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; } catch (_) { return []; }
 }
@@ -25,176 +26,228 @@ function motRecordar(txt) {
 }
 function motPintarSugerencias() {
     const dl = document.getElementById('mot-motivos-list');
-    if (dl) dl.innerHTML = motRecientes().map(m => `<option value="${escapeHtml(m).replace(/"/g, '&quot;')}"></option>`).join('');
+    if (dl) dl.innerHTML = motRecientes().map(m => `<option value="${motQ(m)}"></option>`).join('');
 }
 
 const motCodigoOk = c => /^\d{14}$/.test(String(c).trim());
-const motCompleta = r => motCodigoOk(r.codigo) && !!r.motivo.trim();
-const motVacia = r => !r.codigo.trim() && !r.motivo.trim() && !r.fotos.length;
-function motHayDatos() { return motRows.some(r => r.codigo.trim() || r.fotos.length || (r.motivo.trim() && motRows.length > 1)); }
+const motVacia = f => !f.codigo.trim() && !f.fotos.length;      // fila sin nada: no frena el guardado ni se envía
+const motLista = () => { const out = []; motGrupos.forEach(g => g.filas.forEach(f => out.push({ g, f }))); return out; };
+const motGrupo = id => motGrupos.find(g => g.id === id) || null;
+const motFila = (gid, fid) => { const g = motGrupo(gid); return g ? (g.filas.find(f => f.id === fid) || null) : null; };
+const motCompleta = (g, f) => motCodigoOk(f.codigo) && !!g.motivo.trim();
+function motHayDatos() { return motLista().some(({ f }) => !motVacia(f)) || motGrupos.some(g => g.motivo.trim() && motGrupos.length > 1); }
 
 function motReset() {
-    motRows.forEach(r => r.fotos.forEach(f => { try { URL.revokeObjectURL(f.url); } catch (_) {} }));
-    motRows = [];
-    const box = document.getElementById('mot-rows');
+    motLista().forEach(({ f }) => f.fotos.forEach(x => { try { URL.revokeObjectURL(x.url); } catch (_) {} }));
+    motGrupos = [];
+    const box = document.getElementById('mot-grupos');
     if (box) box.innerHTML = '';
     motGuardando = false;
 }
-
 function onEnterMotivos() {
     motPintarSugerencias();
-    if (!motRows.length) { motAgregarFila(''); }
+    if (!motGrupos.length) motAgregarGrupo(false);
     motActualizarResumen();
 }
 
-function motAgregarFila(motivo, enfocar) {
-    if (motRows.length >= MOT_MAX_FILAS) { toast(`Máximo ${MOT_MAX_FILAS} paquetes por carga: guardá y seguí con otra.`); return null; }
-    const r = { id: 'r' + (++motSeq), codigo: '', motivo: motivo || '', fotos: [], error: '' };
-    motRows.push(r);
-    const box = document.getElementById('mot-rows');
+// ---------- motivos (grupos) ----------
+function motAgregarGrupo(enfocar) {
+    const g = { id: 'g' + (++motSeq), motivo: '', filas: [] };
+    motGrupos.push(g);
     const el = document.createElement('div');
-    el.id = 'mot-row-' + r.id;
-    box.appendChild(el);
-    motPintarFila(r);
-    if (enfocar) motFoco(r.id, 'codigo');
-    motActualizarResumen();
-    return r;
+    el.id = 'mot-grupo-' + g.id;
+    document.getElementById('mot-grupos').appendChild(el);
+    motPintarGrupo(g);
+    motAgregarFila(g.id, false);
+    if (enfocar) { const i = document.getElementById('mot-motivo-' + g.id); if (i) i.focus(); }
+    return g;
 }
-function motFila(id) { return motRows.find(r => r.id === id) || null; }
-function motFoco(id, campo) {
-    const el = document.getElementById(`mot-${campo}-${id}`);
-    if (el) { try { el.focus(); } catch (_) {} }
-}
-
-function motPintarFila(r) {
-    const el = document.getElementById('mot-row-' + r.id);
-    if (!el) return;
-    const n = motRows.indexOf(r) + 1;
-    const q = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-    const miniaturas = r.fotos.map((f, i) => `<div class="relative"><img src="${f.url}" alt="Foto ${i + 1}" class="w-16 h-16 object-cover rounded-lg border border-neutral-700"><button type="button" onclick="motQuitarFoto('${r.id}',${i})" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] leading-5 text-center"><i class="fa-solid fa-xmark"></i></button></div>`).join('');
-    const botonFoto = r.fotos.length < MOT_MAX_FOTOS
-        ? `<label class="w-16 h-16 flex flex-col items-center justify-center rounded-lg border border-dashed border-neutral-600 text-neutral-300 text-[10px] font-semibold cursor-pointer active:bg-neutral-800"><i class="fa-solid fa-camera text-base mb-0.5"></i>Foto<input type="file" accept="image/*" capture="environment" class="hidden" onchange="motFoto('${r.id}',this)"></label>` : '';
-    el.className = 'bg-neutral-900 border ' + (r.error ? 'border-red-600' : 'border-neutral-800') + ' rounded-2xl p-3 space-y-2';
+function motPintarGrupo(g) {
+    const el = document.getElementById('mot-grupo-' + g.id);
+    const n = motGrupos.indexOf(g) + 1;
+    el.className = 'bg-neutral-900/60 border border-neutral-800 rounded-2xl p-3 space-y-2';
     el.innerHTML = `
-        <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-neutral-400">Paquete ${n}</span>
-            <button type="button" onclick="motQuitarFila('${r.id}')" class="text-neutral-500 hover:text-red-400 text-xs px-2 py-1" title="Quitar este paquete"><i class="fa-solid fa-trash-can"></i></button>
+        <div class="flex items-center gap-2">
+            <span class="shrink-0 text-[11px] font-bold uppercase tracking-wider text-red-400">Motivo ${n}</span>
+            <input type="text" id="mot-motivo-${g.id}" value="${motQ(g.motivo)}" maxlength="80" autocomplete="off" list="mot-motivos-list" enterkeyhint="next" placeholder="Ej. Rotura, faltante, domicilio inexistente" oninput="motSetMotivo('${g.id}',this.value)" onkeydown="motTeclaMotivo(event,'${g.id}')" class="flex-grow min-w-0 bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-lg py-2 px-2.5 text-white text-sm placeholder-neutral-600 outline-none">
+            <button type="button" onclick="motQuitarGrupo('${g.id}')" class="shrink-0 text-neutral-500 hover:text-red-400 text-xs px-2 py-1" title="Quitar este motivo"><i class="fa-solid fa-trash-can"></i></button>
         </div>
-        <input type="text" id="mot-codigo-${r.id}" value="${q(r.codigo)}" maxlength="14" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Código de paquete DPD (14 dígitos)" oninput="motSetCodigo('${r.id}',this)" onchange="motCambio('${r.id}')" onkeydown="motTecla(event,'${r.id}','codigo')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
-        <input type="text" id="mot-motivo-${r.id}" value="${q(r.motivo)}" maxlength="80" autocomplete="off" list="mot-motivos-list" enterkeyhint="next" placeholder="Motivo de devolución (ej. Rotura)" oninput="motSet('${r.id}','motivo',this.value)" onchange="motCambio('${r.id}')" onkeydown="motTecla(event,'${r.id}','motivo')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
-        <div class="flex items-center gap-2 flex-wrap">${miniaturas}${botonFoto}<span class="text-[10px] text-neutral-500">${r.fotos.length ? r.fotos.length + '/' + MOT_MAX_FOTOS + ' fotos' : 'Foto opcional (hasta ' + MOT_MAX_FOTOS + ')'}</span></div>
-        <p class="text-[11px] text-red-400 ${r.error ? '' : 'hidden'}">${escapeHtml(r.error || '')}</p>`;
+        <p id="mot-motivo-err-${g.id}" class="text-[11px] text-red-400 hidden"></p>
+        <div id="mot-filas-${g.id}" class="space-y-2"></div>
+        <button type="button" onclick="motAgregarFila('${g.id}', true)" class="w-full py-2 bg-neutral-900 border border-dashed border-neutral-700 text-neutral-300 text-xs font-semibold rounded-xl active:bg-neutral-800"><i class="fa-solid fa-plus mr-1"></i>Agregar paquete</button>`;
+    g.filas.forEach(f => motAgregarElemento(g, f));
 }
-
-function motSetCodigo(id, input) {
-    const limpio = input.value.replace(/\D/g, '');
-    if (limpio !== input.value) input.value = limpio;      // el código solo lleva números
-    motSet(id, 'codigo', limpio);
-    const r = motFila(id);
-    // con los 14 dígitos completos (lector) se pasa al motivo, o al paquete siguiente si ya hay motivo
-    if (r && motCodigoOk(limpio)) { if (r.motivo.trim()) motCambio(id); else motFoco(id, 'motivo'); }
-}
-function motSet(id, campo, valor) {
-    const r = motFila(id);
-    if (!r) return;
-    r[campo] = valor;
-    if (r.error) { r.error = ''; motPintarFila(r); motFoco(id, campo); }
+function motSetMotivo(gid, v) {
+    const g = motGrupo(gid); if (!g) return;
+    g.motivo = v;
+    const e = document.getElementById('mot-motivo-err-' + gid); if (e) e.classList.add('hidden');
     motActualizarResumen();
 }
-// Al terminar de completar un campo: si es el último paquete y está completo, se abre uno nuevo con el mismo motivo
-function motCambio(id) {
-    const r = motFila(id);
-    if (r && motRows[motRows.length - 1] === r && motCompleta(r)) motAgregarFila(r.motivo.trim());
-}
-function motTecla(e, id, campo) {
+function motTeclaMotivo(e, gid) {
     if (e.key !== 'Enter') return;
     e.preventDefault();
-    const r = motFila(id);
-    if (!r) return;
-    if (campo === 'codigo' && !r.motivo.trim()) { motFoco(id, 'motivo'); return; }
-    if (!motCodigoOk(r.codigo)) { motFoco(id, 'codigo'); return; }
-    const i = motRows.indexOf(r);
-    if (i === motRows.length - 1) { const nueva = motAgregarFila(r.motivo.trim(), true); if (!nueva) return; }
-    else motFoco(motRows[i + 1].id, 'codigo');
+    const g = motGrupo(gid); if (!g || !g.filas.length) return;
+    const i = document.getElementById('mot-codigo-' + g.filas[0].id); if (i) i.focus();
 }
-function motQuitarFila(id) {
-    const r = motFila(id);
-    if (!r) return;
-    if (!motVacia(r) && !confirm('¿Quitar este paquete de la carga?')) return;
-    r.fotos.forEach(f => { try { URL.revokeObjectURL(f.url); } catch (_) {} });
-    motRows.splice(motRows.indexOf(r), 1);
-    const el = document.getElementById('mot-row-' + id);
-    if (el) el.remove();
-    if (!motRows.length) motAgregarFila('');
-    motRows.forEach(motPintarFila);
+function motQuitarGrupo(gid) {
+    const g = motGrupo(gid); if (!g) return;
+    if (g.filas.some(f => !motVacia(f)) && !confirm('¿Quitar este motivo y sus paquetes de la carga?')) return;
+    g.filas.forEach(f => f.fotos.forEach(x => { try { URL.revokeObjectURL(x.url); } catch (_) {} }));
+    motGrupos.splice(motGrupos.indexOf(g), 1);
+    const el = document.getElementById('mot-grupo-' + gid); if (el) el.remove();
+    if (!motGrupos.length) motAgregarGrupo(false);
+    motGrupos.forEach((x, i) => { const t = document.querySelector(`#mot-grupo-${x.id} span`); if (t) t.textContent = 'Motivo ' + (i + 1); });
     motActualizarResumen();
 }
-async function motFoto(id, input) {
-    const r = motFila(id);
+
+// ---------- paquetes ----------
+function motAgregarFila(gid, enfocar) {
+    const g = motGrupo(gid); if (!g) return null;
+    if (motLista().length >= MOT_MAX_FILAS) { toast(`Máximo ${MOT_MAX_FILAS} paquetes por carga: guardá y seguí con otra.`); return null; }
+    const f = { id: 'f' + (++motSeq), codigo: '', fotos: [], error: '' };
+    g.filas.push(f);
+    motAgregarElemento(g, f);
+    if (enfocar) motFoco(f.id);
+    motActualizarResumen();
+    return f;
+}
+function motAgregarElemento(g, f) {
+    const box = document.getElementById('mot-filas-' + g.id);
+    if (!box) return;
+    const el = document.createElement('div');
+    el.id = 'mot-fila-' + f.id;
+    box.appendChild(el);
+    motPintarFila(g, f);
+}
+function motFoco(fid) { const el = document.getElementById('mot-codigo-' + fid); if (el) { try { el.focus(); } catch (_) {} } }
+function motPintarFila(g, f) {
+    const el = document.getElementById('mot-fila-' + f.id);
+    if (!el) return;
+    const n = g.filas.indexOf(f) + 1;
+    const minis = f.fotos.map((x, i) => `<div class="relative"><img src="${x.url}" alt="Foto ${i + 1}" class="w-14 h-14 object-cover rounded-lg border border-neutral-700"><button type="button" onclick="motQuitarFoto('${g.id}','${f.id}',${i})" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-neutral-950 border border-neutral-600 text-neutral-300 text-[10px] flex items-center justify-center" title="Quitar foto"><i class="fa-solid fa-xmark"></i></button></div>`).join('');
+    const botonFoto = f.fotos.length < MOT_MAX_FOTOS
+        ? `<label class="w-14 h-14 flex flex-col items-center justify-center rounded-lg border border-dashed border-neutral-600 text-neutral-300 text-[10px] font-semibold cursor-pointer active:bg-neutral-800"><i class="fa-solid fa-camera text-base mb-0.5"></i>Foto<input type="file" accept="image/*" capture="environment" class="hidden" onchange="motFoto('${g.id}','${f.id}',this)"></label>`
+        : '';
+    el.className = 'bg-neutral-900 border ' + (f.error ? 'border-red-600' : 'border-neutral-800') + ' rounded-xl p-2.5 space-y-1.5';
+    el.innerHTML = `
+        <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Paquete ${n}</span>
+            <button type="button" onclick="motQuitarFila('${g.id}','${f.id}')" class="text-neutral-600 hover:text-red-400 text-[11px] px-1.5" title="Quitar paquete"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <input type="text" id="mot-codigo-${f.id}" value="${motQ(f.codigo)}" inputmode="text" autocomplete="off" autocapitalize="off" enterkeyhint="next" placeholder="Escaneá o escribí la etiqueta DPD" onkeydown="motTeclaCodigo(event,'${g.id}','${f.id}')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-lg py-2 px-2.5 text-white text-sm tracking-wide placeholder-neutral-600 outline-none">
+        <div class="flex items-center gap-2 flex-wrap">${minis}${botonFoto}<span class="text-[10px] text-neutral-500">${f.fotos.length ? f.fotos.length + '/' + MOT_MAX_FOTOS + ' fotos' : 'Foto opcional (hasta ' + MOT_MAX_FOTOS + ')'}</span></div>
+        <p class="text-[11px] text-red-400 ${f.error ? '' : 'hidden'}">${escapeHtml(f.error || '')}</p>`;
+    const inp = document.getElementById('mot-codigo-' + f.id);
+    if (inp && typeof dpdAtarCampo === 'function') {
+        dpdAtarCampo(inp, {
+            onCodigo: c => motAceptarCodigo(g.id, f.id, c),
+            onEdit: d => { f.codigo = d; motActualizarResumen(); },
+            onError: msg => { f.codigo = ''; f.error = msg; motPintarFila(g, f); motFoco(f.id); motActualizarResumen(); }
+        });
+    }
+}
+
+// Llega un código válido (escaneado o escrito): se guarda, se avisa si ya estaba y se abre el paquete siguiente
+function motAceptarCodigo(gid, fid, codigo) {
+    const g = motGrupo(gid), f = motFila(gid, fid); if (!g || !f) return;
+    if (motLista().some(x => x.f !== f && x.f.codigo === codigo)) {
+        f.codigo = ''; f.error = 'Este paquete ya está cargado (' + codigo + ').';
+        if (typeof dpdBip === 'function') dpdBip(false);
+        motPintarFila(g, f); motFoco(f.id); motActualizarResumen();
+        return;
+    }
+    f.codigo = codigo; f.error = '';
+    if (typeof dpdBip === 'function') dpdBip(true);
+    const sig = g.filas[g.filas.length - 1] === f ? motAgregarFila(gid, false) : g.filas[g.filas.indexOf(f) + 1];
+    motPintarFila(g, f);
+    if (sig && !sig.codigo) motFoco(sig.id);
+    motActualizarResumen();
+}
+function motTeclaCodigo(e, gid, fid) {
+    if (e.key !== 'Enter') return;
+    const f = motFila(gid, fid), g = motGrupo(gid); if (!f || !g) return;
+    if (!/^[\d\s]*$/.test(e.target.value)) return;           // lectura del escáner: la procesa el motor
+    e.preventDefault();
+    if (motCodigoOk(f.codigo)) { const i = g.filas.indexOf(f); if (i < g.filas.length - 1) motFoco(g.filas[i + 1].id); }
+}
+function motQuitarFila(gid, fid) {
+    const g = motGrupo(gid), f = motFila(gid, fid); if (!g || !f) return;
+    if (!motVacia(f) && !confirm('¿Quitar este paquete de la carga?')) return;
+    f.fotos.forEach(x => { try { URL.revokeObjectURL(x.url); } catch (_) {} });
+    g.filas.splice(g.filas.indexOf(f), 1);
+    const el = document.getElementById('mot-fila-' + fid); if (el) el.remove();
+    if (!g.filas.length) motAgregarFila(gid, false);
+    g.filas.forEach(x => motPintarFila(g, x));
+    motActualizarResumen();
+}
+async function motFoto(gid, fid, input) {
+    const g = motGrupo(gid), f = motFila(gid, fid);
     const file = input.files && input.files[0];
     input.value = '';
-    if (!r || !file) return;
-    if (r.fotos.length >= MOT_MAX_FOTOS) return;
-    try {
-        const f = await fotoComprimir(file);
-        r.fotos.push(f);
-        r.error = '';
-    } catch (_) {
-        r.error = 'No se pudo leer la foto. Probá sacarla de nuevo.';
-    }
-    motPintarFila(r);
+    if (!g || !f || !file || f.fotos.length >= MOT_MAX_FOTOS) return;
+    try { f.fotos.push(await fotoComprimir(file)); f.error = ''; }
+    catch (_) { f.error = 'No se pudo leer la foto. Probá sacarla de nuevo.'; }
+    motPintarFila(g, f);
+    motActualizarResumen();
 }
-function motQuitarFoto(id, i) {
-    const r = motFila(id);
-    if (!r || !r.fotos[i]) return;
-    try { URL.revokeObjectURL(r.fotos[i].url); } catch (_) {}
-    r.fotos.splice(i, 1);
-    motPintarFila(r);
+function motQuitarFoto(gid, fid, i) {
+    const g = motGrupo(gid), f = motFila(gid, fid);
+    if (!g || !f || !f.fotos[i]) return;
+    try { URL.revokeObjectURL(f.fotos[i].url); } catch (_) {}
+    f.fotos.splice(i, 1);
+    motPintarFila(g, f);
+    motActualizarResumen();
 }
 
 function motActualizarResumen() {
-    const listos = motRows.filter(motCompleta).length;
+    const usados = motLista().filter(({ f }) => !motVacia(f)).length;
+    const listos = motLista().filter(({ g, f }) => !motVacia(f) && motCompleta(g, f)).length;
     const el = document.getElementById('mot-resumen');
-    if (el) el.textContent = listos ? `${listos} ${listos === 1 ? 'paquete listo' : 'paquetes listos'}` : 'Sin paquetes cargados';
+    if (el) el.textContent = usados ? `${listos} de ${usados} ${usados === 1 ? 'paquete listo' : 'paquetes listos'}` : 'Sin paquetes cargados';
     const b = document.getElementById('mot-guardar');
-    if (b) { b.disabled = !listos || motGuardando; b.classList.toggle('opacity-50', !listos || motGuardando); }
+    if (b) { const off = !usados || motGuardando; b.disabled = off; b.classList.toggle('opacity-50', off); }
 }
 
+// ---------- guardar ----------
 async function motGuardar() {
     if (motGuardando) return;
-    const usadas = motRows.filter(r => !motVacia(r));
+    const usadas = motLista().filter(({ f }) => !motVacia(f));      // las filas vacías (incluida la última) se ignoran
     if (!usadas.length) return;
     const vistos = {};
-    let hayError = false;
-    usadas.forEach(r => {
-        r.error = '';
-        if (!r.codigo.trim()) r.error = 'Falta el código del paquete.';
-        else if (!motCodigoOk(r.codigo)) r.error = 'El código de paquete DPD debe tener 14 números' + ` (tiene ${r.codigo.trim().length}).`;
-        else if (!r.motivo.trim()) r.error = 'Falta el motivo de devolución.';
-        else if (vistos[r.codigo.trim().toLowerCase()]) r.error = 'Este código está repetido en la carga.';
-        vistos[r.codigo.trim().toLowerCase()] = true;
-        if (r.error) hayError = true;
+    let primero = null;
+    motGrupos.forEach(g => { const e = document.getElementById('mot-motivo-err-' + g.id); if (e) e.classList.add('hidden'); });
+    usadas.forEach(({ g, f }) => {
+        f.error = '';
+        if (!g.motivo.trim()) {
+            const e = document.getElementById('mot-motivo-err-' + g.id);
+            if (e) { e.textContent = 'Falta el motivo de estos paquetes.'; e.classList.remove('hidden'); if (!primero) primero = document.getElementById('mot-motivo-' + g.id); }
+        }
+        if (!f.codigo.trim()) f.error = 'Falta el código del paquete.';
+        else if (!motCodigoOk(f.codigo)) f.error = 'La etiqueta DPD debe tener 14 números' + ` (tiene ${f.codigo.trim().length}).`;
+        else if (vistos[f.codigo.trim()]) f.error = 'Este código está repetido en la carga.';
+        vistos[f.codigo.trim()] = true;
+        if (f.error && !primero) primero = document.getElementById('mot-fila-' + f.id);
     });
-    motRows.forEach(motPintarFila);
-    if (hayError) { const e = document.querySelector('#mot-rows .border-red-600'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'center' }); return; }
+    motLista().forEach(({ g, f }) => motPintarFila(g, f));
+    if (primero) { if (primero.scrollIntoView) primero.scrollIntoView({ block: 'center' }); return; }
     motGuardando = true; motActualizarResumen();
     const depo = selectedDepot;
     let ts = Date.now();
-    for (const r of usadas) {
+    const pre = () => String(++ts).padStart(13, '0');
+    for (const { g, f } of usadas) {
         const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         const hora = getFormattedNow();
-        const codigo = r.codigo.trim(), motivo = r.motivo.replace(/\s+/g, ' ').trim();
-        const pre = n => String(++ts).padStart(13, '0');
-        await syncEnqueue(`q-${pre()}-reg-motivos-${id}`, { tipo: 'reg', modulo: 'motivos', depo, id, hora, codigo, motivo, fotos: r.fotos.length });
-        for (let i = 0; i < r.fotos.length; i++) {
-            await syncEnqueue(`q-${pre()}-foto-motivos-${id}-${i + 1}`, { tipo: 'foto', modulo: 'motivos', depo, id, hora, codigo, n: i + 1, base64: r.fotos[i].base64 });
+        const codigo = f.codigo.trim(), motivo = g.motivo.replace(/\s+/g, ' ').trim();
+        await syncEnqueue(`q-${pre()}-reg-motivos-${id}`, { tipo: 'reg', modulo: 'motivos', depo, id, hora, codigo, motivo, fotos: f.fotos.length });
+        for (let i = 0; i < f.fotos.length; i++) {
+            await syncEnqueue(`q-${pre()}-foto-motivos-${id}-${i + 1}`, { tipo: 'foto', modulo: 'motivos', depo, id, hora, codigo, n: i + 1, base64: f.fotos[i].base64 });
         }
         motRecordar(motivo);
         if (typeof actSumar === 'function') actSumar('motivos', 1);
     }
     const n = usadas.length;
     motReset();
-    motAgregarFila('');
+    motAgregarGrupo(false);
     motPintarSugerencias();
     motActualizarResumen();
     toast(`${n} ${n === 1 ? 'paquete guardado' : 'paquetes guardados'}. Se envían solos (las fotos pueden tardar con poca señal).`);

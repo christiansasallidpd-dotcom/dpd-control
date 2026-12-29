@@ -1,8 +1,8 @@
 /* DPD Argentina · guardia.js · módulo Guardia: citados del día, ingresos y egresos de choferes */
-(window.DPD_FILES = window.DPD_FILES || {})['guardia'] = '8.1';
+(window.DPD_FILES = window.DPD_FILES || {})['guardia'] = '8.2';
 
 const GUA_CACHE_KEY = 'dpd_guardia_cache_v1';
-let gua = { depo: '', fecha: '', lista: [], agregados: [], visitas: [], listaVieja: false, listaDesde: '', cargado: false, cargando: false, error: '', filtro: 'todos' };
+let gua = { depo: '', fecha: '', lista: [], citados: [], agregados: [], visitas: [], listaVieja: false, listaDesde: '', cargado: false, cargando: false, error: '', filtro: 'todos' };
 let guaPend = [];            // operaciones de Guardia que todavía están en la cola de envío
 let guaTimer = null, guaUndoTimer = null, guaBloqueo = {}, guaTsUlt = 0;
 let guaModal = { k: '', vid: '' };
@@ -26,15 +26,15 @@ function guaCargarCache() {
         const c = JSON.parse(localStorage.getItem(GUA_CACHE_KEY) || 'null');
         if (c && c.depo === selectedDepot && c.fecha === getTodayKey()) { Object.assign(gua, c, { cargando: false, error: '', cargado: true }); return; }
     } catch (_) {}
-    gua = Object.assign(gua, { depo: selectedDepot, fecha: getTodayKey(), lista: [], agregados: [], visitas: [], listaVieja: false, listaDesde: '', cargado: false, error: '' });
+    gua = Object.assign(gua, { depo: selectedDepot, fecha: getTodayKey(), lista: [], citados: [], agregados: [], visitas: [], listaVieja: false, listaDesde: '', cargado: false, error: '' });
 }
 function guaGuardarCache() {
     try {
-        localStorage.setItem(GUA_CACHE_KEY, JSON.stringify({ depo: gua.depo, fecha: gua.fecha, lista: gua.lista, agregados: gua.agregados, visitas: gua.visitas, listaVieja: gua.listaVieja, listaDesde: gua.listaDesde }));
+        localStorage.setItem(GUA_CACHE_KEY, JSON.stringify({ depo: gua.depo, fecha: gua.fecha, lista: gua.lista, citados: gua.citados, agregados: gua.agregados, visitas: gua.visitas, listaVieja: gua.listaVieja, listaDesde: gua.listaDesde }));
     } catch (_) {}
 }
 function clearGuardiaState() {
-    gua = { depo: '', fecha: '', lista: [], agregados: [], visitas: [], listaVieja: false, listaDesde: '', cargado: false, cargando: false, error: '', filtro: 'todos' };
+    gua = { depo: '', fecha: '', lista: [], citados: [], agregados: [], visitas: [], listaVieja: false, listaDesde: '', cargado: false, cargando: false, error: '', filtro: 'todos' };
     guaPend = [];
     try { localStorage.removeItem(GUA_CACHE_KEY); } catch (_) {}
 }
@@ -50,7 +50,7 @@ async function guaFetch() {
         gua.error = j.error === 'red' ? 'sin-red' : (j.error === 'sesion' ? '' : remoteErrorText(j.error));
         return false;
     }
-    gua = Object.assign(gua, { depo, fecha, lista: j.lista || [], agregados: j.agregados || [], visitas: j.visitas || [], listaVieja: !!j.listaVieja, listaDesde: j.listaDesde || '', cargado: true, error: '' });
+    gua = Object.assign(gua, { depo, fecha, lista: j.lista || [], citados: j.citados || [], agregados: j.agregados || [], visitas: j.visitas || [], listaVieja: !!j.listaVieja, listaDesde: j.listaDesde || '', cargado: true, error: '' });
     if (j.version) { serverVersion = j.version; renderVersionText(); }
     guaGuardarCache();
     return true;
@@ -109,7 +109,7 @@ function guaEfectivo() {
             if (vis.some(v => v.id === p.id)) return;
             const fecha = String(p.hora).slice(0, 10), k = guaNorm(p.chofer);
             const n = vis.filter(v => guaNorm(v.chofer) === k && v.fecha === fecha).length;
-            vis.push({ id: p.id, fecha, chofer: p.chofer, origen: p.origen || 'Citado', visita: n + 1, ingreso: p.hora, egreso: '', dock: p.dock || '', dev: p.dev || '', ret: p.ret || '', col: p.col || '', paq: '', patente: p.patente || '', transporte: p.transporte || '', tipoVeh: p.tipoVeh || '', obs: p.obs || '', estado: 'En playa', pendiente: true });
+            vis.push({ id: p.id, fecha, chofer: p.chofer, origen: p.origen || 'Citado', visita: n + 1, ingreso: p.hora, egreso: '', dock: p.dock || '', dev: p.dev || '', ret: p.ret || '', col: p.col || '', paq: '', patente: p.patente || '', transporte: p.transporte || '', tipoVeh: p.tipoVeh || '', obs: p.obs || '', hCit: p.hCit || '', estado: 'En playa', pendiente: true });
             return;
         }
         const i = vis.findIndex(v => v.id === p.id);
@@ -118,7 +118,7 @@ function guaEfectivo() {
         v.pendiente = true;
         if (p.op === 'anular') vis.splice(i, 1);
         else if (p.op === 'reabrir') { v.estado = 'En playa'; v.egreso = ''; }
-        else if (p.op === 'egreso') { v.estado = 'Salió'; v.egreso = p.hora < v.ingreso ? v.ingreso : p.hora; if (p.dock !== undefined) v.dock = p.dock; if (p.paq !== undefined) v.paq = p.paq; }
+        else if (p.op === 'egreso') { v.estado = 'Salió'; v.egreso = p.hora < v.ingreso ? v.ingreso : p.hora; if (p.dock !== undefined) v.dock = p.dock; if (p.paq !== undefined) v.paq = p.paq; if (p.obs) v.obs = p.obs; }
         else if (p.op === 'datos') ['dock', 'dev', 'ret', 'col', 'paq', 'patente', 'transporte', 'tipoVeh', 'obs'].forEach(c => { if (p[c] !== undefined) v[c] = p[c]; });
     });
     return { vis, agr };
@@ -133,8 +133,14 @@ function guaFilas() {
         if (!r) { r = { k, nombre: String(nombre).trim(), origen, visitas: [], datos: {} }; mapa.set(k, r); }
         return r;
     };
-    gua.lista.forEach(n => { if (guaNorm(n)) get(n, 'Citado'); });
-    agr.forEach(a => { if (!guaNorm(a.chofer)) return; const r = get(a.chofer, 'Manual'); r.datos = { patente: a.patente || '', transporte: a.transporte || '', tipoVeh: a.tipoVeh || '' }; });
+    const cit = new Map();
+    (gua.citados || []).forEach(c => { if (guaNorm(c.chofer) && !cit.has(guaNorm(c.chofer))) cit.set(guaNorm(c.chofer), c); });
+    gua.lista.forEach(n => {
+        if (!guaNorm(n)) return;
+        const r = get(n, 'Citado'), c = cit.get(guaNorm(n));
+        if (c) r.datos = { patente: c.patente || '', transporte: c.transporte || '', tipoVeh: c.tipoVeh || '', hCit: c.hora || '' };
+    });
+    agr.forEach(a => { if (!guaNorm(a.chofer)) return; const r = get(a.chofer, 'Manual'); r.datos = { patente: a.patente || '', transporte: a.transporte || '', tipoVeh: a.tipoVeh || '', hCit: '' }; });
     vis.forEach(v => { if (guaNorm(v.chofer)) get(v.chofer, v.origen === 'Manual' ? 'Manual' : 'Citado').visitas.push(v); });
     const filas = Array.from(mapa.values());
     filas.forEach(r => {
@@ -152,8 +158,8 @@ function guaSubtexto(r) {
     const sync = u && u.pendiente ? ' · ⟳' : '';
     if (r.estado === 'pend') {
         const d = r.datos || {};
-        const extra = [d.patente, d.transporte].filter(Boolean).join(' · ');
-        return (r.origen === 'Manual' ? 'Agregado a mano' : 'Citado') + (extra ? ' · ' + extra : '');
+        const extra = [d.transporte, d.patente].filter(Boolean).join(' · ');
+        return (r.origen === 'Manual' ? 'Agregado a mano' : (d.hCit ? 'Citado ' + d.hCit : 'Citado')) + (extra ? ' · ' + extra : '');
     }
     if (r.estado === 'playa') {
         return `En playa desde ${u.fecha !== gua.fecha ? 'ayer ' : ''}${guaHM(u.ingreso)}` + (u.dock ? ` · Dock ${u.dock}` : '') + (n > 1 ? ` · visita ${u.visita || n}` : '') + sync;
@@ -186,7 +192,7 @@ function guaRender() {
 
     // lista filtrada y agrupada
     const q = guaNorm(document.getElementById('gua-search').value);
-    let vis = filas.filter(r => (gua.filtro === 'todos' || r.estado === gua.filtro) && (!q || r.k.includes(q)));
+    let vis = filas.filter(r => (gua.filtro === 'todos' || r.estado === gua.filtro) && (!q || r.k.includes(q) || guaNorm((r.datos && r.datos.patente) || (r.ult && r.ult.patente) || '').includes(q) || guaNorm((r.datos && r.datos.transporte) || (r.ult && r.ult.transporte) || '').includes(q)));
     const orden = { playa: 0, pend: 1, salio: 2 };
     vis.sort((a, b) => (orden[a.estado] - orden[b.estado]) || (a.estado === 'playa' ? String(a.ult.ingreso).localeCompare(String(b.ult.ingreso)) : a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' })));
     if (!vis.length) {
@@ -222,23 +228,75 @@ async function guaEnviar(op, id, chofer, extra) {
 function guaFila(kEnc) { const k = decodeURIComponent(kEnc); return guaFilas().find(r => r.k === k) || null; }
 function guaDatosBase(r) {
     const u = r.ult || {}, d = r.datos || {};
-    return { patente: u.patente || d.patente || '', transporte: u.transporte || d.transporte || '', tipoVeh: u.tipoVeh || d.tipoVeh || '' };
+    return { patente: d.patente || u.patente || '', transporte: d.transporte || u.transporte || '', tipoVeh: d.tipoVeh || u.tipoVeh || '', hCit: d.hCit || u.hCit || '' };
 }
 
-async function guaToque(kEnc) {
+// Ingreso / Egreso: siempre se abre un formulario corto con los datos que la guardia tiene que registrar
+function guaToque(kEnc) {
     const r = guaFila(kEnc);
     if (!r || guaBloqueo[r.k]) return;
     guaBloqueo[r.k] = true;
     setTimeout(() => { delete guaBloqueo[r.k]; }, 700);
-    const hora = getFormattedNow();
-    if (r.estado === 'playa') {
-        await guaEnviar('egreso', r.ult.id, r.nombre, { hora });
-        guaMostrarUndo(`Egreso ${guaHM(hora)} · ${r.nombre}`, 'reabrir', r.ult.id, r.nombre, r.k);
-    } else {
-        const id = guaNuevoId();
-        await guaEnviar('ingreso', id, r.nombre, Object.assign({ hora, origen: r.origen === 'Manual' ? 'Manual' : 'Citado' }, guaDatosBase(r)));
-        guaMostrarUndo(`Ingreso ${guaHM(hora)} · ${r.nombre}`, 'anular', id, r.nombre, r.k);
-    }
+    if (r.estado === 'playa') guaAbrirEgreso(r); else guaAbrirIngreso(r);
+}
+
+const GUA_NUM = /^\d{1,5}$/;
+const guaVal = id => document.getElementById(id).value.replace(/\s+/g, ' ').trim();
+
+// ----- ingreso: colectas, retiros, devoluciones u observación (al menos uno; 0 vale) -----
+let guaIng = null;   // { k, nombre, origen, hora, hCit }
+function guaAbrirIngreso(r, extraDatos) {
+    const base = Object.assign(guaDatosBase(r), extraDatos || {});
+    guaIng = { k: r.k, nombre: r.nombre, origen: r.origen === 'Manual' ? 'Manual' : 'Citado', hora: getFormattedNow(), hCit: base.hCit || '' };
+    document.getElementById('gi-titulo').textContent = r.nombre;
+    document.getElementById('gi-sub').textContent = `Ingreso ${guaHM(guaIng.hora)}` + (guaIng.hCit ? ` · citado ${guaIng.hCit}` : '');
+    ['gi-dev', 'gi-ret', 'gi-col', 'gi-obs'].forEach(id => { document.getElementById(id).value = (extraDatos && extraDatos.obs && id === 'gi-obs') ? extraDatos.obs : ''; });
+    document.getElementById('gi-transporte').value = base.transporte || '';
+    document.getElementById('gi-patente').value = base.patente || '';
+    document.getElementById('gi-tipo').value = base.tipoVeh || '';
+    document.getElementById('gi-msg').textContent = '';
+    document.getElementById('gua-ingreso-modal').classList.remove('hidden');
+    setTimeout(() => { try { document.getElementById('gi-dev').focus(); } catch (_) {} }, 50);
+}
+function guaCerrarIngreso() { document.getElementById('gua-ingreso-modal').classList.add('hidden'); guaIng = null; }
+async function guaConfirmarIngreso() {
+    if (!guaIng) return;
+    const dev = guaVal('gi-dev'), ret = guaVal('gi-ret'), col = guaVal('gi-col'), obs = guaVal('gi-obs');
+    const msg = t => { document.getElementById('gi-msg').textContent = t; };
+    for (const v of [dev, ret, col]) if (v !== '' && !GUA_NUM.test(v)) { msg('Colectas, retiros y devoluciones llevan solo números (0 si no trae).'); return; }
+    if (dev === '' && ret === '' && col === '' && obs === '') { msg('Completá colectas, retiros o devoluciones (poné 0 si no trae), o escribí una observación.'); return; }
+    const c = guaIng;
+    const datos = { patente: guaVal('gi-patente').replace(/\s+/g, '').toUpperCase(), transporte: guaVal('gi-transporte'), tipoVeh: guaVal('gi-tipo') };
+    guaCerrarIngreso();
+    const id = guaNuevoId();
+    await guaEnviar('ingreso', id, c.nombre, Object.assign({ hora: c.hora, origen: c.origen, hCit: c.hCit, dev, ret, col, obs }, datos));
+    guaMostrarUndo(`Ingreso ${guaHM(c.hora)} · ${c.nombre}`, 'anular', id, c.nombre, c.k);
+}
+
+// ----- egreso: dock y paquetes cargados (obligatorios) -----
+let guaEgr = null;   // { k, nombre, id, hora }
+function guaAbrirEgreso(r) {
+    guaEgr = { k: r.k, nombre: r.nombre, id: r.ult.id, hora: getFormattedNow() };
+    document.getElementById('ge-titulo').textContent = r.nombre;
+    document.getElementById('ge-sub').textContent = `Egreso ${guaHM(guaEgr.hora)} · entró ${guaHM(r.ult.ingreso)}`;
+    document.getElementById('ge-dock').value = r.ult.dock || '';
+    document.getElementById('ge-paq').value = r.ult.paq || '';
+    document.getElementById('ge-obs').value = '';
+    document.getElementById('ge-msg').textContent = '';
+    document.getElementById('gua-egreso-modal').classList.remove('hidden');
+    setTimeout(() => { try { document.getElementById(r.ult.dock ? 'ge-paq' : 'ge-dock').focus(); } catch (_) {} }, 50);
+}
+function guaCerrarEgreso() { document.getElementById('gua-egreso-modal').classList.add('hidden'); guaEgr = null; }
+async function guaConfirmarEgreso() {
+    if (!guaEgr) return;
+    const dock = guaVal('ge-dock'), paq = guaVal('ge-paq'), obs = guaVal('ge-obs');
+    const msg = t => { document.getElementById('ge-msg').textContent = t; };
+    if (!dock) { msg('Indicá el dock donde cargó.'); return; }
+    if (!GUA_NUM.test(paq)) { msg('Indicá cuántos paquetes se cargó (solo números, 0 si no cargó).'); return; }
+    const c = guaEgr;
+    guaCerrarEgreso();
+    await guaEnviar('egreso', c.id, c.nombre, { hora: c.hora, dock, paq, obs });
+    guaMostrarUndo(`Egreso ${guaHM(c.hora)} · ${c.nombre}`, 'reabrir', c.id, c.nombre, c.k);
 }
 
 function guaMostrarUndo(texto, opDeshacer, id, nombre, k) {
@@ -357,13 +415,12 @@ async function guaAgregar() {
     const hora = getFormattedNow();
     guaCerrarAgregar();
     await guaEnviar('agregar', guaNuevoId(), nombre, Object.assign({ fecha: getTodayKey() }, datos));
+    document.getElementById('gua-search').value = '';
+    guaRender();
     if (ingreso) {
-        const id = guaNuevoId();
-        await guaEnviar('ingreso', id, nombre, Object.assign({ hora, origen: 'Manual' }, datos));
-        guaMostrarUndo(`Ingreso ${guaHM(hora)} · ${nombre}`, 'anular', id, nombre, k);
+        const fila = guaFilas().find(x => x.k === k);
+        if (fila) guaAbrirIngreso(fila, { obs: datos.obs });
     } else {
         toast('Chofer agregado a la lista de hoy');
     }
-    document.getElementById('gua-search').value = '';
-    guaRender();
 }

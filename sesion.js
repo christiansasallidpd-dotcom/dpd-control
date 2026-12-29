@@ -1,5 +1,5 @@
 /* DPD Argentina · sesion.js · ingreso con operador y clave, sesión, permisos y depósito */
-(window.DPD_FILES = window.DPD_FILES || {})['sesion'] = '8.1';
+(window.DPD_FILES = window.DPD_FILES || {})['sesion'] = '8.2';
 
 // ===== Acceso: operador y clave; el Tipo define depósito y permisos =====
 const SESSION_KEY = 'dpd_session_v3';
@@ -31,11 +31,15 @@ function loadSession() {
         const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
         if (s && s.sesion && s.operador && s.vence && Array.isArray(s.depositos) && s.depositos.length && Array.isArray(s.permisos)) session = s;
     } catch (_) {}
-    try {
-        const o = JSON.parse(localStorage.getItem(LOGIN_OPS_KEY) || 'null');
-        if (Array.isArray(o)) loginOpsList = o;
-    } catch (_) {}
-    if (session) { enforceDepot(); setActiveOperator(session.operador); }
+    if (session) {
+        try {
+            const o = JSON.parse(localStorage.getItem(LOGIN_OPS_KEY) || 'null');
+            if (Array.isArray(o)) loginOpsList = o;
+        } catch (_) {}
+        enforceDepot(); setActiveOperator(session.operador);
+    } else {
+        try { localStorage.removeItem(LOGIN_OPS_KEY); } catch (_) {}   // sin sesión no queda ningún nombre guardado
+    }
     syncOperatorSuggestions();
 }
 
@@ -155,35 +159,34 @@ function prepareLoginScreen() {
     if (eye) eye.className = 'fa-solid fa-eye';
     setLoginMsg('');
     setLoginBusy(false);
-    fillLoginDatalist();
     loadLoginOperators();
 }
 
-function fillLoginDatalist() {
-    const dl = document.getElementById('loginOperatorsDatalist');
-    if (dl) dl.innerHTML = loginOpsList.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
-}
-
+// La pantalla de ingreso no muestra ni pide nombres: solo averigua la versión del servidor.
+// La lista de operadores (sugerencias del campo "controlador" de los formularios) se trae recién con la sesión iniciada.
 async function loadLoginOperators() {
     const st = document.getElementById('login-ops-status');
+    if (st) st.textContent = '';
     if (!navigator.onLine) {
         if (st) st.textContent = 'Sin conexión: se necesita señal para ingresar.';
         return;
     }
-    if (st) st.textContent = 'Cargando operadores...';
     try {
-        const r = await fetch(`${SYNC_URL}?accion=operadores&token=${encodeURIComponent(SYNC_TOKEN)}`);
+        const r = await fetch(`${SYNC_URL}?accion=version&token=${encodeURIComponent(SYNC_TOKEN)}`);
         const j = await r.json();
         if (j && j.version) { serverVersion = String(j.version); renderVersionText(); }
-        if (!j || !j.ok) throw new Error((j && j.error) || 'respuesta inválida');
+    } catch (_) {}
+}
+async function loadOperadoresSesion() {
+    if (!session || !navigator.onLine) return;
+    try {
+        const r = await fetch(`${SYNC_URL}?accion=operadores&token=${encodeURIComponent(SYNC_TOKEN)}&sesion=${encodeURIComponent(session.sesion)}`);
+        const j = await r.json();
+        if (!j || !j.ok) return;
         loginOpsList = Array.isArray(j.operadores) ? j.operadores : [];
         try { localStorage.setItem(LOGIN_OPS_KEY, JSON.stringify(loginOpsList)); } catch (_) {}
-        fillLoginDatalist();
         syncOperatorSuggestions();
-        if (st) st.textContent = '';
-    } catch (_) {
-        if (st) st.textContent = 'No se pudo cargar la lista de operadores. Igual podés escribir tu nombre.';
-    }
+    } catch (_) {}
 }
 
 function setLoginMsg(text) {
@@ -258,6 +261,7 @@ async function doLogin() {
         enforceDepot();
         setActiveOperator(session.operador);
         syncOperatorSuggestions();
+        loadOperadoresSesion();
         renderDepotUI();
         navTo('menu');
         flushSyncQueue(true);
@@ -312,7 +316,9 @@ async function logout() {
     try {
         localStorage.removeItem(SESSION_KEY);
         localStorage.removeItem(OPERATOR_STORAGE_KEY);
+        localStorage.removeItem(LOGIN_OPS_KEY);
     } catch (_) {}
+    loginOpsList = [];
     activeOperator = '';
     if (!editCtx) {
         CONTROLLER_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
