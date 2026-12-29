@@ -1,5 +1,5 @@
 /* DPD Argentina · nucleo.js · estado general, configuración de módulos, arranque */
-(window.DPD_FILES = window.DPD_FILES || {})['nucleo'] = '8.0';
+(window.DPD_FILES = window.DPD_FILES || {})['nucleo'] = '8.2';
 
 const RECORDS_STORAGE_KEY = 'dpd_argentina_csv_rows_by_day_v1';
 const DEPOT_STORAGE_KEY = 'dpd_argentina_selected_depot_v1';
@@ -27,12 +27,12 @@ const MODULE_CONFIG = {
     dispatch: {
         slug: 'control_de_despacho',
         label: 'Control de despacho',
-        headers: ['FechaHora', 'Depo', 'Controlador', 'Chofer', 'DNI', 'Tour', 'Dock', 'Paradas', 'Paquetes', 'Observaciones', 'ArchivoPDF', 'SincronizoCarga']
+        headers: ['FechaHora', 'Depo', 'Controlador', 'Chofer', 'DNI', 'Tour', 'Dock', 'Paradas', 'Paquetes', 'Observaciones', 'ArchivoPDF', 'SincronizoCarga', 'Modo', 'CodigosPaquetes']
     },
     returns: {
         slug: 'recepcion_de_devoluciones',
         label: 'Recepción de devoluciones',
-        headers: ['FechaHora', 'Depo', 'Controlador', 'Chofer', 'Tour', 'Paquetes', 'Retiros', 'Observaciones', 'ArchivoPDF']
+        headers: ['FechaHora', 'Depo', 'Controlador', 'Chofer', 'Tour', 'Paquetes', 'Retiros', 'Observaciones', 'ArchivoPDF', 'Modo', 'CodigosPaquetes']
     },
     collections: {
         slug: 'recepcion_de_colectas',

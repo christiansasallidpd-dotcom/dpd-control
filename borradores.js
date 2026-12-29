@@ -1,5 +1,5 @@
 /* DPD Argentina · borradores.js · controles en espera, botón atrás, pregunta de sincronización de carga */
-(window.DPD_FILES = window.DPD_FILES || {})['borradores'] = '7.7';
+(window.DPD_FILES = window.DPD_FILES || {})['borradores'] = '8.2';
 
 // ===== Controles en espera (borradores), botón atrás y pregunta de sincronización =====
 const DRAFTS_KEY = 'dpd_drafts_v1';
@@ -52,7 +52,7 @@ function collectDraftFields(flow) {
 function draftHasData(flow) {
     if (!flow || !DRAFT_FLOWS[flow]) return false;
     const f = collectDraftFields(flow);
-    const typed = Object.keys(f).some(id => !CONTROLLER_FIELDS.includes(id) && (typeof f[id] === 'string' ? f[id].trim() !== '' : f[id] === true));
+    const typed = Object.keys(f).some(id => !CONTROLLER_FIELDS.includes(id) && !ADV_FLAGS.includes(id) && (typeof f[id] === 'string' ? f[id].trim() !== '' : f[id] === true));
     return typed || (flow === 'collections' && collectionItems.length > 0);
 }
 
@@ -151,6 +151,8 @@ function resumeDraft(id) {
         if (d.flow === 'collections') {
             collectionItems = (d.items || []).map(i => ({ seller: i.seller, scanned: i.scanned, controlled: i.controlled }));
             renderCollectionsList();
+        } else {
+            advDesdeCampos(d.flow);
         }
     } finally { draftSuppress = false; }
     currentDraftId = d.id;
@@ -279,7 +281,7 @@ async function saveSyncAnswer(pdfName, value) {
     persistRecords();
     const cfg = MODULE_CONFIG.dispatch;
     await syncEnqueue('row:' + cfg.slug + ':' + pdfName,
-        { tipo: 'row', modulo: cfg.slug, headers: cfg.headers, row: f.row.concat([value]) });
+        { tipo: 'row', modulo: cfg.slug, headers: cfg.headers, row: f.row.concat([value]).concat(advColumnas('dispatch', f.bucket, pdfName)) });
     return true;
 }
 

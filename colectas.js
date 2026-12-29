@@ -1,5 +1,5 @@
 /* DPD Argentina · colectas.js · Recepción de colectas */
-(window.DPD_FILES = window.DPD_FILES || {})['colectas'] = '7.2';
+(window.DPD_FILES = window.DPD_FILES || {})['colectas'] = '8.2';
 
 function addCollectionItem() {
     const seller = document.getElementById('sellerInput').value.trim();
@@ -76,7 +76,7 @@ async function generateCollectionsOutputs() {
     await autoRegisterDriver(driverName);
     setActiveOperator(controllerName);
 
-    drawPdfSection1(doc, `RECEPCIÓN DE COLECTAS (${depotName})`, dateTime, controllerName);
+    drawPdfSection1(doc, 'Planilla de recepción de colectas', dateTime, controllerName, depotName);
 
     doc.setDrawColor(0, 0, 0);
     doc.setLineWidth(0.5);
@@ -123,7 +123,7 @@ async function generateCollectionsOutputs() {
     collectionItems.forEach((item, idx) => {
         if (y > 220) {
             doc.addPage();
-            drawPdfSection1(doc, `RECEPCIÓN DE COLECTAS (${depotName})`, dateTime, controllerName);
+            drawPdfSection1(doc, 'Planilla de recepción de colectas', dateTime, controllerName, depotName);
             y = 40;
         }
         const diff = item.controlled - item.scanned;
@@ -171,7 +171,7 @@ async function generateCollectionsOutputs() {
     y += 12;
     if (y > 195) {
         doc.addPage();
-        drawPdfSection1(doc, `RECEPCIÓN DE COLECTAS (${depotName})`, dateTime, controllerName);
+        drawPdfSection1(doc, 'Planilla de recepción de colectas', dateTime, controllerName, depotName);
         y = 38;
     }
 
@@ -197,7 +197,7 @@ async function generateCollectionsOutputs() {
         `Documento procesado por DPD Argentina - Recepción de Colectas`
     );
 
-    const pdfName = editCtx ? editCtx.pdfName : buildPdfFileName(dateTime, 'recepcion_de_colectas', controllerName, 'COLECTA', driverName);
+    const pdfName = editCtx ? editCtx.pdfName : buildPdfFileName(dateTime, 'recepcion_de_colectas', controllerName, 'COLECTA', driverName, depotName);
     await storeRecordPdf(pdfName, doc.output('blob'), 'collections', dateTime, depotName);
 
     const sellersSummary = collectionItems

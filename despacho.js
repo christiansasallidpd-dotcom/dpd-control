@@ -1,5 +1,5 @@
 /* DPD Argentina · despacho.js · Control de despacho */
-(window.DPD_FILES = window.DPD_FILES || {})['despacho'] = '7.1';
+(window.DPD_FILES = window.DPD_FILES || {})['despacho'] = '8.2';
 
 function formatDock(input) {
     let val = input.value.replace(/[^0-9]/g, '');
@@ -25,7 +25,7 @@ function validateDispatchForm() {
         isValidDock &&
         controllerName.length >= 3 &&
         /^\d{1,3}$/.test(stopsCount) && parseInt(stopsCount, 10) >= 1 &&
-        /^\d{1,3}$/.test(packagesCount) && parseInt(packagesCount, 10) >= 1;
+        /^\d{1,4}$/.test(packagesCount) && parseInt(packagesCount, 10) >= 1;
 
     document.getElementById('btnSignDispatch').disabled = !isValid;
 }
@@ -48,93 +48,19 @@ async function generateDispatchOutputs() {
     await autoRegisterDriver(driverName);
     setActiveOperator(controllerName);
 
-    drawPdfSection1(doc, `CONTROL DE DESPACHO (${depotName})`, controlDateTime, controllerName);
+    const avanzado = typeof advActivo === 'function' && advActivo('dispatch');
+    drawPdfControlSheet(doc, {
+        subtitulo: 'Planilla de control de despacho',
+        fechaHora: controlDateTime, controlador: controllerName, depo: depotName, dock: dockRaw ? dockRaw.padStart(2, '0') : 'No informado',
+        chofer: driverName, dni: driverDni, tour: tourCode,
+        cifras: [['PARADAS', stopsCount], ['PAQUETES', packagesCount]],
+        observaciones: observations,
+        firmaTexto: `Firma digitalizada de: ${driverName} - DNI: ${driverDni} - Depo: ${depotName}`,
+        pieTexto: 'Documento procesado por DPD Argentina - Control de despacho',
+        codigos: avanzado ? advCodigos('dispatch') : null
+    });
 
-    doc.setDrawColor(0, 0, 0);
-    doc.setLineWidth(0.5);
-    doc.rect(14, 36, 182, 36, 'D');
-
-    doc.setFontSize(9.5);
-    doc.setTextColor(185, 28, 28);
-    doc.setFont('helvetica', 'bold');
-    doc.text("CHOFER:", 18, 44);
-    doc.setTextColor(0, 0, 0);
-    doc.text(doc.splitTextToSize(`${driverName} · ${depotName}`, 86)[0], 38, 44);
-
-    doc.setTextColor(185, 28, 28);
-    doc.setFont('helvetica', 'bold');
-    doc.text("DNI:", 18, 52);
-    doc.setTextColor(0, 0, 0);
-    doc.setFont('helvetica', 'normal');
-    doc.text(driverDni, 38, 52);
-
-    doc.setTextColor(185, 28, 28);
-    doc.setFont('helvetica', 'bold');
-    doc.text("TOUR:", 18, 60);
-    doc.setTextColor(0, 0, 0);
-    doc.text(tourCode, 38, 60);
-
-    doc.setTextColor(185, 28, 28);
-    doc.setFont('helvetica', 'bold');
-    doc.text("DOCK:", 18, 68);
-    doc.setTextColor(0, 0, 0);
-    doc.setFont('helvetica', 'normal');
-    doc.text(dockLabel, 38, 68);
-
-    doc.setFillColor(185, 28, 28);
-    doc.rect(130, 39, 62, 30, 'F');
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(8.5);
-    doc.setFont('helvetica', 'bold');
-    doc.text("PARADAS", 134, 48);
-    doc.setFontSize(13);
-    doc.text(stopsCount, 172, 48.5);
-
-    doc.setDrawColor(255, 255, 255);
-    doc.setLineWidth(0.3);
-    doc.line(134, 53.5, 188, 53.5);
-
-    doc.setFontSize(8.5);
-    doc.text("PAQUETES", 134, 62.5);
-    doc.setFontSize(13);
-    doc.text(packagesCount, 172, 63);
-
-    let y = 82;
-    doc.setFontSize(11);
-    doc.setTextColor(0, 0, 0);
-    doc.setFont('helvetica', 'bold');
-    doc.text("Observaciones:", 14, y);
-
-    y += 4;
-    doc.setDrawColor(0, 0, 0);
-    doc.setLineWidth(0.5);
-    doc.rect(14, y, 182, 18, 'D');
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9);
-    doc.setTextColor(60, 60, 60);
-    const splitObs = doc.splitTextToSize(observations, 176);
-    doc.text(splitObs, 17, y + 6);
-
-    y = drawPdfSignatureSection(
-        doc,
-        y + 25,
-        "Conformidad y firma del chófer:",
-        `Firma digitalizada de: ${driverName} - DNI: ${driverDni} - Depo: ${depotName}`,
-        `Documento procesado por DPD Argentina - Control de Despacho`
-    );
-
-    y += 4;
-    doc.setFontSize(11);
-    doc.setTextColor(0, 0, 0);
-    doc.setFont('helvetica', 'bold');
-    doc.text("Detalle de carga", 14, y);
-
-    y += 4;
-    doc.setDrawColor(0, 0, 0);
-    doc.setLineWidth(0.5);
-    doc.rect(14, y, 182, 24, 'D');
-
-    const pdfName = editCtx ? editCtx.pdfName : buildPdfFileName(controlDateTime, 'control_de_despacho', controllerName, tourCode, driverName);
+    const pdfName = editCtx ? editCtx.pdfName : buildPdfFileName(controlDateTime, 'control_de_despacho', controllerName, tourCode, driverName, depotName, avanzado);
     await storeRecordPdf(pdfName, doc.output('blob'), 'dispatch', controlDateTime, depotName);
     lastDispatchPdf = pdfName;
 

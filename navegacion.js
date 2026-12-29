@@ -1,5 +1,5 @@
 /* DPD Argentina · navegacion.js · navegación entre pantallas y utilidades */
-(window.DPD_FILES = window.DPD_FILES || {})['navegacion'] = '8.0';
+(window.DPD_FILES = window.DPD_FILES || {})['navegacion'] = '8.2';
 
 function sanitizeSlug(str) {
     return String(str || '')
@@ -14,12 +14,17 @@ function getDateTimeCompact(dateTimeStr) {
     const t = (parts[1] || '').replace(/[^0-9]/g, '');
     return `${d || '00000000'}_${t || '000000'}`;
 }
-function buildPdfFileName(dateTimeStr, moduleSlug, controllerName, tourCode, driverName) {
+// Nombre del PDF: AAAAMMDD_HHMMSS-modulo-DEPOSITO-T###-Chofer-Controlador[-Avanzado].pdf
+// (el módulo va tercero porque el servidor lo usa para elegir la carpeta)
+function buildPdfFileName(dateTimeStr, moduleSlug, controllerName, tourCode, driverName, depo, avanzado) {
     const dt = getDateTimeCompact(dateTimeStr);
-    const ctrl = sanitizeSlug(controllerName);
-    const tour = sanitizeSlug(tourCode || 'ST');
-    const driver = sanitizeSlug(driverName);
-    return `${dt}-${moduleSlug}-${ctrl}-${tour}-${driver}.pdf`;
+    const partes = [dt, moduleSlug];
+    if (depo) partes.push(sanitizeSlug(depo));
+    const tour = String(tourCode || '').trim();
+    if (/^\d{3}$/.test(tour)) partes.push('T' + tour);
+    partes.push(sanitizeSlug(driverName), sanitizeSlug(controllerName));
+    if (avanzado) partes.push('Avanzado');
+    return partes.join('-') + '.pdf';
 }
 function navTo(viewId) {
     if (viewId === 'menu') viewId = menuTargetView();

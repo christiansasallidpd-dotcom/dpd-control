@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#dc0032">
     <title>DPD Argentina - Operaciones</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -106,6 +107,28 @@
         #bottom-nav .nv{position:relative}
         #bottom-nav .nvb{position:absolute;top:-2px;left:calc(50% + 8px);min-width:16px;height:16px;border-radius:99px;background:#dc0032;color:#fff;font-size:10px;font-weight:700;line-height:16px;padding:0 4px}
         #bottom-nav .nvb.hidden{display:none}
+        /* modo oscuro: variantes de los componentes del inicio */
+        body:not(.tema-claro) .hero-red{background:#b0002a}
+        body:not(.tema-claro) #menu-mod-sheet{background:#1a1a1a;color:#eee;box-shadow:0 14px 40px #000a}
+        body:not(.tema-claro) #menu-mod-sheet b{color:#999}
+        body:not(.tema-claro) #menu-mod-sheet button{color:#eee}
+        body:not(.tema-claro) #menu-mod-sheet button i{color:#ff4d6d}
+        body:not(.tema-claro) #menu-mod-sheet button.on{background:#3a1019}
+        body:not(.tema-claro) .stat,body:not(.tema-claro) .tile,body:not(.tema-claro) .rw{background:#171717;box-shadow:none;border:1px solid #262626}
+        body:not(.tema-claro) .stat b,body:not(.tema-claro) .tile b,body:not(.tema-claro) .rw b{color:#f2f2f2}
+        body:not(.tema-claro) .stat small{color:#9a9a9a}
+        body:not(.tema-claro) .stat.warn b{color:#f5b335}
+        body:not(.tema-claro) .sec-t{color:#ff4d6d}
+        body:not(.tema-claro) .rw .ch{color:#666}
+        body:not(.tema-claro) .rw .soon{color:#f5b335;border-color:#f5b33566}
+        body:not(.tema-claro) .c-red{background:#3a1019;color:#ff4d6d}
+        body:not(.tema-claro) .c-blue{background:#12233d;color:#6aa2ff}
+        body:not(.tema-claro) .c-amber{background:#3a2d0c;color:#f5b335}
+        body:not(.tema-claro) .c-green{background:#0f2e20;color:#4cd08f}
+        body:not(.tema-claro) .c-purple{background:#2a1a40;color:#b48cff}
+        body:not(.tema-claro) #bottom-nav{background:#111;border-top-color:#262626}
+        body:not(.tema-claro) #bottom-nav .nv{color:#777}
+        body:not(.tema-claro) #bottom-nav .nv.on{color:#ff4d6d}
         #signature-pad {
             touch-action: none;
             cursor: crosshair;
@@ -113,6 +136,7 @@
     </style>
 </head>
 <body class="tema-claro bg-neutral-950 text-neutral-100 min-h-screen flex flex-col justify-between selection:bg-red-600 selection:text-white">
+<script>try{if(localStorage.getItem('dpd_tema_v1')==='oscuro')document.body.classList.remove('tema-claro')}catch(e){}</script>
 
     <!-- Header Principal -->
     <header class="bg-neutral-900/95 backdrop-blur border-b border-red-900/40 sticky top-0 z-40">
@@ -460,6 +484,20 @@
             </div>
 
             <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4">
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <span class="text-xs min-w-0">
+                        <span class="text-neutral-200 font-semibold block"><i class="fa-solid fa-moon text-red-500 mr-1.5"></i>Modo oscuro</span>
+                        <span id="tema-estado" class="text-[11px] text-neutral-500 block">Modo claro activado</span>
+                    </span>
+                    <span class="relative shrink-0">
+                        <input type="checkbox" id="tema-switch" class="peer sr-only" onchange="setTema(this.checked)">
+                        <span class="block w-11 h-6 rounded-full bg-neutral-700 peer-checked:bg-red-600 transition"></span>
+                        <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
+                    </span>
+                </label>
+            </div>
+
+            <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4">
                 <div class="text-xs min-w-0">
                     <span class="text-neutral-400 block">Sesión</span>
                     <span id="options-session-text" class="text-[11px] text-neutral-500 block"></span>
@@ -521,7 +559,7 @@
             </div>
 
             <div class="grid gap-3.5">
-                <button id="btn-sub-dispatch-simple" onclick="navTo('dispatch-form')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
+                <button id="btn-sub-dispatch-simple" onclick="abrirControl('dispatch', false)" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
                     <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 text-red-500">
                         <i class="fa-solid fa-file-signature text-xl"></i>
                     </div>
@@ -532,13 +570,13 @@
                     <i class="fa-solid fa-chevron-right ml-auto text-neutral-500"></i>
                 </button>
 
-                <button id="btn-sub-dispatch-adv" onclick="navTo('dispatch-advanced')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
+                <button id="btn-sub-dispatch-adv" onclick="abrirControl('dispatch', true)" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
                     <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 text-red-500">
                         <i class="fa-solid fa-sliders text-xl"></i>
                     </div>
                     <div class="text-left">
                         <span class="block font-bold text-base text-white">Control de despacho avanzado</span>
-                        <span class="block text-xs text-neutral-400">Planilla de conteo de despacho con hoja de ruta y control de paquetes, se usa con TC</span>
+                        <span class="block text-xs text-neutral-400">Planilla de despacho con escaneo de paquetes, se usa con TC</span>
                     </div>
                     <i class="fa-solid fa-chevron-right ml-auto text-neutral-500"></i>
                 </button>
@@ -579,7 +617,7 @@
                 <span data-paso="1" class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold whitespace-nowrap">Paso 1 de 2</span>
             </div>
             <div class="mb-1">
-                    <h2 class="text-xl font-bold text-white">Control de despacho simple</h2>
+                    <h2 id="title-dispatch-form" class="text-xl font-bold text-white">Control de despacho simple</h2>
                     <p class="text-xs text-neutral-400">Completá los datos obligatorios (*) para habilitar la firma</p>
             </div>
 
@@ -652,6 +690,8 @@
                     </div>
                 </div>
 
+                <div id="adv-slot-dispatch" class="space-y-3"></div>
+
                 <div>
                     <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Observaciones</label>
                     <textarea id="observations" rows="3" placeholder="Detalles de la carga, anomalías, etc." class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl p-3 text-white text-sm placeholder-neutral-600 outline-none transition resize-none"></textarea>
@@ -708,7 +748,7 @@
             </div>
 
             <div class="grid gap-3.5">
-                <button id="btn-sub-returns-simple" onclick="navTo('returns-form')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
+                <button id="btn-sub-returns-simple" onclick="abrirControl('returns', false)" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
                     <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 text-red-500">
                         <i class="fa-solid fa-rotate-left text-xl"></i>
                     </div>
@@ -719,7 +759,7 @@
                     <i class="fa-solid fa-chevron-right ml-auto text-neutral-500"></i>
                 </button>
 
-                <button id="btn-sub-returns-adv" onclick="navTo('returns-advanced')" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
+                <button id="btn-sub-returns-adv" onclick="abrirControl('returns', true)" class="flex items-center p-4 bg-neutral-900 hover:bg-neutral-800 rounded-2xl border border-neutral-800 hover:border-red-600/50 active:scale-[0.98] transition">
                     <div class="bg-red-600/15 border border-red-600/30 p-3 rounded-xl mr-4 text-red-500">
                         <i class="fa-solid fa-list-check text-xl"></i>
                     </div>
@@ -767,7 +807,7 @@
                 <span data-paso="1" class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold whitespace-nowrap">Paso 1 de 2</span>
             </div>
             <div class="mb-1">
-                    <h2 class="text-xl font-bold text-white">Recepción simple</h2>
+                    <h2 id="title-returns-form" class="text-xl font-bold text-white">Recepción simple</h2>
                     <p class="text-xs text-neutral-400">Registro de devoluciones y retiros del chófer</p>
             </div>
 
@@ -817,6 +857,8 @@
                         </div>
                     </div>
                 </div>
+
+                <div id="adv-slot-returns" class="space-y-3"></div>
 
                 <div>
                     <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Observaciones</label>
@@ -1143,29 +1185,31 @@
     </div></nav>
 
     <!-- LÓGICA JAVASCRIPT -->
-    <script>window.DPD_ESPERADOS = {"nucleo": "8.0", "listados": "7.1", "sesion": "8.2", "borradores": "7.7", "menu": "8.1", "guardia": "8.2", "sync": "8.2", "registros": "8.1", "ingresos": "7.1", "navegacion": "8.0", "firma": "7.3", "pdf": "7.2", "despacho": "7.1", "devoluciones": "7.1", "colectas": "7.2", "actividad": "8.1", "compartidos": "7.7", "escaner": "1.0", "fotos": "7.5", "meli": "8.2", "motivos": "8.2", "reac": "8.2"};</script>
-    <script src="nucleo.js?v=8.0"></script>
+    <script>window.DPD_ESPERADOS = {"nucleo": "8.2", "listados": "7.1", "sesion": "8.2", "borradores": "8.2", "menu": "8.1", "guardia": "8.2", "sync": "8.3", "registros": "8.2", "ingresos": "7.1", "navegacion": "8.2", "firma": "7.3", "pdf": "8.2", "despacho": "8.2", "devoluciones": "8.2", "colectas": "8.2", "actividad": "8.1", "avanzado": "1.0", "compartidos": "8.2", "escaner": "1.0", "fotos": "7.5", "meli": "8.2", "motivos": "8.2", "reac": "8.2", "tema": "1.0"};</script>
+    <script src="nucleo.js?v=8.2"></script>
     <script src="listados.js?v=7.1"></script>
     <script src="sesion.js?v=8.2"></script>
-    <script src="borradores.js?v=7.7"></script>
+    <script src="borradores.js?v=8.2"></script>
     <script src="menu.js?v=8.1"></script>
     <script src="guardia.js?v=8.2"></script>
-    <script src="sync.js?v=8.2"></script>
-    <script src="registros.js?v=8.1"></script>
+    <script src="sync.js?v=8.3"></script>
+    <script src="registros.js?v=8.2"></script>
     <script src="ingresos.js?v=7.1"></script>
-    <script src="navegacion.js?v=8.0"></script>
+    <script src="navegacion.js?v=8.2"></script>
     <script src="firma.js?v=7.3"></script>
-    <script src="pdf.js?v=7.2"></script>
-    <script src="despacho.js?v=7.1"></script>
-    <script src="devoluciones.js?v=7.1"></script>
-    <script src="colectas.js?v=7.2"></script>
+    <script src="pdf.js?v=8.2"></script>
+    <script src="despacho.js?v=8.2"></script>
+    <script src="devoluciones.js?v=8.2"></script>
+    <script src="colectas.js?v=8.2"></script>
     <script src="actividad.js?v=8.1"></script>
-    <script src="compartidos.js?v=7.7"></script>
+    <script src="avanzado.js?v=1.0"></script>
+    <script src="compartidos.js?v=8.2"></script>
     <script src="escaner.js?v=1.0"></script>
     <script src="fotos.js?v=7.5"></script>
     <script src="meli.js?v=8.2"></script>
     <script src="motivos.js?v=8.2"></script>
     <script src="reac.js?v=8.2"></script>
+    <script src="tema.js?v=1.0"></script>
     <script>
         (function () {
             var esp = window.DPD_ESPERADOS || {}, got = window.DPD_FILES || {}, mal = [];

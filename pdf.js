@@ -1,71 +1,174 @@
 /* DPD Argentina · pdf.js · dibujo común de los PDF y generación */
-(window.DPD_FILES = window.DPD_FILES || {})['pdf'] = '7.2';
+(window.DPD_FILES = window.DPD_FILES || {})['pdf'] = '8.2';
 
-function drawPdfLogo(doc, x, y, s) {
-    const cx = x + s * 0.5;
-    const cy = y + s * 0.5;
-    const topY = y + s * 0.06;
-    const botY = y + s * 0.94;
-    const leftX = x + s * 0.08;
-    const rightX = x + s * 0.92;
-    const midYTop = y + s * 0.30;
-    const midYBot = y + s * 0.70;
-
-    doc.setFillColor(227, 6, 19);
-    doc.triangle(cx, topY, rightX, midYTop, cx, cy, 'F');
-    doc.triangle(cx, topY, leftX, midYTop, cx, cy, 'F');
-
-    doc.setFillColor(200, 5, 17);
-    doc.triangle(leftX, midYTop, cx, cy, cx, botY, 'F');
-    doc.triangle(leftX, midYTop, cx, botY, leftX, midYBot, 'F');
-
-    doc.setFillColor(176, 4, 14);
-    doc.triangle(cx, cy, rightX, midYTop, rightX, midYBot, 'F');
-    doc.triangle(cx, cy, rightX, midYBot, cx, botY, 'F');
-
-    doc.setDrawColor(255, 255, 255);
-    doc.setLineWidth(s * 0.055);
-    doc.setLineCap('round');
-    doc.line(x + s * 0.14, y + s * 0.25, cx, cy - s * 0.03);
-    doc.line(cx, cy - s * 0.03, cx, y + s * 0.86);
-    doc.line(x + s * 0.63, y + s * 0.42, x + s * 0.86, y + s * 0.29);
-}
-function drawPdfSection1(doc, subtitleText, dateTimeText, controllerText) {
+/* ---------- Encabezado común (sin logo): DPD ARGENTINA + planilla a la izquierda, recuadro negro a la derecha ---------- */
+function drawPdfSection1(doc, subtitleText, dateTimeText, controllerText, depoText, dockText) {
     doc.setFillColor(185, 28, 28);
-    doc.rect(0, 0, 210, 30, 'F');
-
-    doc.setFillColor(255, 255, 255);
-    doc.roundedRect(14, 5, 20, 20, 2, 2, 'F');
-    drawPdfLogo(doc, 15.5, 6.5, 17);
+    doc.rect(0, 0, 210, 34, 'F');
 
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(17);
-    doc.text("DPD ARGENTINA", 38, 14);
-
-    doc.setFontSize(9);
+    doc.setFontSize(21);
+    doc.text('DPD ARGENTINA', 14, 17);
     doc.setFont('helvetica', 'normal');
-    const subLines = doc.splitTextToSize(subtitleText, 86);
-    doc.text(subLines, 38, 21);
+    doc.setFontSize(10.5);
+    doc.text(doc.splitTextToSize(subtitleText, 86)[0], 14, 25.5);
 
+    // recuadro negro con letras blancas, 2 x 2
     doc.setFillColor(0, 0, 0);
-    doc.roundedRect(126, 4.5, 70, 21, 2, 2, 'F');
-
-    doc.setTextColor(255, 255, 255);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(7.5);
-    doc.text("FECHA Y HORA:", 129.5, 10.5);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.text(doc.splitTextToSize(dateTimeText, 63)[0], 129.5, 14.5);
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(7.5);
-    doc.text("CONTROLADOR:", 129.5, 19.5);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.text(doc.splitTextToSize(controllerText, 63)[0], 129.5, 23.5);
+    doc.roundedRect(104, 4, 92, 26, 2, 2, 'F');
+    const celdas = [
+        ['FECHA Y HORA', dateTimeText, 108, 10.5],
+        ['DEPÓSITO', depoText, 154, 10.5],
+        ['CONTROLADOR', controllerText, 108, 21],
+        ['DOCK', dockText, 154, 21]
+    ];
+    celdas.forEach(([lab, val, x, y]) => {
+        if (val === undefined || val === null) return;
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.5);
+        doc.text(lab, x, y);
+        doc.setFontSize(9.5);
+        const ancho = x === 108 ? 44 : 38;
+        doc.text(doc.splitTextToSize(String(val), ancho)[0], x, y + 4.6);
+    });
+    doc.setTextColor(0, 0, 0);
 }
+
+/* Planilla de control (despacho / devoluciones):
+   chofer + tour en una línea, a la izquierda el bloque rojo con dos cifras y a la derecha la firma,
+   observaciones a todo el ancho y, si hay, el detalle de carga (paquetes escaneados). */
+function drawPdfControlSheet(doc, c) {
+    // c: { subtitulo, fechaHora, controlador, depo, dock, chofer, dni, tour, cifras:[[rótulo,valor],[rótulo,valor]], observaciones, firmaTexto, pieTexto, codigos }
+    drawPdfSection1(doc, c.subtitulo, c.fechaHora, c.controlador, c.depo, c.dock);
+
+    let y = 40;
+    doc.setDrawColor(0, 0, 0);
+    doc.setLineWidth(0.5);
+    doc.rect(14, y, 182, 11, 'D');
+    doc.setFontSize(9.5);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(185, 28, 28);
+    doc.text('CHÓFER:', 18, y + 7);
+    doc.setTextColor(0, 0, 0);
+    let x = 18 + doc.getTextWidth('CHÓFER:') + 2;
+    const nombre = doc.splitTextToSize(c.chofer, 88)[0];
+    doc.text(nombre, x, y + 7);
+    x += doc.getTextWidth(nombre) + 2;
+    doc.setFont('helvetica', 'normal');
+    doc.text(`(DNI: ${c.dni || 'No informado'})`, x, y + 7);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(185, 28, 28);
+    doc.text('TOUR:', 150, y + 7);
+    doc.setTextColor(0, 0, 0);
+    doc.text(String(c.tour), 150 + doc.getTextWidth('TOUR:') + 2, y + 7);
+
+    // bloque rojo (izquierda) + firma (derecha), a la misma altura
+    y += 15;
+    const alto = 36;
+    doc.setFillColor(185, 28, 28);
+    doc.rect(14, y, 62, alto, 'F');
+    doc.setTextColor(255, 255, 255);
+    c.cifras.forEach((f, i) => {
+        const yy = y + 12 + i * 15;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.text(f[0], 19, yy);
+        doc.setFontSize(15);
+        doc.text(String(f[1]), 71, yy + 0.5, { align: 'right' });
+    });
+    doc.setDrawColor(255, 255, 255);
+    doc.setLineWidth(0.3);
+    doc.line(19, y + 18, 71, y + 18);
+
+    doc.setDrawColor(185, 28, 28);
+    doc.setLineWidth(0.6);
+    doc.rect(80, y, 116, alto, 'D');
+    doc.addImage(getSignatureDataUrl(), 'PNG', 81, y + 1, 114, alto - 2);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(100, 100, 100);
+    doc.text(doc.splitTextToSize(c.firmaTexto, 182)[0], 14, y + alto + 4.5);
+
+    // observaciones
+    y += alto + 12;
+    doc.setFontSize(11);
+    doc.setTextColor(0, 0, 0);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Observaciones:', 14, y);
+    y += 4;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    const lineas = doc.splitTextToSize(c.observaciones, 176);
+    const hObs = Math.max(16, lineas.length * 4.2 + 7);
+    doc.setDrawColor(0, 0, 0);
+    doc.setLineWidth(0.5);
+    doc.rect(14, y, 182, hObs, 'D');
+    doc.setTextColor(60, 60, 60);
+    doc.text(lineas, 17, y + 6);
+    y += hObs + 8;
+
+    if (Array.isArray(c.codigos) && c.codigos.length) drawPdfDetalle(doc, y, c);
+    drawPdfPies(doc, c.pieTexto);
+}
+
+// Detalle de carga: 4 columnas numeradas, con salto de página si hace falta
+function drawPdfDetalle(doc, yInicio, c) {
+    const cod = c.codigos, COLS = 4, ANCHO = 182 / COLS, FILA = 4.6, LIMITE = 279;
+    let y = yInicio;
+    const titulo = () => {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.setTextColor(0, 0, 0);
+        doc.text(`Detalle de carga · ${cod.length} ${cod.length === 1 ? 'paquete escaneado' : 'paquetes escaneados'}`, 14, y);
+        y += 4;
+    };
+    if (y + 4 + FILA * 3 > LIMITE) { doc.addPage(); y = 18; }
+    titulo();
+    let inicio = y, filas = Math.ceil(cod.length / COLS);
+    const marco = (desde, hasta) => {
+        doc.setDrawColor(0, 0, 0);
+        doc.setLineWidth(0.5);
+        doc.rect(14, desde, 182, hasta - desde, 'D');
+    };
+    y += 1.5;
+    for (let r = 0; r < filas; r++) {
+        if (y + FILA > LIMITE) {
+            marco(inicio, y + 1);
+            doc.addPage();
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(185, 28, 28);
+            doc.text(`DPD ARGENTINA · ${c.subtitulo} · ${c.chofer} · Tour ${c.tour} · continuación del detalle de carga`, 14, 12);
+            y = 18; inicio = y; y += 1.5;
+        }
+        y += FILA - 1;
+        for (let k = 0; k < COLS; k++) {
+            const i = r * COLS + k;
+            if (i >= cod.length) break;
+            const x = 14 + k * ANCHO + 2.5;
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(130, 130, 130);
+            doc.text(String(i + 1).padStart(3, '0'), x, y);
+            doc.setFont('courier', 'bold'); doc.setFontSize(8.5); doc.setTextColor(0, 0, 0);
+            doc.text(cod[i], x + 8, y);
+        }
+        y += 1;
+    }
+    marco(inicio, y + 0.5);
+}
+
+// Pie de todas las páginas
+function drawPdfPies(doc, texto) {
+    const n = doc.getNumberOfPages();
+    for (let p = 1; p <= n; p++) {
+        doc.setPage(p);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        doc.setTextColor(120, 120, 120);
+        doc.text(texto, 14, 289);
+        doc.text(`Página ${p} de ${n}`, 196, 289, { align: 'right' });
+    }
+}
+
 function drawPdfSignatureSection(doc, yStart, titleLabel, driverLabel, footerLabel) {
     let y = yStart;
     doc.setFontSize(11);

@@ -1,5 +1,5 @@
 /* DPD Argentina · compartidos.js · registros de otros operarios: ver, editar, historial de ediciones y PDF */
-(window.DPD_FILES = window.DPD_FILES || {})['compartidos'] = '7.7';
+(window.DPD_FILES = window.DPD_FILES || {})['compartidos'] = '8.2';
 
 // ===== Registros compartidos (etapa 5) =====
 // Quien tiene "ver_todos" ve, debajo de sus propios registros, los que cargaron otros operarios (o él mismo desde otro
@@ -63,7 +63,7 @@ function clearRemoteState() {
 
 function archivoIdx(flow) { return MODULE_CONFIG[flow].headers.indexOf('ArchivoPDF'); }
 // El registro del servidor (dispatch tiene una columna más) con la forma de los registros locales
-function localShape(flow, row) { return row.slice(0, MODULE_CONFIG[flow].headers.length - (flow === 'dispatch' ? 1 : 0)); }
+function localShape(flow, row) { return row.slice(0, MODULE_CONFIG[flow].headers.indexOf('ArchivoPDF') + 1); }
 const hhmm = t => (String(t || '').split(' ')[1] || '').slice(0, 5);
 
 // ---------- Panel de Registros: alternador, otros registros e historial ----------
@@ -231,6 +231,7 @@ function startEditRemote(flow, archivo) {
     resetFormsOnly();
     editCtx = { flow, pdfName: archivo, dateTime: row[0], signature: null, remote: true, rev: f.rev, syncAnswer: flow === 'dispatch' ? String(f.row[11] || '') : '', saving: false };
     fillFormFromRow(flow, row, null);
+    if (flow !== 'collections') advCargarInfo(flow, advInfoDeFilaServidor(flow, f.row));
     applyRemoteEditUI(true);
     setEditBanners(`Editando el registro de ${row[3] || ''} (controló ${row[2] || ''}). Se guarda directo, sin nueva firma: el PDF firmado queda como está y el cambio queda en el historial.`);
     activeFlow = flow;
@@ -245,10 +246,10 @@ function remoteRowFromForm(flow) {
     if (flow === 'dispatch') {
         const dock = v('dockNum');
         return [v('controlDateTime'), selectedDepot, v('controllerName'), v('driverName'), v('driverDni') || 'No informado', v('tourCode'),
-                dock ? `Dock #${dock.padStart(2, '0')}` : 'No informado', v('stopsCount'), v('packagesCount'), obs('observations'), ctx.pdfName, ctx.syncAnswer || ''];
+                dock ? `Dock #${dock.padStart(2, '0')}` : 'No informado', v('stopsCount'), v('packagesCount'), obs('observations'), ctx.pdfName, ctx.syncAnswer || ''].concat(advModoFila('dispatch'));
     }
     if (flow === 'returns') {
-        return [v('retDateTime'), selectedDepot, v('retControllerName'), v('retDriverName'), v('retTourCode'), v('retPackagesCount'), v('retPickupsCount'), obs('retObservations'), ctx.pdfName];
+        return [v('retDateTime'), selectedDepot, v('retControllerName'), v('retDriverName'), v('retTourCode'), v('retPackagesCount'), v('retPickupsCount'), obs('retObservations'), ctx.pdfName].concat(advModoFila('returns'));
     }
     const totalScanned = collectionItems.reduce((s, i) => s + i.scanned, 0);
     const totalControlled = collectionItems.reduce((s, i) => s + i.controlled, 0);
@@ -292,6 +293,7 @@ async function saveRemoteEdit(flow) {
         const sh = localShape(flow, j.actual.row);
         resetFormsOnly();
         fillFormFromRow(flow, sh, null);
+        if (flow !== 'collections') advCargarInfo(flow, advInfoDeFilaServidor(flow, j.actual.row));
         setEditBanners('Atención: otra persona modificó este registro mientras lo editabas. Se cargaron los datos actuales: revisalos y guardá de nuevo.');
         document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
         return;

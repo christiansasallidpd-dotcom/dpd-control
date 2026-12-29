@@ -1,5 +1,5 @@
 /* DPD Argentina · registros.js · registros locales, vista previa de PDF y edición */
-(window.DPD_FILES = window.DPD_FILES || {})['registros'] = '8.1';
+(window.DPD_FILES = window.DPD_FILES || {})['registros'] = '8.2';
 
 // ===== Registros locales (PDF para vista previa y datos para editar) =====
 async function recGet(id) {
@@ -52,8 +52,14 @@ async function commitRecord(flowKey, rowValues, dateTimeStr) {
         bucket[flowKey].push(rowValues);
         if (!editCtx && typeof actSumar === 'function') actSumar({ dispatch: 'despacho', returns: 'devoluciones', collections: 'colectas' }[flowKey], 1);
     }
+    if (flowKey === 'dispatch' || flowKey === 'returns') {          // modo y paquetes escaneados (para editar y para la planilla)
+        bucket.adv = bucket.adv || {};
+        if (advActivo(flowKey)) bucket.adv[pdfName] = { modo: 'Avanzado', codes: advCodigos(flowKey) };
+        else delete bucket.adv[pdfName];
+    }
     persistRecords();
-    const extra = flowKey === 'dispatch' ? [String((bucket.sync || {})[pdfName] || '')] : [];   // columna SincronizoCarga
+    const advCols = (flowKey === 'dispatch' || flowKey === 'returns') ? advColumnas(flowKey, bucket, pdfName) : [];
+    const extra = flowKey === 'dispatch' ? [String((bucket.sync || {})[pdfName] || '')].concat(advCols) : advCols;   // SincronizoCarga + Modo + CodigosPaquetes
     await syncEnqueue('row:' + cfg.slug + ':' + pdfName,
         { tipo: 'row', modulo: cfg.slug, headers: cfg.headers, row: rowValues.concat(extra) });
 }
@@ -176,6 +182,7 @@ function resetFormsOnly() {
     });
     collectionItems = [];
     renderCollectionsList();
+    if (typeof advResetTodo === 'function') advResetTodo();
     validateDispatchForm();
     validateReturnsForm();
     validateCollectionsForm();
@@ -267,6 +274,7 @@ async function startEditRecord(flow, idx) {
     resetFormsOnly();
     editCtx = { flow, pdfName, dateTime: row[0], signature: rec && rec.signature ? rec.signature : null };
     fillFormFromRow(flow, row, rec);
+    if (flow !== 'collections') advCargarInfo(flow, (bucket.adv || {})[pdfName]);
 
     setEditBanners(`Editando registro #${idx + 1} · ${row[3] || ''}. Al guardar se agrega [EDITADO] a las observaciones.`);
     activeFlow = flow;
