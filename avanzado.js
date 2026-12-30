@@ -1,10 +1,10 @@
 /* DPD Argentina · avanzado.js · Controles avanzados (despacho y devoluciones): los paquetes se escanean y quedan en el PDF */
-(window.DPD_FILES = window.DPD_FILES || {})['avanzado'] = '1.0';
+(window.DPD_FILES = window.DPD_FILES || {})['avanzado'] = '1.2';
 
 const ADV_MAX = 2000;
 const ADV = {
-    dispatch: { on: false, codes: [], pk: 'packagesCount', flag: 'dispAdv', area: 'dispCodes', slot: 'adv-slot-dispatch', titulo: 'title-dispatch-form', simple: 'Control de despacho simple', avanzado: 'Control de despacho avanzado', validar: () => validateDispatchForm() },
-    returns:  { on: false, codes: [], pk: 'retPackagesCount', flag: 'retAdv', area: 'retCodes', slot: 'adv-slot-returns', titulo: 'title-returns-form', simple: 'Recepción simple', avanzado: 'Recepción avanzada', validar: () => validateReturnsForm() }
+    dispatch: { on: false, manual: false, codes: [], pk: 'packagesCount', flag: 'dispAdv', area: 'dispCodes', slot: 'adv-slot-dispatch', titulo: 'title-dispatch-form', simple: 'Control de despacho simple', avanzado: 'Control de despacho avanzado', validar: () => validateDispatchForm() },
+    returns:  { on: false, manual: false, codes: [], pk: 'retPackagesCount', flag: 'retAdv', area: 'retCodes', slot: 'adv-slot-returns', titulo: 'title-returns-form', simple: 'Recepción simple', avanzado: 'Recepción avanzada', validar: () => validateReturnsForm() }
 };
 const ADV_FLAGS = ['dispAdv', 'retAdv'];      // campos ocultos que no cuentan como "datos escritos" para los borradores
 
@@ -24,8 +24,12 @@ function advInyectar() {
                     <span class="text-xs font-bold uppercase tracking-wider text-neutral-300"><i class="fa-solid fa-barcode text-red-500 mr-1.5"></i>Paquetes escaneados</span>
                     <span id="adv-count-${flow}" class="text-sm font-bold text-white">0</span>
                 </div>
-                <input type="text" id="adv-scan-${flow}" inputmode="text" autocomplete="off" autocapitalize="off" enterkeyhint="done" placeholder="Escaneá o escribí la etiqueta DPD" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-3 px-3 text-white text-sm tracking-wide placeholder-neutral-600 outline-none">
+                <div class="flex gap-2">
+                    <input type="text" id="adv-scan-${flow}" inputmode="text" autocomplete="off" autocapitalize="off" enterkeyhint="done" placeholder="Escaneá o escribí la etiqueta" class="flex-grow min-w-0 bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-3 px-3 text-white text-sm tracking-wide placeholder-neutral-600 outline-none">
+                    <button type="button" onclick="advCamara('${flow}')" class="shrink-0 w-12 rounded-xl bg-red-600 text-white text-lg active:bg-red-700" title="Escanear con la cámara"><i class="fa-solid fa-camera"></i></button>
+                </div>
                 <p id="adv-msg-${flow}" class="text-[11px] min-h-[1rem]"></p>
+                <p id="adv-man-${flow}" class="hidden text-[11px] text-amber-400"></p>
                 <div id="adv-list-${flow}" class="space-y-1 max-h-72 overflow-y-auto"></div>
                 <button type="button" id="adv-clear-${flow}" onclick="advVaciar('${flow}')" class="hidden w-full py-2 bg-neutral-800 border border-neutral-700 text-neutral-300 text-[11px] font-semibold rounded-xl">Vaciar la lista</button>
             </div>`;
@@ -34,7 +38,13 @@ function advInyectar() {
             onCodigo: cod => { advAgregar(flow, cod); inp.value = ''; inp.focus(); },
             onEdit: () => { advMsg(flow, '', ''); },
             onError: msg => { advMsg(flow, msg, 'err'); inp.focus(); }
+        }, { permisivo: true });
+        const pk = document.getElementById(c.pk);
+        pk.addEventListener('input', () => {
+            if (!c.on || pk.value === '') return;
+            c.manual = pk.value !== String(c.codes.length); advRender(flow, false); c.validar();
         });
+        pk.addEventListener('change', () => { if (c.on && pk.value.trim() === '') { c.manual = false; advRender(flow, false); c.validar(); } });
     });
 }
 function advMsg(flow, texto, tipo) {
@@ -52,6 +62,7 @@ function advAgregar(flow, cod) {
     advRender(flow, true);
     return true;
 }
+function advAuto(flow) { ADV[flow].manual = false; advRender(flow, true); }
 function advQuitar(flow, i) { const c = ADV[flow]; c.codes.splice(i, 1); advRender(flow, true); }
 function advVaciar(flow) {
     if (!ADV[flow].codes.length) return;
@@ -66,11 +77,15 @@ function advRender(flow, cambio) {
     box.classList.toggle('hidden', !c.on);
     const pk = document.getElementById(c.pk);
     if (pk) {
-        pk.readOnly = c.on;
-        pk.classList.toggle('opacity-70', c.on);
+        pk.readOnly = false;
         pk.maxLength = c.on ? 4 : (flow === 'dispatch' ? 3 : 4);
         pk.placeholder = c.on ? 'Automático' : (flow === 'dispatch' ? 'Máx 999' : 'Ej. 12');
-        if (c.on) pk.value = String(c.codes.length);
+        if (c.on && !c.manual) pk.value = String(c.codes.length);
+        const man = document.getElementById('adv-man-' + flow);
+        if (man) {
+            man.classList.toggle('hidden', !(c.on && c.manual));
+            man.innerHTML = `Total cargado a mano (${String(pk.value).replace(/\D/g, "")}). Escaneados: ${c.codes.length}. <button type="button" onclick="advAuto('${flow}')" class="underline font-semibold">Usar el total escaneado</button>`;
+        }
     }
     const t = document.getElementById(c.titulo); if (t) t.textContent = c.on ? c.avanzado : c.simple;
     document.getElementById(c.flag).value = c.on ? '1' : '';
@@ -87,10 +102,14 @@ function advRender(flow, cambio) {
     }
 }
 // Carga el modo y los paquetes (al entrar desde el menú, al retomar un borrador o al editar un registro)
-function advLoad(flow, on, codes) {
+function advLoad(flow, on, codes, nuevo) {
     const c = ADV[flow];
+    const pk = document.getElementById(c.pk);
+    if (nuevo && pk) pk.value = '';
     c.on = !!on;
-    c.codes = on ? (codes || []).filter(x => /^\d{14}$/.test(x)).filter((x, i, a) => a.indexOf(x) === i) : [];
+    c.codes = on ? (codes || []).filter(x => x.length >= 5).filter((x, i, a) => a.indexOf(x) === i) : [];
+    // si el total escrito no coincide con lo escaneado, es un total cargado a mano
+    c.manual = !!(on && pk && pk.value.trim() !== '' && pk.value.trim() !== String(c.codes.length));
     advRender(flow, false);
     c.validar();
     if (c.on) setTimeout(() => { const i = document.getElementById('adv-scan-' + flow); if (i && currentView && /-form$/.test(currentView)) i.focus(); }, 80);
@@ -100,11 +119,11 @@ function advDesdeCampos(flow) {
     const on = (document.getElementById(c.flag) || {}).value === '1';
     advLoad(flow, on, String((document.getElementById(c.area) || {}).value || '').split(/\s+/).filter(Boolean));
 }
-function advResetTodo() { Object.keys(ADV).forEach(f => advLoad(f, false, [])); }
+function advResetTodo() { Object.keys(ADV).forEach(f => advLoad(f, false, [], true)); }
 
 // Desde los mosaicos del menú
 function abrirControl(flow, avanzado) {
-    advLoad(flow, !!avanzado, []);
+    advLoad(flow, !!avanzado, [], true);
     navTo(flow === 'dispatch' ? 'dispatch-form' : 'returns-form');
 }
 
@@ -112,6 +131,10 @@ function abrirControl(flow, avanzado) {
 function advColumnas(flow, bucket, pdfName) {
     const a = bucket && bucket.adv && bucket.adv[pdfName];
     return a ? ['Avanzado', a.codes.join(' ')] : ['Simple', ''];
+}
+// cámara del celular: cada lectura entra como si se hubiera escaneado con el lector
+function advCamara(flow) {
+    camAbrir({ permisivo: true, titulo: 'Escanear paquetes', onCodigo: cod => advAgregar(flow, cod) });
 }
 function advModoFila(flow) { return advActivo(flow) ? ['Avanzado', advCodigos(flow).join(' ')] : ['Simple', '']; }
 function advInfoDeFilaServidor(flow, row) {

@@ -1,5 +1,5 @@
 /* DPD Argentina · escaner.js · Motor de lectura de etiquetas DPD (lector láser TC58 en modo teclado, o tipeo manual) */
-(window.DPD_FILES = window.DPD_FILES || {})['escaner'] = '1.0';
+(window.DPD_FILES = window.DPD_FILES || {})['escaner'] = '1.1';
 
 /*
  * dpdParse(raw) -> { ok, codigo, tipo, extra } | { ok:false, error }
@@ -20,7 +20,8 @@ function dpdLimpiarCrudo(raw) {
     s = s.replace(/^\s*\](?:C|Z|z|Q|d|e|E)\d/, '');                    // prefijo AIM (]C0, ]z0, ]d1…)
     return s.trim();
 }
-function dpdParse(raw) {
+function dpdParse(raw, opts) {
+    const permisivo = !!(opts && opts.permisivo);
     const s = dpdLimpiarCrudo(raw);
     if (!s) return { ok: false, error: 'vacio' };
     const err = { ok: false, error: 'Etiqueta no reconocida. Volvé a escanear o escribí los 14 números.' };
@@ -28,6 +29,7 @@ function dpdParse(raw) {
     // 1) manual: solo dígitos (con espacios) -> exactamente 14
     if (/^[\d\s]+$/.test(s)) {
         const d = s.replace(/\s+/g, '');
+        if (permisivo && d.length !== 14 && d.length >= 5 && d.length <= 64) return { ok: true, codigo: d, tipo: 'otra', extra: {} };
         return d.length === 14 ? { ok: true, codigo: d, tipo: 'manual', extra: {} } : { ok: false, error: `El código debe tener 14 números (tiene ${d.length}).`, parcial: true };
     }
 
@@ -57,6 +59,11 @@ function dpdParse(raw) {
     const lin = s.replace(/\s+/g, '').match(/^%?([0-9A-Z]{7})(\d{14})(\d{3})(\d{3})[A-Z0-9]?$/);
     if (lin) return { ok: true, codigo: lin[2], tipo: 'lineal', extra: { ruta: lin[1], servicio: lin[3], pais: lin[4] } };
 
+    // 4) etiqueta de otro cliente (solo módulos que no exigen el código DPD de 14 dígitos): se toma tal cual
+    if (permisivo) {
+        const t = s.replace(/\s+/g, '');
+        if (/^[A-Za-z0-9._\-\/%+]{5,64}$/.test(t)) return { ok: true, codigo: t, tipo: 'otra', extra: {} };
+    }
     return err;
 }
 
@@ -77,30 +84,41 @@ function dpdBip(ok) {
  * Engancha un <input> al motor: sin maxlength, procesa al presionar Enter (los lectores lo mandan) o a los ~180 ms sin teclas.
  * Si lo escrito a mano tiene justo 14 números, se acepta enseguida.
  */
-function dpdAtarCampo(input, cb) {
+function dpdAtarCampo(input, cb, opts) {
     if (!input || input.__dpdAtado) return;
     input.__dpdAtado = true;
+    const permisivo = !!(opts && opts.permisivo);
     input.removeAttribute('maxlength');
-    let t = null;
+    let t = null, marcas = [];
     const procesar = (forzar) => {
-        clearTimeout(t);
+        clearTimeout(t); marcas = [];
         const v = input.value;
         if (!v.trim()) return;
-        const r = dpdParse(v);
+        const r = dpdParse(v, { permisivo });
         if (r.ok) { input.value = r.codigo; cb.onCodigo && cb.onCodigo(r.codigo, r); return; }
         if (r.parcial && !forzar) { cb.onEdit && cb.onEdit(v.replace(/\s+/g, '')); return; }   // todavía está tipeando
-        if (forzar || !r.parcial) { dpdBip(false); input.value = ''; cb.onError && cb.onError(r.error); }
+        dpdBip(false); input.value = ''; cb.onError && cb.onError(r.error);
     };
+    // ¿llegó como una ráfaga de lector (muchas teclas casi juntas)?
+    const esRafaga = () => marcas.length >= 5 && (marcas[marcas.length - 1] - marcas[0]) / (marcas.length - 1) < 45;
     input.addEventListener('input', () => {
         clearTimeout(t);
+        marcas.push(Date.now()); if (marcas.length > 80) marcas.shift();
         const v = input.value;
-        if (/^[\d\s]*$/.test(v)) {                         // tipeo manual: acepta ya con 14 dígitos
+        if (/^[\d\s]*$/.test(v)) {                         // dígitos: tipeo manual o lector de códigos numéricos
             const d = v.replace(/\s+/g, '');
             if (d.length === 14) { procesar(true); return; }
             cb.onEdit && cb.onEdit(d);
+            if (permisivo && d.length >= 5) t = setTimeout(() => { if (esRafaga()) procesar(true); }, 220);
             return;
         }
-        t = setTimeout(() => procesar(true), 180);         // llegó texto no numérico: es una lectura del escáner
+        t = setTimeout(() => procesar(true), 180);         // texto no numérico: es una lectura del escáner
     });
-    input.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Tab') { if (input.value.trim() && !/^[\d\s]*$/.test(input.value)) { e.preventDefault(); procesar(true); } } });
+    input.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== 'Tab') return;
+        const v = input.value;
+        if (!v.trim()) return;
+        const numerico = /^[\d\s]*$/.test(v);
+        if (!numerico || (permisivo && e.key === 'Enter')) { e.preventDefault(); procesar(true); }
+    });
 }

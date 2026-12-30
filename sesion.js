@@ -1,5 +1,5 @@
 /* DPD Argentina · sesion.js · ingreso con operador y clave, sesión, permisos y depósito */
-(window.DPD_FILES = window.DPD_FILES || {})['sesion'] = '8.2';
+(window.DPD_FILES = window.DPD_FILES || {})['sesion'] = '8.3';
 
 // ===== Acceso: operador y clave; el Tipo define depósito y permisos =====
 const SESSION_KEY = 'dpd_session_v3';
@@ -37,6 +37,7 @@ function loadSession() {
             if (Array.isArray(o)) loginOpsList = o;
         } catch (_) {}
         enforceDepot(); setActiveOperator(session.operador);
+        setTimeout(() => { loadOperadoresSesion(); if (typeof appConfigRefrescar === 'function') appConfigRefrescar(); }, 600);
     } else {
         try { localStorage.removeItem(LOGIN_OPS_KEY); } catch (_) {}   // sin sesión no queda ningún nombre guardado
     }
@@ -261,7 +262,7 @@ async function doLogin() {
         enforceDepot();
         setActiveOperator(session.operador);
         syncOperatorSuggestions();
-        loadOperadoresSesion();
+        loadOperadoresSesion(); if (typeof appConfigRefrescar === 'function') appConfigRefrescar();
         renderDepotUI();
         navTo('menu');
         flushSyncQueue(true);
@@ -317,8 +318,9 @@ async function logout() {
         localStorage.removeItem(SESSION_KEY);
         localStorage.removeItem(OPERATOR_STORAGE_KEY);
         localStorage.removeItem(LOGIN_OPS_KEY);
+        localStorage.removeItem(CFG_KEY);
     } catch (_) {}
-    loginOpsList = [];
+    loginOpsList = []; cfgPuede = false;
     activeOperator = '';
     if (!editCtx) {
         CONTROLLER_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });

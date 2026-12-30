@@ -1,5 +1,5 @@
 /* DPD Argentina · guardia.js · módulo Guardia: citados del día, ingresos y egresos de choferes */
-(window.DPD_FILES = window.DPD_FILES || {})['guardia'] = '8.2';
+(window.DPD_FILES = window.DPD_FILES || {})['guardia'] = '8.3';
 
 const GUA_CACHE_KEY = 'dpd_guardia_cache_v1';
 let gua = { depo: '', fecha: '', lista: [], citados: [], agregados: [], visitas: [], listaVieja: false, listaDesde: '', cargado: false, cargando: false, error: '', filtro: 'todos' };
@@ -155,7 +155,7 @@ function guaFilas() {
 // ---------- pantalla ----------
 function guaSubtexto(r) {
     const u = r.ult, n = r.visitas.length;
-    const sync = u && u.pendiente ? ' · ⟳' : '';
+    const sync = u && u.pendiente ? ' · ⟳ enviando…' : '';
     if (r.estado === 'pend') {
         const d = r.datos || {};
         const extra = [d.transporte, d.patente].filter(Boolean).join(' · ');
@@ -264,12 +264,11 @@ async function guaConfirmarIngreso() {
     const dev = guaVal('gi-dev'), ret = guaVal('gi-ret'), col = guaVal('gi-col'), obs = guaVal('gi-obs');
     const msg = t => { document.getElementById('gi-msg').textContent = t; };
     for (const v of [dev, ret, col]) if (v !== '' && !GUA_NUM.test(v)) { msg('Colectas, retiros y devoluciones llevan solo números (0 si no trae).'); return; }
-    if (dev === '' && ret === '' && col === '' && obs === '') { msg('Completá colectas, retiros o devoluciones (poné 0 si no trae), o escribí una observación.'); return; }
     const c = guaIng;
     const datos = { patente: guaVal('gi-patente').replace(/\s+/g, '').toUpperCase(), transporte: guaVal('gi-transporte'), tipoVeh: guaVal('gi-tipo') };
     guaCerrarIngreso();
     const id = guaNuevoId();
-    await guaEnviar('ingreso', id, c.nombre, Object.assign({ hora: c.hora, origen: c.origen, hCit: c.hCit, dev, ret, col, obs }, datos));
+    await guaEnviar('ingreso', id, c.nombre, Object.assign({ hora: c.hora, origen: c.origen, hCit: c.hCit, dev: dev || '0', ret: ret || '0', col: col || '0', obs }, datos));
     guaMostrarUndo(`Ingreso ${guaHM(c.hora)} · ${c.nombre}`, 'anular', id, c.nombre, c.k);
 }
 
@@ -291,11 +290,10 @@ async function guaConfirmarEgreso() {
     if (!guaEgr) return;
     const dock = guaVal('ge-dock'), paq = guaVal('ge-paq'), obs = guaVal('ge-obs');
     const msg = t => { document.getElementById('ge-msg').textContent = t; };
-    if (!dock) { msg('Indicá el dock donde cargó.'); return; }
-    if (!GUA_NUM.test(paq)) { msg('Indicá cuántos paquetes se cargó (solo números, 0 si no cargó).'); return; }
+    if (paq !== '' && !GUA_NUM.test(paq)) { msg('Los paquetes llevan solo números.'); return; }
     const c = guaEgr;
     guaCerrarEgreso();
-    await guaEnviar('egreso', c.id, c.nombre, { hora: c.hora, dock, paq, obs });
+    await guaEnviar('egreso', c.id, c.nombre, { hora: c.hora, dock, paq: paq || '0', obs });
     guaMostrarUndo(`Egreso ${guaHM(c.hora)} · ${c.nombre}`, 'reabrir', c.id, c.nombre, c.k);
 }
 

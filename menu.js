@@ -1,5 +1,5 @@
 /* DPD Argentina · menu.js · depósito, menú y Registros del día */
-(window.DPD_FILES = window.DPD_FILES || {})['menu'] = '8.1';
+(window.DPD_FILES = window.DPD_FILES || {})['menu'] = '8.2';
 
 function loadPersistedDepot() {
     try {
@@ -81,6 +81,7 @@ function openOptionsView() {
     renderSessionUI();
     renderListsUI();
     updateSyncStatus();
+    if (typeof renderConfigCard === 'function') { renderConfigCard(); appConfigRefrescar(); }
     navTo('options');
 }
 function openRecordsView() {

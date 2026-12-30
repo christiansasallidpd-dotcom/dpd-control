@@ -1,5 +1,5 @@
 /* DPD Argentina · pdf.js · dibujo común de los PDF y generación */
-(window.DPD_FILES = window.DPD_FILES || {})['pdf'] = '8.2';
+(window.DPD_FILES = window.DPD_FILES || {})['pdf'] = '8.3';
 
 /* ---------- Encabezado común (sin logo): DPD ARGENTINA + planilla a la izquierda, recuadro negro a la derecha ---------- */
 function drawPdfSection1(doc, subtitleText, dateTimeText, controllerText, depoText, dockText) {
@@ -115,7 +115,11 @@ function drawPdfControlSheet(doc, c) {
 
 // Detalle de carga: 4 columnas numeradas, con salto de página si hace falta
 function drawPdfDetalle(doc, yInicio, c) {
-    const cod = c.codigos, COLS = 4, ANCHO = 182 / COLS, FILA = 4.6, LIMITE = 279;
+    const cod = c.codigos, FILA = 4.6, LIMITE = 279;
+    // etiquetas de otros clientes pueden ser largas: menos columnas (y letra más chica) para que entren
+    const largo = cod.reduce((m, x) => Math.max(m, String(x).length), 0);
+    const COLS = largo <= 20 ? 4 : largo <= 30 ? 3 : largo <= 44 ? 2 : 1, ANCHO = 182 / COLS;
+    const FUENTE = largo <= 20 ? 8.5 : Math.min(8.5, ((ANCHO - 12) / (largo * 0.6)) / 0.3528);
     let y = yInicio;
     const titulo = () => {
         doc.setFont('helvetica', 'bold');
@@ -148,8 +152,8 @@ function drawPdfDetalle(doc, yInicio, c) {
             const x = 14 + k * ANCHO + 2.5;
             doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(130, 130, 130);
             doc.text(String(i + 1).padStart(3, '0'), x, y);
-            doc.setFont('courier', 'bold'); doc.setFontSize(8.5); doc.setTextColor(0, 0, 0);
-            doc.text(cod[i], x + 8, y);
+            doc.setFont('courier', 'bold'); doc.setFontSize(FUENTE); doc.setTextColor(0, 0, 0);
+            doc.text(String(cod[i]), x + 8, y);
         }
         y += 1;
     }

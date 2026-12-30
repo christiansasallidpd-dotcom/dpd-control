@@ -1,5 +1,5 @@
 /* DPD Argentina · reac.js · Paquetes reacondicionados: por paquete, EAN dañados con cantidad y fotos */
-(window.DPD_FILES = window.DPD_FILES || {})['reac'] = '8.2';
+(window.DPD_FILES = window.DPD_FILES || {})['reac'] = '8.3';
 
 const REAC_MAX_FOTOS = 7;
 const REAC_MAX_PAQUETES = 60;
@@ -18,7 +18,7 @@ const reacPaqOk = t => /^\d{14}$/.test(String(t).trim());
 const reacEanOk = t => /^\d{8,14}$/.test(String(t).trim());
 const reacCantOk = t => /^\d{1,4}$/.test(String(t).trim()) && parseInt(t, 10) >= 1;
 const reacItemVacio = it => !it.ean.trim() && !it.cant.trim();
-const reacPaqVacio = p => !p.paquete.trim() && !p.ref.trim() && !p.obs.trim() && !p.fotos.length && p.items.every(reacItemVacio);
+const reacPaqVacio = p => !p.caja && !p.paquete.trim() && !p.ref.trim() && !p.obs.trim() && !p.fotos.length && p.items.every(reacItemVacio);
 function reacPaq(id) { return reacPaquetes.find(p => p.id === id) || null; }
 function reacItem(pid, iid) { const p = reacPaq(pid); return p ? (p.items.find(i => i.id === iid) || null) : null; }
 
@@ -38,7 +38,7 @@ function onEnterReac() {
 // ---------- paquetes ----------
 function reacAgregarPaquete(enfocar) {
     if (reacPaquetes.length >= REAC_MAX_PAQUETES) { toast(`Máximo ${REAC_MAX_PAQUETES} paquetes por carga: guardá y seguí con otra.`); return null; }
-    const p = { id: 'p' + (++reacSeq), paquete: '', ref: '', obs: '', items: [], fotos: [], error: '' };
+    const p = { id: 'p' + (++reacSeq), paquete: '', ref: '', obs: '', caja: false, items: [], fotos: [], error: '' };
     p.items.push({ id: 'i' + (++reacSeq), ean: '', cant: '' });
     reacPaquetes.push(p);
     const el = document.createElement('div');
@@ -64,8 +64,9 @@ function reacPintar(p) {
         </div>
         <input type="text" id="reac-paquete-${p.id}" value="${reacQ(p.paquete)}" inputmode="text" autocomplete="off" autocapitalize="off" enterkeyhint="next" placeholder="Escaneá o escribí la etiqueta DPD" onkeydown="reacTecla(event,'${p.id}','paquete')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
         <input type="text" id="reac-ref-${p.id}" value="${reacQ(p.ref)}" maxlength="40" autocomplete="off" enterkeyhint="next" placeholder="N° de referencia del cliente" oninput="reacSet('${p.id}','ref',this.value)" onkeydown="reacTecla(event,'${p.id}','ref')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
-        <div class="pt-1"><span class="text-[11px] text-neutral-400">Productos dañados (código EAN y cantidad)</span></div>
-        <div id="reac-items-${p.id}" class="space-y-1.5"></div>
+        <label class="flex items-center gap-2 pt-1 cursor-pointer"><input type="checkbox" ${p.caja ? 'checked' : ''} onchange="reacSetCaja('${p.id}', this.checked)" class="w-4 h-4 accent-red-600"><span class="text-xs text-neutral-200 font-semibold">Solo se cambió la caja (sin EAN)</span></label>
+        <div class="pt-1 ${p.caja ? 'hidden' : ''}"><span class="text-[11px] text-neutral-400">Productos dañados (código EAN y cantidad)</span></div>
+        <div id="reac-items-${p.id}" class="space-y-1.5 ${p.caja ? 'hidden' : ''}"></div>
         <button type="button" onclick="reacAgregarItem('${p.id}', true)" class="w-full py-1.5 bg-neutral-950 border border-dashed border-neutral-700 text-neutral-300 text-xs font-semibold rounded-xl active:bg-neutral-800"><i class="fa-solid fa-plus mr-1"></i>Agregar otro EAN</button>
         <div class="flex items-center gap-2 flex-wrap pt-1">${miniaturas}${botonFoto}<span class="text-[10px] text-neutral-500">${p.fotos.length ? p.fotos.length + '/' + REAC_MAX_FOTOS + ' fotos' : 'Fotos obligatorias (1 a ' + REAC_MAX_FOTOS + ')'}</span></div>
         <input type="text" id="reac-obs-${p.id}" value="${reacQ(p.obs)}" maxlength="100" autocomplete="off" placeholder="Observaciones (ej. faltan productos)" oninput="reacSet('${p.id}','obs',this.value)" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
@@ -93,6 +94,11 @@ function reacAceptarCodigo(pid, codigo) {
     if (typeof dpdBip === 'function') dpdBip(true);
     const r = document.getElementById('reac-ref-' + pid); if (r) r.focus();
     reacResumen();
+}
+function reacSetCaja(pid, on) {
+    const p = reacPaq(pid); if (!p) return;
+    p.caja = !!on; p.error = '';
+    reacPintar(p); reacResumen();
 }
 function reacSet(pid, campo, v) {
     const p = reacPaq(pid); if (!p) return;
@@ -196,8 +202,8 @@ function reacQuitarFoto(pid, i) {
 function reacProblema(p) {
     if (!p.paquete.trim()) return 'Falta el N° de paquete.';
     if (!reacPaqOk(p.paquete)) return `El N° de paquete DPD debe tener 14 números (tiene ${p.paquete.trim().length}).`;
-    const items = p.items.filter(it => !reacItemVacio(it));
-    if (!items.length) return 'Cargá al menos un EAN con su cantidad.';
+    const items = p.caja ? [] : p.items.filter(it => !reacItemVacio(it));
+    if (!p.caja && !items.length) return 'Cargá al menos un EAN con su cantidad, o marcá "Solo se cambió la caja".';
     const vistos = {};
     for (const it of items) {
         if (!reacEanOk(it.ean)) return `El EAN "${it.ean || '—'}" debe tener entre 8 y 14 números.`;
@@ -245,9 +251,9 @@ async function reacGuardar() {
         const pre = () => String(++ts).padStart(13, '0');
         const codigoReg = reacCodigoRegistro();
         codigos.push(codigoReg);
-        const items = p.items.filter(it => !reacItemVacio(it)).map(it => ({ ean: it.ean.trim(), cant: parseInt(it.cant, 10) }));
+        const items = p.caja ? [] : p.items.filter(it => !reacItemVacio(it)).map(it => ({ ean: it.ean.trim(), cant: parseInt(it.cant, 10) }));
         const paquete = p.paquete.replace(/\s+/g, ' ').trim();
-        await syncEnqueue(`q-${pre()}-reg-reac-${id}`, { tipo: 'reg', modulo: 'reac', depo, id, hora, paquete, ref: p.ref.replace(/\s+/g, ' ').trim(), obs: p.obs.replace(/\s+/g, ' ').trim(), codigoReg, items, fotos: p.fotos.length });
+        await syncEnqueue(`q-${pre()}-reg-reac-${id}`, { tipo: 'reg', modulo: 'reac', depo, id, hora, paquete, ref: p.ref.replace(/\s+/g, ' ').trim(), obs: p.obs.replace(/\s+/g, ' ').trim(), codigoReg, items, soloCaja: !!p.caja, fotos: p.fotos.length });
         for (let i = 0; i < p.fotos.length; i++) {
             await syncEnqueue(`q-${pre()}-foto-reac-${id}-${i + 1}`, { tipo: 'foto', modulo: 'reac', depo, id, hora, codigo: paquete, n: i + 1, base64: p.fotos[i].base64 });
         }

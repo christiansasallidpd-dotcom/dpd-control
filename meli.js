@@ -1,5 +1,5 @@
 /* DPD Argentina · meli.js · Devoluciones MELI: paquetes de un chofer, agrupados por motivo, con etiqueta DPD y foto */
-(window.DPD_FILES = window.DPD_FILES || {})['meli'] = '8.2';
+(window.DPD_FILES = window.DPD_FILES || {})['meli'] = '8.3';
 
 const MELI_RECIENTES_KEY = 'dpd_meli_motivos_v1';
 const MELI_MAX_PAQUETES = 200;
@@ -49,6 +49,7 @@ function meliReset() {
     meliGuardando = false;
 }
 function onEnterMeli() {
+    if (typeof appConfigRefrescar === 'function') appConfigRefrescar().then(() => meliGrupos.forEach(g => g.filas.forEach(f => meliPintarFila(g, f))));
     meliPintarSugerencias();
     const d = document.getElementById('meli-fecha');
     if (d && !d.value) d.value = getTodayKey();
@@ -93,7 +94,7 @@ function meliTeclaMotivo(e, gid) {
     if (e.key !== 'Enter') return;
     e.preventDefault();
     const g = meliGrupo(gid); if (!g || !g.filas.length) return;
-    const i = document.getElementById('meli-etiqueta-' + g.filas[0].id); if (i) i.focus();
+    const i = document.getElementById('meli-ref-' + g.filas[0].id); if (i) i.focus();
 }
 function meliQuitarGrupo(gid) {
     const g = meliGrupo(gid); if (!g) return;
@@ -131,7 +132,7 @@ function meliPintarFila(g, f) {
     el.className = 'bg-neutral-900 border ' + (f.error ? 'border-red-600' : 'border-neutral-800') + ' rounded-xl p-2.5 space-y-1.5';
     const foto = f.foto
         ? `<div class="relative shrink-0"><img src="${f.foto.url}" alt="Foto" class="w-14 h-14 object-cover rounded-lg border border-neutral-700"><button type="button" onclick="meliQuitarFoto('${g.id}','${f.id}')" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] leading-5 text-center"><i class="fa-solid fa-xmark"></i></button></div>`
-        : `<label class="shrink-0 w-14 h-14 flex flex-col items-center justify-center rounded-lg border border-dashed border-red-700/70 text-neutral-300 text-[10px] font-semibold cursor-pointer active:bg-neutral-800"><i class="fa-solid fa-camera text-base mb-0.5"></i>Foto<input type="file" accept="image/*" capture="environment" class="hidden" onchange="meliFoto('${g.id}','${f.id}',this)"></label>`;
+        : `<label class="shrink-0 w-14 h-14 flex flex-col items-center justify-center rounded-lg border border-dashed ${meliFotoObl() ? 'border-red-700/70' : 'border-neutral-600'} text-neutral-300 text-[10px] font-semibold cursor-pointer active:bg-neutral-800"><i class="fa-solid fa-camera text-base mb-0.5"></i>Foto<input type="file" accept="image/*" capture="environment" class="hidden" onchange="meliFoto('${g.id}','${f.id}',this)"></label>`;
     el.innerHTML = `
         <div class="flex items-center justify-between">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Paquete ${n}</span>
@@ -139,8 +140,14 @@ function meliPintarFila(g, f) {
         </div>
         <div class="flex items-center gap-2">
             <div class="flex-grow min-w-0 space-y-1.5">
-                <input type="text" id="meli-etiqueta-${f.id}" value="${meliQ(f.etiqueta)}" inputmode="text" autocomplete="off" autocapitalize="off" enterkeyhint="next" placeholder="Escaneá o escribí la etiqueta DPD" onkeydown="meliTecla(event,'${g.id}','${f.id}','etiqueta')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-lg py-2 px-2.5 text-white text-sm tracking-wide placeholder-neutral-600 outline-none">
-                <input type="text" id="meli-ref-${f.id}" value="${meliQ(f.ref)}" maxlength="60" autocomplete="off" enterkeyhint="next" placeholder="Shipment / MLA / referencia" oninput="meliSetRef('${g.id}','${f.id}',this.value)" onkeydown="meliTecla(event,'${g.id}','${f.id}','ref')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-lg py-2 px-2.5 text-white text-sm placeholder-neutral-600 outline-none">
+                <div class="flex gap-1.5">
+                <input type="text" id="meli-ref-${f.id}" value="${meliQ(f.ref)}" maxlength="60" autocomplete="off" enterkeyhint="next" placeholder="1º · Shipment / MLA / referencia" oninput="meliSetRef('${g.id}','${f.id}',this.value)" onkeydown="meliTecla(event,'${g.id}','${f.id}','ref')" class="flex-grow min-w-0 w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-lg py-2 px-2.5 text-white text-sm placeholder-neutral-600 outline-none">
+                    <button type="button" tabindex="-1" onclick="meliCamara('${g.id}','${f.id}','ref')" class="shrink-0 w-9 rounded-lg bg-neutral-800 border border-neutral-700 text-neutral-300 active:bg-neutral-700" title="Cámara"><i class="fa-solid fa-camera text-xs"></i></button>
+                </div>
+                <div class="flex gap-1.5">
+                <input type="text" id="meli-etiqueta-${f.id}" value="${meliQ(f.etiqueta)}" inputmode="text" autocomplete="off" autocapitalize="off" enterkeyhint="next" placeholder="2º · Etiqueta DPD" onkeydown="meliTecla(event,'${g.id}','${f.id}','etiqueta')" class="flex-grow min-w-0 w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-lg py-2 px-2.5 text-white text-sm tracking-wide placeholder-neutral-600 outline-none">
+                    <button type="button" tabindex="-1" onclick="meliCamara('${g.id}','${f.id}','etiqueta')" class="shrink-0 w-9 rounded-lg bg-neutral-800 border border-neutral-700 text-neutral-300 active:bg-neutral-700" title="Cámara"><i class="fa-solid fa-camera text-xs"></i></button>
+                </div>
             </div>
             ${foto}
         </div>
@@ -171,21 +178,42 @@ function meliAceptarCodigo(gid, fid, codigo) {
     if (g.filas[g.filas.length - 1] === f) sig = meliAgregarFila(gid, false);
     else sig = g.filas[g.filas.indexOf(f) + 1];
     meliPintarFila(g, f);
-    if (sig) { const i = document.getElementById('meli-etiqueta-' + sig.id); if (i && !sig.etiqueta) i.focus(); }
+    if (sig) { const i = document.getElementById('meli-ref-' + sig.id); if (i && !sig.etiqueta && !sig.ref) i.focus(); }
     meliResumen();
 }
+// El Shipment llega del lector como una ráfaga de teclas: cuando termina, el foco pasa solo a la etiqueta DPD
+let meliRefMarcas = [], meliRefTimer = null;
 function meliSetRef(gid, fid, v) {
     const f = meliFila(gid, fid); if (!f) return;
     f.ref = v;
+    clearTimeout(meliRefTimer);
+    meliRefMarcas.push(Date.now()); if (meliRefMarcas.length > 80) meliRefMarcas.shift();
+    meliRefTimer = setTimeout(() => {
+        const m = meliRefMarcas; meliRefMarcas = [];
+        const el = document.getElementById('meli-ref-' + fid);
+        if (!el || document.activeElement !== el || el.value.trim().length < 6) return;
+        if (m.length >= 5 && (m[m.length - 1] - m[0]) / (m.length - 1) < 45) { const d = document.getElementById('meli-etiqueta-' + fid); if (d) d.focus(); }
+    }, 260);
+}
+function meliCamara(gid, fid, campo) {
+    const f = meliFila(gid, fid), g = meliGrupo(gid); if (!f || !g) return;
+    if (campo === 'ref') {
+        camAbrir({ titulo: 'Escanear Shipment', crudo: true, continuo: false, onCodigo: txt => {
+            f.ref = txt.substring(0, 60); const el = document.getElementById('meli-ref-' + fid); if (el) el.value = f.ref;
+            setTimeout(() => { const d = document.getElementById('meli-etiqueta-' + fid); if (d) d.focus(); }, 300);
+        } });
+    } else {
+        camAbrir({ titulo: 'Escanear etiqueta DPD', continuo: false, onCodigo: cod => { meliAceptarCodigo(gid, fid, cod); return !meliFila(gid, fid).error; } });
+    }
 }
 function meliTecla(e, gid, fid, campo) {
     if (e.key !== 'Enter') return;
     e.preventDefault();
     const g = meliGrupo(gid), f = meliFila(gid, fid); if (!g || !f) return;
-    if (campo === 'etiqueta') { const r = document.getElementById('meli-ref-' + fid); if (r) r.focus(); return; }
+    if (campo === 'ref') { const r = document.getElementById('meli-etiqueta-' + fid); if (r) r.focus(); return; }
     const i = g.filas.indexOf(f);
     const sig = i < g.filas.length - 1 ? g.filas[i + 1] : (meliEtiquetaOk(f.etiqueta) ? meliAgregarFila(gid, false) : null);
-    if (sig) { const el = document.getElementById('meli-etiqueta-' + sig.id); if (el) el.focus(); }
+    if (sig) { const el = document.getElementById('meli-ref-' + sig.id); if (el) el.focus(); }
 }
 function meliQuitarFila(gid, fid) {
     const g = meliGrupo(gid), f = meliFila(gid, fid); if (!g || !f) return;
@@ -215,7 +243,8 @@ function meliQuitarFoto(gid, fid) {
     meliResumen();
 }
 
-const meliCompleta = (g, f) => meliEtiquetaOk(f.etiqueta) && !!f.foto && !!g.motivo.trim();
+const meliFotoObl = () => (typeof appConfigGet === 'function' ? appConfigGet('meli_foto_obligatoria') : 'si') !== 'no';
+const meliCompleta = (g, f) => meliEtiquetaOk(f.etiqueta) && (!!f.foto || !meliFotoObl()) && !!g.motivo.trim();
 function meliResumen() {
     const listos = meliLista().filter(({ g, f }) => meliCompleta(g, f)).length;
     const usados = meliLista().filter(({ f }) => !meliVacia(f)).length;
@@ -245,7 +274,7 @@ async function meliGuardar() {
         if (!g.motivo.trim()) { const e = document.getElementById('meli-motivo-err-' + g.id); e.textContent = 'Falta el motivo de estos paquetes.'; e.classList.remove('hidden'); if (!primero) primero = document.getElementById('meli-motivo-' + g.id); }
         if (!meliEtiquetaOk(f.etiqueta)) fallo(document.getElementById('meli-fila-' + f.id), f, g, 'La etiqueta DPD debe tener 14 números' + (f.etiqueta ? ` (tiene ${f.etiqueta.length}).` : '.'));
         else if (vistos[f.etiqueta]) fallo(document.getElementById('meli-fila-' + f.id), f, g, 'Esta etiqueta está repetida en la carga.');
-        else if (!f.foto) fallo(document.getElementById('meli-fila-' + f.id), f, g, 'Falta la foto del paquete.');
+        else if (!f.foto && meliFotoObl()) fallo(document.getElementById('meli-fila-' + f.id), f, g, 'Falta la foto del paquete.');
         vistos[f.etiqueta] = true;
     });
     if (primero) {
@@ -262,8 +291,8 @@ async function meliGuardar() {
         const hora = getFormattedNow();
         const pre = () => String(++ts).padStart(13, '0');
         const motivo = g.motivo.replace(/\s+/g, ' ').trim();
-        await syncEnqueue(`q-${pre()}-reg-meli-${id}`, { tipo: 'reg', modulo: 'meli', depo, id, hora, fecha, chofer, patente, motivo, codigo: f.etiqueta, ref: f.ref.replace(/\s+/g, ' ').trim(), fotos: 1 });
-        await syncEnqueue(`q-${pre()}-foto-meli-${id}-1`, { tipo: 'foto', modulo: 'meli', depo, id, hora, codigo: f.etiqueta, ref: f.ref.replace(/\s+/g, ' ').trim(), n: 1, base64: f.foto.base64 });
+        await syncEnqueue(`q-${pre()}-reg-meli-${id}`, { tipo: 'reg', modulo: 'meli', depo, id, hora, fecha, chofer, patente, motivo, codigo: f.etiqueta, ref: f.ref.replace(/\s+/g, ' ').trim(), fotos: f.foto ? 1 : 0 });
+        if (f.foto) await syncEnqueue(`q-${pre()}-foto-meli-${id}-1`, { tipo: 'foto', modulo: 'meli', depo, id, hora, codigo: f.etiqueta, ref: f.ref.replace(/\s+/g, ' ').trim(), n: 1, base64: f.foto.base64 });
         meliRecordar(motivo);
         if (typeof actSumar === 'function') actSumar('meli', 1);
     }

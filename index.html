@@ -483,6 +483,21 @@
                 </div>
             </div>
 
+            <div id="cfg-card" class="hidden bg-neutral-900 border border-neutral-800 rounded-2xl p-4 space-y-3">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-neutral-400">Configuración general (vale para todos)</p>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <span class="text-xs min-w-0">
+                        <span class="text-neutral-200 font-semibold block">Foto obligatoria en Devoluciones MELI</span>
+                        <span class="text-[11px] text-neutral-500 block">Si está apagada, se pueden guardar paquetes sin foto.</span>
+                    </span>
+                    <span class="relative shrink-0">
+                        <input type="checkbox" id="cfg-meli-foto" class="peer sr-only" onchange="appConfigGuardar('meli_foto_obligatoria', this.checked ? 'si' : 'no')">
+                        <span class="block w-11 h-6 rounded-full bg-neutral-700 peer-checked:bg-red-600 transition"></span>
+                        <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
+                    </span>
+                </label>
+            </div>
+
             <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4">
                 <label class="flex items-center justify-between gap-3 cursor-pointer">
                     <span class="text-xs min-w-0">
@@ -1185,30 +1200,32 @@
     </div></nav>
 
     <!-- LÓGICA JAVASCRIPT -->
-    <script>window.DPD_ESPERADOS = {"nucleo": "8.2", "listados": "7.1", "sesion": "8.2", "borradores": "8.2", "menu": "8.1", "guardia": "8.2", "sync": "8.3", "registros": "8.2", "ingresos": "7.1", "navegacion": "8.2", "firma": "7.3", "pdf": "8.2", "despacho": "8.2", "devoluciones": "8.2", "colectas": "8.2", "actividad": "8.1", "avanzado": "1.0", "compartidos": "8.2", "escaner": "1.0", "fotos": "7.5", "meli": "8.2", "motivos": "8.2", "reac": "8.2", "tema": "1.0"};</script>
+    <script>window.DPD_ESPERADOS = {"nucleo": "8.2", "listados": "7.1", "sesion": "8.3", "borradores": "8.2", "menu": "8.2", "guardia": "8.3", "sync": "8.4", "registros": "8.2", "ingresos": "7.1", "navegacion": "8.2", "firma": "7.3", "pdf": "8.3", "despacho": "8.2", "devoluciones": "8.2", "colectas": "8.2", "actividad": "8.1", "avanzado": "1.2", "camara": "1.0", "compartidos": "8.2", "config": "1.0", "escaner": "1.1", "fotos": "7.5", "meli": "8.3", "motivos": "8.2", "reac": "8.3", "tema": "1.0"};</script>
     <script src="nucleo.js?v=8.2"></script>
     <script src="listados.js?v=7.1"></script>
-    <script src="sesion.js?v=8.2"></script>
+    <script src="sesion.js?v=8.3"></script>
     <script src="borradores.js?v=8.2"></script>
-    <script src="menu.js?v=8.1"></script>
-    <script src="guardia.js?v=8.2"></script>
-    <script src="sync.js?v=8.3"></script>
+    <script src="menu.js?v=8.2"></script>
+    <script src="guardia.js?v=8.3"></script>
+    <script src="sync.js?v=8.4"></script>
     <script src="registros.js?v=8.2"></script>
     <script src="ingresos.js?v=7.1"></script>
     <script src="navegacion.js?v=8.2"></script>
     <script src="firma.js?v=7.3"></script>
-    <script src="pdf.js?v=8.2"></script>
+    <script src="pdf.js?v=8.3"></script>
     <script src="despacho.js?v=8.2"></script>
     <script src="devoluciones.js?v=8.2"></script>
     <script src="colectas.js?v=8.2"></script>
     <script src="actividad.js?v=8.1"></script>
-    <script src="avanzado.js?v=1.0"></script>
+    <script src="avanzado.js?v=1.2"></script>
+    <script src="camara.js?v=1.0"></script>
     <script src="compartidos.js?v=8.2"></script>
-    <script src="escaner.js?v=1.0"></script>
+    <script src="config.js?v=1.0"></script>
+    <script src="escaner.js?v=1.1"></script>
     <script src="fotos.js?v=7.5"></script>
-    <script src="meli.js?v=8.2"></script>
+    <script src="meli.js?v=8.3"></script>
     <script src="motivos.js?v=8.2"></script>
-    <script src="reac.js?v=8.2"></script>
+    <script src="reac.js?v=8.3"></script>
     <script src="tema.js?v=1.0"></script>
     <script>
         (function () {
