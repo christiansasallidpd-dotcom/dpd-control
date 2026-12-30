@@ -1,5 +1,5 @@
 /* DPD Argentina · reac.js · Paquetes reacondicionados: por paquete, EAN dañados con cantidad y fotos */
-(window.DPD_FILES = window.DPD_FILES || {})['reac'] = '8.3';
+(window.DPD_FILES = window.DPD_FILES || {})['reac'] = '8.4';
 
 const REAC_MAX_FOTOS = 7;
 const REAC_MAX_PAQUETES = 60;
@@ -62,7 +62,7 @@ function reacPintar(p) {
             <span class="text-[11px] font-bold uppercase tracking-wider text-red-400">Paquete ${n}</span>
             <button type="button" onclick="reacQuitarPaquete('${p.id}')" class="text-neutral-500 hover:text-red-400 text-xs px-2 py-1" title="Quitar este paquete"><i class="fa-solid fa-trash-can"></i></button>
         </div>
-        <input type="text" id="reac-paquete-${p.id}" value="${reacQ(p.paquete)}" inputmode="text" autocomplete="off" autocapitalize="off" enterkeyhint="next" placeholder="Escaneá o escribí la etiqueta DPD" onkeydown="reacTecla(event,'${p.id}','paquete')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
+        <div class="flex gap-1.5"><input type="text" id="reac-paquete-${p.id}" value="${reacQ(p.paquete)}" inputmode="text" autocomplete="off" autocapitalize="off" enterkeyhint="next" placeholder="Escaneá o escribí la etiqueta DPD" onkeydown="reacTecla(event,'${p.id}','paquete')" class="flex-grow min-w-0 w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none"><button type="button" tabindex="-1" onclick="reacCamara('${p.id}')" class="shrink-0 w-10 rounded-lg bg-neutral-800 border border-neutral-700 text-neutral-300 active:bg-neutral-700" title="Escanear con la cámara"><i class="fa-solid fa-camera text-sm"></i></button></div>
         <input type="text" id="reac-ref-${p.id}" value="${reacQ(p.ref)}" maxlength="40" autocomplete="off" enterkeyhint="next" placeholder="N° de referencia del cliente" oninput="reacSet('${p.id}','ref',this.value)" onkeydown="reacTecla(event,'${p.id}','ref')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-xl py-2.5 px-3 text-white text-sm placeholder-neutral-600 outline-none">
         <label class="flex items-center gap-2 pt-1 cursor-pointer"><input type="checkbox" ${p.caja ? 'checked' : ''} onchange="reacSetCaja('${p.id}', this.checked)" class="w-4 h-4 accent-red-600"><span class="text-xs text-neutral-200 font-semibold">Solo se cambió la caja (sin EAN)</span></label>
         <div class="pt-1 ${p.caja ? 'hidden' : ''}"><span class="text-[11px] text-neutral-400">Productos dañados (código EAN y cantidad)</span></div>
@@ -82,6 +82,12 @@ function reacPintar(p) {
     }
 }
 // Llega un código válido (escaneado o escrito): se guarda y se avisa si ya estaba cargado en esta carga
+function reacCamara(pid) {
+    camAbrir({ titulo: 'Escanear paquete', continuo: false, onCodigo: cod => {
+        if (reacPaquetes.some(x => x.id !== pid && x.paquete === cod)) return false;
+        reacAceptarCodigo(pid, cod); const i = document.getElementById('reac-paquete-' + pid); if (i) i.value = cod; return true;
+    } });
+}
 function reacAceptarCodigo(pid, codigo) {
     const p = reacPaq(pid); if (!p) return;
     if (reacPaquetes.some(x => x !== p && x.paquete === codigo)) {

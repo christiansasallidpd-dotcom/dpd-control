@@ -1,8 +1,11 @@
 /* DPD Argentina · sesion.js · ingreso con operador y clave, sesión, permisos y depósito */
-(window.DPD_FILES = window.DPD_FILES || {})['sesion'] = '8.3';
+(window.DPD_FILES = window.DPD_FILES || {})['sesion'] = '8.4';
 
 // ===== Acceso: operador y clave; el Tipo define depósito y permisos =====
 const SESSION_KEY = 'dpd_session_v3';
+const USO_KEY = 'dpd_ultima_act_v1';            // última vez que se usó la app (para cerrar sesión por inactividad)
+const INACTIVIDAD_MS = 15 * 60 * 1000;
+let ultimaAct = Date.now();
 const LOGIN_OPS_KEY = 'dpd_login_ops_v2';
 const LOGIN_TIMEOUT_MS = 20000;
 const FORM_VIEWS = ['dispatch-form', 'dispatch-advanced', 'returns-form', 'returns-advanced', 'collections-form', 'signature', 'sync-ask'];
@@ -31,6 +34,13 @@ function loadSession() {
         const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
         if (s && s.sesion && s.operador && s.vence && Array.isArray(s.depositos) && s.depositos.length && Array.isArray(s.permisos)) session = s;
     } catch (_) {}
+    if (session && !session.mantener) {
+        let ult = 0; try { ult = Number(localStorage.getItem(USO_KEY)) || 0; } catch (_) {}
+        if (ult && Date.now() - ult > INACTIVIDAD_MS) {
+            session = null; homeNotice = 'Tu sesión se cerró por inactividad (15 minutos). Volvé a ingresar.';
+            try { localStorage.removeItem(SESSION_KEY); localStorage.removeItem(OPERATOR_STORAGE_KEY); localStorage.removeItem(CFG_KEY); } catch (_) {}
+        }
+    }
     if (session) {
         try {
             const o = JSON.parse(localStorage.getItem(LOGIN_OPS_KEY) || 'null');
@@ -123,7 +133,7 @@ function applyMenuPermissions() {
 function renderSessionUI() {
     const o = document.getElementById('options-session-text');
     if (o) {
-        o.textContent = session ? `Vigente hasta las ${fmtHora(session.vence)}` : 'Sin sesión iniciada';
+        o.textContent = session ? (session.mantener ? `Vigente hasta las ${fmtHora(session.vence)}` : 'Se cierra tras 15 minutos sin usar la app') : 'Sin sesión iniciada';
     }
     updateHeaderSession();
     applyMenuPermissions();
@@ -244,15 +254,18 @@ async function doLogin() {
             tipo: String(j.tipo || ''),
             depositos: (Array.isArray(j.depositos) ? j.depositos : []).filter(d => VALID_DEPOTS.includes(d)),
             permisos: Array.isArray(j.permisos) ? j.permisos.map(String) : [],
-            vence: Number(j.vence) || (Date.now() + 12 * 3600000)
+            vence: Number(j.vence) || (Date.now() + 12 * 3600000),
+            mantener: !!(document.getElementById('loginMantener') || {}).checked
         };
         if (!session.depositos.length) { session = null; showLoginError('sindepo'); return; }
         sessionExpired = false;
         homeNotice = '';
         if (typeof clearRemoteState === 'function') clearRemoteState();
+        marcarActividad(true);
         saveSession();
         if (opEl) opEl.value = '';
         if (clEl) clEl.value = '';
+        const mk = document.getElementById('loginMantener'); if (mk) mk.checked = false;
         if (!editCtx && prev && prev !== session.operador) {
             CONTROLLER_FIELDS.forEach(id => {
                 const el = document.getElementById(id);
@@ -309,10 +322,13 @@ async function logout() {
     try { pend = (await qAll()).length; } catch (_) {}
     const extra = pend ? `\n\nHay ${pend} envío${pend === 1 ? '' : 's'} pendiente${pend === 1 ? '' : 's'}: se enviarán cuando alguien inicie sesión con conexión.` : '';
     if (!confirm('¿Cerrar sesión?' + extra)) return;
+    cerrarSesionLocal('');
+}
+function cerrarSesionLocal(aviso) {
     if (typeof saveDraftNow === 'function') { saveDraftNow(); parkForm(); }
     session = null;
     sessionExpired = false;
-    homeNotice = '';
+    homeNotice = aviso || '';
     if (typeof clearRemoteState === 'function') clearRemoteState();
     try {
         localStorage.removeItem(SESSION_KEY);
@@ -330,4 +346,21 @@ async function logout() {
     updateSyncStatus();
     navTo('home');
 }
+
+// ----- cierre por inactividad (solo si no se tildó "Mantener sesión iniciada") -----
+function marcarActividad(forzar) {
+    const ahora = Date.now();
+    if (!forzar && ahora - ultimaAct < 10000) return;
+    ultimaAct = ahora;
+    try { localStorage.setItem(USO_KEY, String(ahora)); } catch (_) {}
+}
+function revisarInactividad() {
+    if (!session || session.mantener) return;
+    let ult = ultimaAct; try { ult = Math.max(ult, Number(localStorage.getItem(USO_KEY)) || 0); } catch (_) {}
+    if (Date.now() - ult <= INACTIVIDAD_MS) return;
+    cerrarSesionLocal('Tu sesión se cerró por inactividad (15 minutos). Volvé a ingresar. Lo que estabas cargando quedó guardado como borrador.');
+}
+['touchstart', 'click', 'keydown', 'input', 'scroll'].forEach(ev => document.addEventListener(ev, () => marcarActividad(false), { passive: true, capture: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) revisarInactividad(); });
+setInterval(revisarInactividad, 30000);
 // ===== Fin acceso =====

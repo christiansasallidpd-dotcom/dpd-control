@@ -201,6 +201,10 @@
                             </button>
                         </div>
                     </div>
+                    <label class="flex items-start gap-2 cursor-pointer">
+                        <input type="checkbox" id="loginMantener" class="mt-0.5 w-4 h-4 accent-red-600">
+                        <span class="text-xs text-neutral-300 leading-snug">Mantener sesión iniciada<span class="block text-[11px] text-neutral-500">Tildalo solo en tu celular personal. Si no, la sesión se cierra a los 15 minutos sin usar la app.</span></span>
+                    </label>
                     <p id="login-msg" class="text-xs text-amber-400 min-h-[1rem]"></p>
                     <button type="submit" id="login-btn" class="w-full py-3 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl transition">Ingresar</button>
                 </form>
@@ -263,6 +267,10 @@
                     <button id="btn-mod-dispatch" type="button" onclick="handleModuleClick('dispatch-mode')" class="tile"><span class="tile-ico c-red"><i class="fa-solid fa-truck-ramp-box"></i></span><b>Control de despacho</b></button>
                     <button id="btn-mod-ingresos" type="button" onclick="handleModuleClick('ingresos')" class="tile"><span class="tile-ico c-blue"><i class="fa-solid fa-clipboard-user"></i></span><b>Ingreso de choferes</b></button>
                 </div></div>
+                <div class="sec fut hidden"><div class="sec-t">Despacho · en construcción</div>
+                    <div class="rw dis"><span class="tile-ico c-red"><i class="fa-solid fa-gem"></i></span><b>Paquetes de valor</b><span class="soon">Próximamente</span></div>
+                    <div class="rw dis"><span class="tile-ico c-blue"><i class="fa-solid fa-file-export"></i></span><b>Planilla de despacho a externos</b><span class="soon">Próximamente</span></div>
+                </div>
                 <div class="sec" id="sec-devol"><div class="sec-t">Devoluciones</div><div class="grid-t">
                     <button id="btn-mod-returns" type="button" onclick="handleModuleClick('returns-mode')" class="tile"><span class="tile-ico c-red"><i class="fa-solid fa-rotate-left"></i></span><b>Control de devoluciones</b></button>
                     <button id="btn-mod-meli" type="button" onclick="handleModuleClick('meli')" class="tile"><span class="tile-ico c-amber"><i class="fa-solid fa-box-open"></i></span><b>Devoluciones MELI</b></button>
@@ -272,6 +280,12 @@
                     <button id="btn-mod-collections" type="button" onclick="handleModuleClick('collections-form')" class="tile"><span class="tile-ico c-blue"><i class="fa-solid fa-boxes-stacked"></i></span><b>Control de colectas</b></button>
                     <button id="btn-mod-motivos" type="button" onclick="handleModuleClick('motivos')" class="tile"><span class="tile-ico c-purple"><i class="fa-solid fa-triangle-exclamation"></i></span><b>Motivos de retornos</b></button>
                 </div></div>
+                <div class="sec fut hidden"><div class="sec-t">Otros · en construcción</div>
+                    <div class="rw dis"><span class="tile-ico c-green"><i class="fa-solid fa-boxes-packing"></i></span><b>Inventario</b><span class="soon">Próximamente</span></div>
+                    <div class="rw dis"><span class="tile-ico c-amber"><i class="fa-solid fa-magnifying-glass"></i></span><b>Búsqueda de paquetes</b><span class="soon">Próximamente</span></div>
+                    <div class="rw dis"><span class="tile-ico c-purple"><i class="fa-solid fa-magnifying-glass-plus"></i></span><b>Búsqueda con información</b><span class="soon">Próximamente</span></div>
+                    <div class="rw dis"><span class="tile-ico c-blue"><i class="fa-solid fa-graduation-cap"></i></span><b>Capacitación mensual</b><span class="soon">Próximamente</span></div>
+                </div>
                 <div class="sec fut hidden"><div class="sec-t">Próximamente</div>
                     <div class="rw dis"><span class="tile-ico c-green"><i class="fa-solid fa-clipboard-check"></i></span><b>Chequeo de autoelevador</b><span class="soon">Próximamente</span></div>
                 </div>
@@ -1200,14 +1214,14 @@
     </div></nav>
 
     <!-- LÓGICA JAVASCRIPT -->
-    <script>window.DPD_ESPERADOS = {"nucleo": "8.2", "listados": "7.1", "sesion": "8.3", "borradores": "8.2", "menu": "8.2", "guardia": "8.3", "sync": "8.4", "registros": "8.2", "ingresos": "7.1", "navegacion": "8.2", "firma": "7.3", "pdf": "8.3", "despacho": "8.2", "devoluciones": "8.2", "colectas": "8.2", "actividad": "8.1", "avanzado": "1.2", "camara": "1.0", "compartidos": "8.2", "config": "1.0", "escaner": "1.1", "fotos": "7.5", "meli": "8.3", "motivos": "8.2", "reac": "8.3", "tema": "1.0"};</script>
+    <script>window.DPD_ESPERADOS = {"nucleo": "8.2", "listados": "7.1", "sesion": "8.4", "borradores": "8.2", "menu": "8.2", "guardia": "8.3", "sync": "8.5", "registros": "8.2", "ingresos": "7.1", "navegacion": "8.2", "firma": "7.3", "pdf": "8.3", "despacho": "8.2", "devoluciones": "8.2", "colectas": "8.2", "actividad": "8.1", "avanzado": "1.2", "camara": "1.0", "compartidos": "8.2", "config": "1.0", "escaner": "1.1", "fotos": "7.5", "meli": "8.3", "motivos": "8.3", "reac": "8.4", "tema": "1.0"};</script>
     <script src="nucleo.js?v=8.2"></script>
     <script src="listados.js?v=7.1"></script>
-    <script src="sesion.js?v=8.3"></script>
+    <script src="sesion.js?v=8.4"></script>
     <script src="borradores.js?v=8.2"></script>
     <script src="menu.js?v=8.2"></script>
     <script src="guardia.js?v=8.3"></script>
-    <script src="sync.js?v=8.4"></script>
+    <script src="sync.js?v=8.5"></script>
     <script src="registros.js?v=8.2"></script>
     <script src="ingresos.js?v=7.1"></script>
     <script src="navegacion.js?v=8.2"></script>
@@ -1224,8 +1238,8 @@
     <script src="escaner.js?v=1.1"></script>
     <script src="fotos.js?v=7.5"></script>
     <script src="meli.js?v=8.3"></script>
-    <script src="motivos.js?v=8.2"></script>
-    <script src="reac.js?v=8.3"></script>
+    <script src="motivos.js?v=8.3"></script>
+    <script src="reac.js?v=8.4"></script>
     <script src="tema.js?v=1.0"></script>
     <script>
         (function () {

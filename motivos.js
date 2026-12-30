@@ -1,5 +1,5 @@
 /* DPD Argentina · motivos.js · Motivos de retorno: paquetes agrupados por motivo (con fotos opcionales) */
-(window.DPD_FILES = window.DPD_FILES || {})['motivos'] = '8.2';
+(window.DPD_FILES = window.DPD_FILES || {})['motivos'] = '8.3';
 
 const MOT_MAX_FOTOS = 3;
 const MOT_MAX_FILAS = 150;
@@ -134,7 +134,7 @@ function motPintarFila(g, f) {
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Paquete ${n}</span>
             <button type="button" onclick="motQuitarFila('${g.id}','${f.id}')" class="text-neutral-600 hover:text-red-400 text-[11px] px-1.5" title="Quitar paquete"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <input type="text" id="mot-codigo-${f.id}" value="${motQ(f.codigo)}" inputmode="text" autocomplete="off" autocapitalize="off" enterkeyhint="next" placeholder="Escaneá o escribí la etiqueta DPD" onkeydown="motTeclaCodigo(event,'${g.id}','${f.id}')" class="w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-lg py-2 px-2.5 text-white text-sm tracking-wide placeholder-neutral-600 outline-none">
+        <div class="flex gap-1.5"><input type="text" id="mot-codigo-${f.id}" value="${motQ(f.codigo)}" inputmode="text" autocomplete="off" autocapitalize="off" enterkeyhint="next" placeholder="Escaneá o escribí la etiqueta DPD" onkeydown="motTeclaCodigo(event,'${g.id}','${f.id}')" class="flex-grow min-w-0 w-full bg-neutral-950 border border-neutral-800 focus:border-red-600 rounded-lg py-2 px-2.5 text-white text-sm tracking-wide placeholder-neutral-600 outline-none"><button type="button" tabindex="-1" onclick="motCamara('${g.id}')" class="shrink-0 w-10 rounded-lg bg-neutral-800 border border-neutral-700 text-neutral-300 active:bg-neutral-700" title="Escanear con la cámara"><i class="fa-solid fa-camera text-sm"></i></button></div>
         <div class="flex items-center gap-2 flex-wrap">${minis}${botonFoto}<span class="text-[10px] text-neutral-500">${f.fotos.length ? f.fotos.length + '/' + MOT_MAX_FOTOS + ' fotos' : 'Foto opcional (hasta ' + MOT_MAX_FOTOS + ')'}</span></div>
         <p class="text-[11px] text-red-400 ${f.error ? '' : 'hidden'}">${escapeHtml(f.error || '')}</p>`;
     const inp = document.getElementById('mot-codigo-' + f.id);
@@ -148,6 +148,17 @@ function motPintarFila(g, f) {
 }
 
 // Llega un código válido (escaneado o escrito): se guarda, se avisa si ya estaba y se abre el paquete siguiente
+function motCamara(gid) {
+    const g = motGrupo(gid); if (!g) return;
+    camAbrir({ titulo: 'Escanear paquetes (motivo)', continuo: true, onCodigo: cod => {
+        if (motLista().some(x => x.f.codigo === cod)) return false;
+        let f = g.filas.find(x => !x.codigo);
+        if (!f) f = motAgregarFila(gid, false);
+        if (!f) return false;
+        motAceptarCodigo(gid, f.id, cod);
+        return true;
+    } });
+}
 function motAceptarCodigo(gid, fid, codigo) {
     const g = motGrupo(gid), f = motFila(gid, fid); if (!g || !f) return;
     if (motLista().some(x => x.f !== f && x.f.codigo === codigo)) {
