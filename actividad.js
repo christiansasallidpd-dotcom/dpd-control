@@ -1,5 +1,5 @@
 /* DPD Argentina · actividad.js · resumen de lo hecho hoy con la app (solo en este celular) */
-(window.DPD_FILES = window.DPD_FILES || {})['actividad'] = '8.1';
+(window.DPD_FILES = window.DPD_FILES || {})['actividad'] = '8.2';
 
 const ACT_KEY = 'dpd_actividad_v1';
 // Filas del resumen de Operaciones, en el orden pedido; cada una se muestra si el usuario tiene el permiso
@@ -9,6 +9,10 @@ const ACT_FILAS = [
     { k: 'reac', perm: 'reacondicionados', label: 'Paquetes reacondicionados', ico: 'fa-recycle', col: 'c-green' },
     { k: 'motivos', perm: 'roturas', label: 'Paquetes pasados a devolución', ico: 'fa-triangle-exclamation', col: 'c-purple' },
     { k: 'colectas', perm: 'colectas', label: 'Colectas recibidas', ico: 'fa-boxes-stacked', col: 'c-blue' },
+    { k: 'remito', perm: 'despacho', label: 'Remitos de despacho', ico: 'fa-file-export', col: 'c-blue' },
+    { k: 'valor', perm: 'despacho', label: 'Paquetes de valor', ico: 'fa-gem', col: 'c-red' },
+    { k: 'inventario', perm: 'inventario', label: 'Inventarios', ico: 'fa-boxes-packing', col: 'c-green' },
+    { k: 'busqueda', perm: 'busqueda', label: 'Búsquedas', ico: 'fa-magnifying-glass', col: 'c-amber' },
     { k: 'meli', perm: 'meli', label: 'Devoluciones MELI', ico: 'fa-box-open', col: 'c-amber' }
 ];
 

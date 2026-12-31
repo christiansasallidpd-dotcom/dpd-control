@@ -265,29 +265,25 @@
             <div id="mh-operaciones">
                 <div class="sec" id="sec-despacho"><div class="sec-t">Despacho</div><div class="grid-t">
                     <button id="btn-mod-dispatch" type="button" onclick="handleModuleClick('dispatch-mode')" class="tile"><span class="tile-ico c-red"><i class="fa-solid fa-truck-ramp-box"></i></span><b>Control de despacho</b></button>
+                    <button id="btn-mod-remito" type="button" onclick="handleModuleClick('remito-form')" class="tile"><span class="tile-ico c-blue"><i class="fa-solid fa-file-export"></i></span><b>Remito de despacho</b></button>
+                    <button id="btn-mod-valor" type="button" onclick="handleModuleClick('valor-form')" class="tile"><span class="tile-ico c-red"><i class="fa-solid fa-gem"></i></span><b>Paquetes de valor</b></button>
                     <button id="btn-mod-ingresos" type="button" onclick="handleModuleClick('ingresos')" class="tile"><span class="tile-ico c-blue"><i class="fa-solid fa-clipboard-user"></i></span><b>Ingreso de choferes</b></button>
                 </div></div>
-                <div class="sec fut hidden"><div class="sec-t">Despacho · en construcción</div>
-                    <div class="rw dis"><span class="tile-ico c-red"><i class="fa-solid fa-gem"></i></span><b>Paquetes de valor</b><span class="soon">Próximamente</span></div>
-                    <div class="rw dis"><span class="tile-ico c-blue"><i class="fa-solid fa-file-export"></i></span><b>Planilla de despacho a externos</b><span class="soon">Próximamente</span></div>
-                </div>
                 <div class="sec" id="sec-devol"><div class="sec-t">Devoluciones</div><div class="grid-t">
                     <button id="btn-mod-returns" type="button" onclick="handleModuleClick('returns-mode')" class="tile"><span class="tile-ico c-red"><i class="fa-solid fa-rotate-left"></i></span><b>Control de devoluciones</b></button>
                     <button id="btn-mod-meli" type="button" onclick="handleModuleClick('meli')" class="tile"><span class="tile-ico c-amber"><i class="fa-solid fa-box-open"></i></span><b>Devoluciones MELI</b></button>
                 </div></div>
                 <div class="sec" id="sec-otros"><div class="sec-t">Otros</div><div class="grid-t">
                     <button id="btn-mod-reac" type="button" onclick="handleModuleClick('reac')" class="tile"><span class="tile-ico c-green"><i class="fa-solid fa-recycle"></i></span><b>Paquetes reacondicionados</b></button>
+                    <button id="btn-mod-inventario" type="button" onclick="handleModuleClick('inventario')" class="tile"><span class="tile-ico c-green"><i class="fa-solid fa-boxes-packing"></i></span><b>Inventario</b></button>
+                    <button id="btn-mod-busqueda" type="button" onclick="handleModuleClick('busqueda')" class="tile"><span class="tile-ico c-amber"><i class="fa-solid fa-magnifying-glass"></i></span><b>Búsqueda de paquetes</b></button>
+                    <button id="btn-mod-info" type="button" onclick="handleModuleClick('info')" class="tile"><span class="tile-ico c-purple"><i class="fa-solid fa-magnifying-glass-plus"></i></span><b>Búsqueda con información</b></button>
                     <button id="btn-mod-collections" type="button" onclick="handleModuleClick('collections-form')" class="tile"><span class="tile-ico c-blue"><i class="fa-solid fa-boxes-stacked"></i></span><b>Control de colectas</b></button>
                     <button id="btn-mod-motivos" type="button" onclick="handleModuleClick('motivos')" class="tile"><span class="tile-ico c-purple"><i class="fa-solid fa-triangle-exclamation"></i></span><b>Motivos de retornos</b></button>
                 </div></div>
-                <div class="sec fut hidden"><div class="sec-t">Otros · en construcción</div>
-                    <div class="rw dis"><span class="tile-ico c-green"><i class="fa-solid fa-boxes-packing"></i></span><b>Inventario</b><span class="soon">Próximamente</span></div>
-                    <div class="rw dis"><span class="tile-ico c-amber"><i class="fa-solid fa-magnifying-glass"></i></span><b>Búsqueda de paquetes</b><span class="soon">Próximamente</span></div>
-                    <div class="rw dis"><span class="tile-ico c-purple"><i class="fa-solid fa-magnifying-glass-plus"></i></span><b>Búsqueda con información</b><span class="soon">Próximamente</span></div>
-                    <div class="rw dis"><span class="tile-ico c-blue"><i class="fa-solid fa-graduation-cap"></i></span><b>Capacitación mensual</b><span class="soon">Próximamente</span></div>
-                </div>
                 <div class="sec fut hidden"><div class="sec-t">Próximamente</div>
                     <div class="rw dis"><span class="tile-ico c-green"><i class="fa-solid fa-clipboard-check"></i></span><b>Chequeo de autoelevador</b><span class="soon">Próximamente</span></div>
+                    <div class="rw dis"><span class="tile-ico c-blue"><i class="fa-solid fa-graduation-cap"></i></span><b>Capacitación mensual</b><span class="soon">Próximamente</span></div>
                 </div>
             </div>
 
@@ -933,6 +929,163 @@
         </section>
 
         <!-- VISTA 4: FORMULARIO RECEPCIÓN DE COLECTAS -->
+        <section id="view-inventario" class="hidden space-y-3 py-3 pb-28"><div id="inv-root" class="space-y-3"></div></section>
+        <section id="view-busqueda" class="hidden space-y-3 py-3 pb-28"><div id="busq-root" class="space-y-3"></div></section>
+        <section id="view-info" class="hidden space-y-3 py-3 pb-28"><div id="info-root" class="space-y-3"></div></section>
+
+        <section id="view-remito-form" class="hidden space-y-5 pb-8">
+            <div class="flex items-center justify-between">
+                <button type="button" onclick="backAction()" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800"><i class="fa-solid fa-arrow-left mr-1"></i> Volver</button>
+                <span data-paso="1" class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold whitespace-nowrap">Paso 1 de 2</span>
+            </div>
+            <div class="mb-1">
+                <h2 id="title-remito-form" class="text-xl font-bold text-white">Remito de despacho</h2>
+                <p class="text-xs text-neutral-400">Entrega de carga a un TPD u operador externo: el chofer firma una sola vez por el total</p>
+            </div>
+            <form id="remitoForm" onsubmit="event.preventDefault();" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Destino (empresa que recibe) *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400"><i class="fa-solid fa-building"></i></span>
+                        <input type="text" id="remitoEmpresa" maxlength="60" required placeholder="Ej. TPD Norte S.A." oninput="validateRemitoForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Dirección <span class="text-neutral-500 lowercase font-normal">(opcional)</span></label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400"><i class="fa-solid fa-location-dot"></i></span>
+                        <input type="text" id="remitoDireccion" maxlength="80" placeholder="Dirección del destino" oninput="validateRemitoForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">C.U.I.T. <span class="text-neutral-500 lowercase font-normal">(opcional)</span></label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400"><i class="fa-solid fa-hashtag"></i></span>
+                        <input type="text" id="remitoCuit" maxlength="13" inputmode="numeric" placeholder="Ej. 30-12345678-9" oninput="this.value = this.value.replace(/[^0-9-]/g, ''); validateRemitoForm();" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Nombre del Chófer *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400"><i class="fa-solid fa-id-card"></i></span>
+                        <input type="text" id="remitoDriverName" list="driversDatalist" required placeholder="Ej. Juan Pérez" oninput="validateRemitoForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">DNI del Chófer *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400"><i class="fa-solid fa-address-card"></i></span>
+                        <input type="text" id="remitoDni" maxlength="9" inputmode="numeric" placeholder="Ej. 35123456" oninput="this.value = this.value.replace(/[^0-9]/g, ''); validateRemitoForm();" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Transporte <span class="text-neutral-500 lowercase font-normal">(opcional)</span></label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400"><i class="fa-solid fa-truck"></i></span>
+                        <input type="text" id="remitoTransporte" maxlength="60" placeholder="Empresa de transporte" oninput="validateRemitoForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Paquetes *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400"><i class="fa-solid fa-cubes"></i></span>
+                        <input type="text" id="remitoPackagesCount" maxlength="4" inputmode="numeric" required placeholder="Automático" oninput="this.value = this.value.replace(/[^0-9]/g, ''); validateRemitoForm();" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-500 outline-none">
+                    </div>
+                </div>
+                <div id="adv-slot-remito" class="space-y-3"></div>
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Observaciones</label>
+                    <textarea id="remitoObservations" rows="3" placeholder="Detalles de la carga, anomalías, etc." class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl p-3 text-white text-sm placeholder-neutral-500 outline-none"></textarea>
+                </div>
+                <details id="remito-form-datos" class="bg-neutral-900 border border-neutral-800 rounded-2xl px-4 py-2.5">
+                    <summary class="text-xs font-semibold text-neutral-400 cursor-pointer"><i class="fa-solid fa-user-check text-red-500 mr-1.5"></i> Datos del control (operador, fecha y hora)</summary>
+                    <div class="space-y-3 pt-3">
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Nombre del Controlador *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400"><i class="fa-solid fa-user-check"></i></span>
+                        <input type="text" id="remitoControllerName" list="operatorsDatalist" required placeholder="Ej. Carlos Mendoza" oninput="validateRemitoForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Fecha y Hora de Control</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400"><i class="fa-solid fa-clock"></i></span>
+                        <input type="text" id="remitoDateTime" readonly class="w-full bg-neutral-900/60 border border-neutral-800 text-neutral-400 rounded-xl py-3 pl-10 pr-4 text-sm font-mono cursor-not-allowed outline-none">
+                    </div>
+                </div>
+                    </div>
+                </details>
+                <div class="pt-2">
+                    <button type="button" id="btnSignRemito" disabled onclick="goToSignature('remito')" class="w-full flex items-center justify-center space-x-2 py-3.5 px-4 bg-red-600 hover:bg-red-700 disabled:bg-neutral-900 disabled:text-neutral-600 text-white font-bold rounded-xl transition">
+                        <i class="fa-solid fa-pen-nib"></i>
+                        <span id="lbl-sign-remito">Ir a Firmar</span>
+                    </button>
+                    <button type="button" data-hold="1" onclick="holdCurrentForm()" class="w-full mt-2 flex items-center justify-center space-x-2 py-2.5 px-4 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-xl transition">
+                        <i class="fa-solid fa-pause text-amber-400"></i>
+                        <span>Dejar en espera</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section id="view-valor-form" class="hidden space-y-5 pb-8">
+            <div class="flex items-center justify-between">
+                <button type="button" onclick="backAction()" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800"><i class="fa-solid fa-arrow-left mr-1"></i> Volver</button>
+                <span data-paso="1" class="text-xs bg-red-600/10 text-red-500 border border-red-600/30 px-2.5 py-1 rounded-full font-bold whitespace-nowrap">Paso 1 de 2</span>
+            </div>
+            <div class="mb-1">
+                <h2 id="title-valor-form" class="text-xl font-bold text-white">Paquetes de valor</h2>
+                <p class="text-xs text-neutral-400">Escaneá los paquetes de valor de la ruta y el chófer firma por el total</p>
+            </div>
+            <form id="valorForm" onsubmit="event.preventDefault();" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Nombre del Chófer *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400"><i class="fa-solid fa-id-card"></i></span>
+                        <input type="text" id="valorDriverName" list="driversDatalist" required placeholder="Ej. Juan Pérez" oninput="validateValorForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Total de paquetes (lo escaneado)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400"><i class="fa-solid fa-cubes"></i></span>
+                        <input type="text" id="valorPackagesCount" readonly tabindex="-1" placeholder="0" class="w-full bg-neutral-900/60 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-500 outline-none">
+                    </div>
+                </div>
+                <div id="adv-slot-valor" class="space-y-3"></div>
+                <details id="valor-form-datos" class="bg-neutral-900 border border-neutral-800 rounded-2xl px-4 py-2.5">
+                    <summary class="text-xs font-semibold text-neutral-400 cursor-pointer"><i class="fa-solid fa-user-check text-red-500 mr-1.5"></i> Datos del control (operador, fecha y hora)</summary>
+                    <div class="space-y-3 pt-3">
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Nombre del Controlador *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400"><i class="fa-solid fa-user-check"></i></span>
+                        <input type="text" id="valorControllerName" list="operatorsDatalist" required placeholder="Ej. Carlos Mendoza" oninput="validateValorForm()" class="w-full bg-neutral-900 border border-neutral-800 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl py-3 pl-10 pr-4 text-white text-sm placeholder-neutral-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Fecha y Hora de Control</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400"><i class="fa-solid fa-clock"></i></span>
+                        <input type="text" id="valorDateTime" readonly class="w-full bg-neutral-900/60 border border-neutral-800 text-neutral-400 rounded-xl py-3 pl-10 pr-4 text-sm font-mono cursor-not-allowed outline-none">
+                    </div>
+                </div>
+                    </div>
+                </details>
+                <div class="pt-2">
+                    <button type="button" id="btnSignValor" disabled onclick="goToSignature('valor')" class="w-full flex items-center justify-center space-x-2 py-3.5 px-4 bg-red-600 hover:bg-red-700 disabled:bg-neutral-900 disabled:text-neutral-600 text-white font-bold rounded-xl transition">
+                        <i class="fa-solid fa-pen-nib"></i>
+                        <span id="lbl-sign-valor">Ir a Firmar</span>
+                    </button>
+                    <button type="button" data-hold="1" onclick="holdCurrentForm()" class="w-full mt-2 flex items-center justify-center space-x-2 py-2.5 px-4 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold rounded-xl transition">
+                        <i class="fa-solid fa-pause text-amber-400"></i>
+                        <span>Dejar en espera</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
         <section id="view-collections-form" class="hidden space-y-5 pb-8">
             <div class="flex items-center justify-between">
                 <button type="button" onclick="backAction()" class="text-neutral-400 hover:text-white text-xs bg-neutral-900 px-3 py-1.5 rounded-lg border border-neutral-800"><i class="fa-solid fa-arrow-left mr-1"></i> Volver</button>
@@ -1214,29 +1367,32 @@
     </div></nav>
 
     <!-- LÓGICA JAVASCRIPT -->
-    <script>window.DPD_ESPERADOS = {"nucleo": "8.2", "listados": "7.1", "sesion": "8.4", "borradores": "8.2", "menu": "8.2", "guardia": "8.3", "sync": "8.5", "registros": "8.2", "ingresos": "7.1", "navegacion": "8.2", "firma": "7.3", "pdf": "8.3", "despacho": "8.2", "devoluciones": "8.2", "colectas": "8.2", "actividad": "8.1", "avanzado": "1.2", "camara": "1.0", "compartidos": "8.2", "config": "1.0", "escaner": "1.1", "fotos": "7.5", "meli": "8.3", "motivos": "8.3", "reac": "8.4", "tema": "1.0"};</script>
-    <script src="nucleo.js?v=8.2"></script>
+    <script>window.DPD_ESPERADOS = {"nucleo": "8.3", "listados": "7.1", "sesion": "8.4", "borradores": "8.3", "menu": "8.3", "guardia": "8.3", "sync": "8.6", "registros": "8.3", "ingresos": "7.1", "navegacion": "8.3", "firma": "7.4", "pdf": "8.4", "despacho": "8.2", "devoluciones": "8.2", "colectas": "8.2", "actividad": "8.2", "avanzado": "1.4", "camara": "1.0", "compartidos": "8.2", "config": "1.0", "despachoext": "1.0", "escaneos": "1.0", "escaner": "1.2", "fotos": "7.5", "logo": "1.0", "meli": "8.3", "motivos": "8.3", "reac": "8.4", "tema": "1.0"};</script>
+    <script src="nucleo.js?v=8.3"></script>
     <script src="listados.js?v=7.1"></script>
     <script src="sesion.js?v=8.4"></script>
-    <script src="borradores.js?v=8.2"></script>
-    <script src="menu.js?v=8.2"></script>
+    <script src="borradores.js?v=8.3"></script>
+    <script src="menu.js?v=8.3"></script>
     <script src="guardia.js?v=8.3"></script>
-    <script src="sync.js?v=8.5"></script>
-    <script src="registros.js?v=8.2"></script>
+    <script src="sync.js?v=8.6"></script>
+    <script src="registros.js?v=8.3"></script>
     <script src="ingresos.js?v=7.1"></script>
-    <script src="navegacion.js?v=8.2"></script>
-    <script src="firma.js?v=7.3"></script>
-    <script src="pdf.js?v=8.3"></script>
+    <script src="navegacion.js?v=8.3"></script>
+    <script src="firma.js?v=7.4"></script>
+    <script src="pdf.js?v=8.4"></script>
     <script src="despacho.js?v=8.2"></script>
     <script src="devoluciones.js?v=8.2"></script>
     <script src="colectas.js?v=8.2"></script>
-    <script src="actividad.js?v=8.1"></script>
-    <script src="avanzado.js?v=1.2"></script>
+    <script src="actividad.js?v=8.2"></script>
+    <script src="avanzado.js?v=1.4"></script>
     <script src="camara.js?v=1.0"></script>
     <script src="compartidos.js?v=8.2"></script>
     <script src="config.js?v=1.0"></script>
-    <script src="escaner.js?v=1.1"></script>
+    <script src="despachoext.js?v=1.0"></script>
+    <script src="escaneos.js?v=1.0"></script>
+    <script src="escaner.js?v=1.2"></script>
     <script src="fotos.js?v=7.5"></script>
+    <script src="logo.js?v=1.0"></script>
     <script src="meli.js?v=8.3"></script>
     <script src="motivos.js?v=8.3"></script>
     <script src="reac.js?v=8.4"></script>

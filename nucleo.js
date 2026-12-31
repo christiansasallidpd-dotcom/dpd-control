@@ -1,5 +1,5 @@
 /* DPD Argentina · nucleo.js · estado general, configuración de módulos, arranque */
-(window.DPD_FILES = window.DPD_FILES || {})['nucleo'] = '8.2';
+(window.DPD_FILES = window.DPD_FILES || {})['nucleo'] = '8.3';
 
 const RECORDS_STORAGE_KEY = 'dpd_argentina_csv_rows_by_day_v1';
 const DEPOT_STORAGE_KEY = 'dpd_argentina_selected_depot_v1';
@@ -34,6 +34,16 @@ const MODULE_CONFIG = {
         label: 'Recepción de devoluciones',
         headers: ['FechaHora', 'Depo', 'Controlador', 'Chofer', 'Tour', 'Paquetes', 'Retiros', 'Observaciones', 'ArchivoPDF', 'Modo', 'CodigosPaquetes']
     },
+    remito: {
+        slug: 'remito_de_despacho',
+        label: 'Remito de despacho',
+        headers: ['FechaHora', 'Depo', 'Controlador', 'Chofer', 'DNI', 'Transporte', 'Empresa', 'Direccion', 'CUIT', 'Paquetes', 'Observaciones', 'ArchivoPDF', 'Modo', 'CodigosPaquetes']
+    },
+    valor: {
+        slug: 'paquetes_de_valor',
+        label: 'Paquetes de valor',
+        headers: ['FechaHora', 'Depo', 'Controlador', 'Chofer', 'Paquetes', 'ArchivoPDF', 'Modo', 'CodigosPaquetes']
+    },
     collections: {
         slug: 'recepcion_de_colectas',
         label: 'Recepción de colectas',
@@ -50,6 +60,11 @@ const VIEW_SUBTITLES = {
     'motivos': 'Retornos',
     'meli': 'MELI',
     'reac': 'Reacond.',
+    'inventario': 'Inventario',
+    'busqueda': 'Búsqueda',
+    'info': 'Búsqueda info',
+    'remito-form': 'Despacho',
+    'valor-form': 'Despacho',
     'menu': 'Control operativo',
     'records': 'Registros',
     'options': 'Opciones',
@@ -98,6 +113,8 @@ function ensureDateBucket(dateKey) {
         recordsByDate[dateKey] = {
             dispatch: [],
             returns: [],
+            remito: [],
+            valor: [],
             collections: []
         };
     }

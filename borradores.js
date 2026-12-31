@@ -1,5 +1,5 @@
 /* DPD Argentina · borradores.js · controles en espera, botón atrás, pregunta de sincronización de carga */
-(window.DPD_FILES = window.DPD_FILES || {})['borradores'] = '8.2';
+(window.DPD_FILES = window.DPD_FILES || {})['borradores'] = '8.3';
 
 // ===== Controles en espera (borradores), botón atrás y pregunta de sincronización =====
 const DRAFTS_KEY = 'dpd_drafts_v1';
@@ -7,9 +7,11 @@ const DRAFT_TTL_MS = 48 * 3600 * 1000;
 const DRAFT_FLOWS = {
     dispatch:    { form: 'dispatchForm',    view: 'dispatch-form',    label: 'Control de despacho',       driver: 'driverName',    tour: 'tourCode' },
     returns:     { form: 'returnsForm',     view: 'returns-form',     label: 'Recepción de devoluciones', driver: 'retDriverName', tour: 'retTourCode' },
+    remito:      { form: 'remitoForm',      view: 'remito-form',      label: 'Remito de despacho',        driver: 'remitoDriverName', tour: '' },
+    valor:       { form: 'valorForm',       view: 'valor-form',       label: 'Paquetes de valor',         driver: 'valorDriverName', tour: '' },
     collections: { form: 'collectionsForm', view: 'collections-form', label: 'Recepción de colectas',     driver: 'colDriverName', tour: '' }
 };
-const DRAFT_SKIP_FIELDS = ['controlDateTime', 'retDateTime', 'colDateTime'];
+const DRAFT_SKIP_FIELDS = ['controlDateTime', 'retDateTime', 'colDateTime', 'remitoDateTime', 'valorDateTime'];
 let drafts = [];
 let currentDraftId = null;
 let draftTimer = null;
@@ -30,7 +32,7 @@ function persistDrafts() {
 }
 
 function formFlowOfView(v) {
-    return v === 'dispatch-form' ? 'dispatch' : v === 'returns-form' ? 'returns' : v === 'collections-form' ? 'collections' : null;
+    return v === 'remito-form' ? 'remito' : v === 'valor-form' ? 'valor' : v === 'dispatch-form' ? 'dispatch' : v === 'returns-form' ? 'returns' : v === 'collections-form' ? 'collections' : null;
 }
 
 function activeFormFlow() {
@@ -86,10 +88,10 @@ function scheduleDraftSave() {
     draftTimer = setTimeout(saveDraftNow, 500);
 }
 document.addEventListener('input', e => {
-    if (e.target && e.target.closest && e.target.closest('#dispatchForm,#returnsForm,#collectionsForm')) scheduleDraftSave();
+    if (e.target && e.target.closest && e.target.closest('#dispatchForm,#returnsForm,#collectionsForm,#remitoForm,#valorForm')) scheduleDraftSave();
 });
 document.addEventListener('change', e => {
-    if (e.target && e.target.closest && e.target.closest('#dispatchForm,#returnsForm,#collectionsForm')) scheduleDraftSave();
+    if (e.target && e.target.closest && e.target.closest('#dispatchForm,#returnsForm,#collectionsForm,#remitoForm,#valorForm')) scheduleDraftSave();
 });
 
 function removeDraft(id) {
@@ -158,6 +160,7 @@ function resumeDraft(id) {
     currentDraftId = d.id;
     activeFlow = d.flow;
     validateDispatchForm(); validateReturnsForm(); validateCollectionsForm();
+    if (typeof validateRemitoForm === 'function') { validateRemitoForm(); validateValorForm(); }
     navTo(DRAFT_FLOWS[d.flow].view);
 }
 
@@ -239,8 +242,7 @@ function backAction() {
     if (currentView === 'signature') return backFromSignature();
     if (currentView === 'login-error') return retryLogin();
     if (['home', 'menu', 'sync-ask'].includes(currentView)) return;   // ahí no se retrocede
-    if (['dispatch-form', 'dispatch-advanced'].includes(currentView)) return navTo(currentView === 'dispatch-form' ? 'dispatch-mode' : 'dispatch-mode');
-    if (currentView === 'returns-form' || currentView === 'returns-advanced') return navTo('returns-mode');
+    if (['dispatch-form', 'dispatch-advanced', 'returns-form', 'returns-advanced', 'remito-form', 'valor-form'].includes(currentView)) return navTo('menu');
     navTo('menu');
 }
 

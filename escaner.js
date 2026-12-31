@@ -1,5 +1,5 @@
 /* DPD Argentina · escaner.js · Motor de lectura de etiquetas DPD (lector láser TC58 en modo teclado, o tipeo manual) */
-(window.DPD_FILES = window.DPD_FILES || {})['escaner'] = '1.1';
+(window.DPD_FILES = window.DPD_FILES || {})['escaner'] = '1.2';
 
 /*
  * dpdParse(raw) -> { ok, codigo, tipo, extra } | { ok:false, error }
@@ -68,6 +68,19 @@ function dpdParse(raw, opts) {
 }
 
 // ---------- ayudas comunes para los formularios ----------
+// Sonidos distintos para cada situación: 'ok' (lectura), 'dup' (repetido / error), 'hit' (está en la lista buscada), 'info' (se encontró información)
+function dpdTono(tipo) {
+    if (tipo === 'ok') return dpdBip(true);
+    if (tipo === 'dup') return dpdBip(false);
+    try { if (navigator.vibrate) navigator.vibrate(tipo === 'hit' ? [60, 40, 60, 40, 120] : [50, 30, 50]); } catch (_) {}
+    try {
+        const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+        window.__dpdAudio = window.__dpdAudio || new C();
+        const a = window.__dpdAudio;
+        const notas = tipo === 'hit' ? [[880, 0, 0.09], [1175, 0.1, 0.09], [1568, 0.2, 0.18]] : [[1200, 0, 0.07], [1600, 0.09, 0.07]];
+        notas.forEach(n => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = n[0]; g.gain.value = 0.09; o.connect(g); g.connect(a.destination); o.start(a.currentTime + n[1]); o.stop(a.currentTime + n[1] + n[2]); });
+    } catch (_) {}
+}
 function dpdBip(ok) {
     try { if (navigator.vibrate) navigator.vibrate(ok ? 40 : [90, 60, 90]); } catch (_) {}
     try {

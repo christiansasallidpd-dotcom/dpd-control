@@ -1,5 +1,5 @@
 /* DPD Argentina · firma.js · pantalla y lienzo de firma */
-(window.DPD_FILES = window.DPD_FILES || {})['firma'] = '7.3';
+(window.DPD_FILES = window.DPD_FILES || {})['firma'] = '7.4';
 
 function goToSignature(flow) {
     if (editCtx && editCtx.remote) { saveRemoteEdit(flow); return; }   // registro de otro operador: se guarda directo, sin nueva firma
@@ -13,7 +13,9 @@ function goToSignature(flow) {
     navTo('signature');
 }
 function backFromSignature() {
-    if (activeFlow === 'dispatch') navTo('dispatch-form');
+    if (activeFlow === 'remito') navTo('remito-form');
+    else if (activeFlow === 'valor') navTo('valor-form');
+    else if (activeFlow === 'dispatch') navTo('dispatch-form');
     else if (activeFlow === 'returns') navTo('returns-form');
     else navTo('collections-form');
 }

@@ -1,5 +1,5 @@
 /* DPD Argentina · menu.js · depósito, menú y Registros del día */
-(window.DPD_FILES = window.DPD_FILES || {})['menu'] = '8.2';
+(window.DPD_FILES = window.DPD_FILES || {})['menu'] = '8.3';
 
 function loadPersistedDepot() {
     try {
@@ -74,6 +74,10 @@ function handleModuleClick(targetView) {
         alert('Tu usuario no tiene un depósito asignado. Consultá con el administrador.');
         return;
     }
+    if (targetView === 'dispatch-mode') return abrirControl('dispatch', true);     // un solo control de despacho (con paquetes escaneados)
+    if (targetView === 'returns-mode') return abrirControl('returns', true);
+    if (targetView === 'remito-form') return abrirControl('remito', true);
+    if (targetView === 'valor-form') return abrirControl('valor', true);
     navTo(targetView);
 }
 function openOptionsView() {
@@ -221,7 +225,7 @@ function updateSummaryCounters() {
 
 // ===== v8: módulos generales (Operaciones, Guardia, Supervisores), inicio por módulo y barra inferior =====
 const MODULO_KEY = 'dpd_modulo_v1';
-const OPS_PERMISOS = ['despacho', 'devoluciones', 'colectas', 'ingresos', 'meli', 'reacondicionados', 'roturas'];
+const OPS_PERMISOS = ['despacho', 'devoluciones', 'colectas', 'ingresos', 'meli', 'reacondicionados', 'roturas', 'inventario', 'busqueda', 'busqueda_info'];
 const MODULOS = {
     operaciones: { label: 'Operaciones', icon: 'fa-gauge' },
     guardia: { label: 'Guardia', icon: 'fa-shield-halved' },

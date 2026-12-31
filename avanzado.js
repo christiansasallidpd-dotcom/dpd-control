@@ -1,12 +1,14 @@
 /* DPD Argentina · avanzado.js · Controles avanzados (despacho y devoluciones): los paquetes se escanean y quedan en el PDF */
-(window.DPD_FILES = window.DPD_FILES || {})['avanzado'] = '1.2';
+(window.DPD_FILES = window.DPD_FILES || {})['avanzado'] = '1.4';
 
 const ADV_MAX = 2000;
 const ADV = {
-    dispatch: { on: false, manual: false, codes: [], pk: 'packagesCount', flag: 'dispAdv', area: 'dispCodes', slot: 'adv-slot-dispatch', titulo: 'title-dispatch-form', simple: 'Control de despacho simple', avanzado: 'Control de despacho avanzado', validar: () => validateDispatchForm() },
-    returns:  { on: false, manual: false, codes: [], pk: 'retPackagesCount', flag: 'retAdv', area: 'retCodes', slot: 'adv-slot-returns', titulo: 'title-returns-form', simple: 'Recepción simple', avanzado: 'Recepción avanzada', validar: () => validateReturnsForm() }
+    dispatch: { on: false, manual: false, codes: [], pk: 'packagesCount', flag: 'dispAdv', area: 'dispCodes', slot: 'adv-slot-dispatch', titulo: 'title-dispatch-form', simple: 'Control de despacho', avanzado: 'Control de despacho', validar: () => validateDispatchForm() },
+    returns:  { on: false, manual: false, codes: [], pk: 'retPackagesCount', flag: 'retAdv', area: 'retCodes', slot: 'adv-slot-returns', titulo: 'title-returns-form', simple: 'Control de devoluciones', avanzado: 'Control de devoluciones', validar: () => validateReturnsForm() },
+    remito:   { on: false, manual: false, codes: [], pk: 'remitoPackagesCount', flag: 'remitoAdv', area: 'remitoCodes', slot: 'adv-slot-remito', titulo: 'title-remito-form', simple: 'Remito de despacho', avanzado: 'Remito de despacho', validar: () => validateRemitoForm() },
+    valor:    { on: false, manual: false, codes: [], pk: 'valorPackagesCount', flag: 'valorAdv', area: 'valorCodes', slot: 'adv-slot-valor', titulo: 'title-valor-form', simple: 'Paquetes de valor', avanzado: 'Paquetes de valor', noManual: true, validar: () => validateValorForm() }
 };
-const ADV_FLAGS = ['dispAdv', 'retAdv'];      // campos ocultos que no cuentan como "datos escritos" para los borradores
+const ADV_FLAGS = ['dispAdv', 'retAdv', 'remitoAdv', 'valorAdv'];      // campos ocultos que no cuentan como "datos escritos" para los borradores
 
 const advActivo = flow => !!(ADV[flow] && ADV[flow].on);
 const advCodigos = flow => ADV[flow].codes.slice();
@@ -41,7 +43,7 @@ function advInyectar() {
         }, { permisivo: true });
         const pk = document.getElementById(c.pk);
         pk.addEventListener('input', () => {
-            if (!c.on || pk.value === '') return;
+            if (!c.on || c.noManual || pk.value === '') return;
             c.manual = pk.value !== String(c.codes.length); advRender(flow, false); c.validar();
         });
         pk.addEventListener('change', () => { if (c.on && pk.value.trim() === '') { c.manual = false; advRender(flow, false); c.validar(); } });
@@ -77,10 +79,10 @@ function advRender(flow, cambio) {
     box.classList.toggle('hidden', !c.on);
     const pk = document.getElementById(c.pk);
     if (pk) {
-        pk.readOnly = false;
+        pk.readOnly = !!c.noManual;
         pk.maxLength = c.on ? 4 : (flow === 'dispatch' ? 3 : 4);
         pk.placeholder = c.on ? 'Automático' : (flow === 'dispatch' ? 'Máx 999' : 'Ej. 12');
-        if (c.on && !c.manual) pk.value = String(c.codes.length);
+        if (c.on && !c.manual) pk.value = c.codes.length ? String(c.codes.length) : '';
         const man = document.getElementById('adv-man-' + flow);
         if (man) {
             man.classList.toggle('hidden', !(c.on && c.manual));
@@ -124,7 +126,7 @@ function advResetTodo() { Object.keys(ADV).forEach(f => advLoad(f, false, [], tr
 // Desde los mosaicos del menú
 function abrirControl(flow, avanzado) {
     advLoad(flow, !!avanzado, [], true);
-    navTo(flow === 'dispatch' ? 'dispatch-form' : 'returns-form');
+    navTo({ dispatch: 'dispatch-form', returns: 'returns-form', remito: 'remito-form', valor: 'valor-form' }[flow]);
 }
 
 // ---- datos que viajan al servidor y vuelven al editar ----

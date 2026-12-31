@@ -1,5 +1,5 @@
 /* DPD Argentina · pdf.js · dibujo común de los PDF y generación */
-(window.DPD_FILES = window.DPD_FILES || {})['pdf'] = '8.3';
+(window.DPD_FILES = window.DPD_FILES || {})['pdf'] = '8.4';
 
 /* ---------- Encabezado común (sin logo): DPD ARGENTINA + planilla a la izquierda, recuadro negro a la derecha ---------- */
 function drawPdfSection1(doc, subtitleText, dateTimeText, controllerText, depoText, dockText) {
@@ -57,12 +57,14 @@ function drawPdfControlSheet(doc, c) {
     doc.text(nombre, x, y + 7);
     x += doc.getTextWidth(nombre) + 2;
     doc.setFont('helvetica', 'normal');
-    doc.text(`(DNI: ${c.dni || 'No informado'})`, x, y + 7);
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(185, 28, 28);
-    doc.text('TOUR:', 150, y + 7);
-    doc.setTextColor(0, 0, 0);
-    doc.text(String(c.tour), 150 + doc.getTextWidth('TOUR:') + 2, y + 7);
+    if (c.dni !== undefined) doc.text(`(DNI: ${c.dni || 'No informado'})`, x, y + 7);
+    if (c.tour !== undefined) {
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(185, 28, 28);
+        doc.text('TOUR:', 150, y + 7);
+        doc.setTextColor(0, 0, 0);
+        doc.text(String(c.tour), 150 + doc.getTextWidth('TOUR:') + 2, y + 7);
+    }
 
     // bloque rojo (izquierda) + firma (derecha), a la misma altura
     y += 15;
@@ -80,7 +82,7 @@ function drawPdfControlSheet(doc, c) {
     });
     doc.setDrawColor(255, 255, 255);
     doc.setLineWidth(0.3);
-    doc.line(19, y + 18, 71, y + 18);
+    if (c.cifras.length > 1) doc.line(19, y + 18, 71, y + 18);
 
     doc.setDrawColor(185, 28, 28);
     doc.setLineWidth(0.6);
@@ -93,21 +95,23 @@ function drawPdfControlSheet(doc, c) {
 
     // observaciones
     y += alto + 12;
-    doc.setFontSize(11);
-    doc.setTextColor(0, 0, 0);
-    doc.setFont('helvetica', 'bold');
-    doc.text('Observaciones:', 14, y);
-    y += 4;
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9);
-    const lineas = doc.splitTextToSize(c.observaciones, 176);
-    const hObs = Math.max(16, lineas.length * 4.2 + 7);
-    doc.setDrawColor(0, 0, 0);
-    doc.setLineWidth(0.5);
-    doc.rect(14, y, 182, hObs, 'D');
-    doc.setTextColor(60, 60, 60);
-    doc.text(lineas, 17, y + 6);
-    y += hObs + 8;
+    if (c.observaciones !== null && c.observaciones !== undefined) {
+        doc.setFontSize(11);
+        doc.setTextColor(0, 0, 0);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Observaciones:', 14, y);
+        y += 4;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        const lineas = doc.splitTextToSize(c.observaciones, 176);
+        const hObs = Math.max(16, lineas.length * 4.2 + 7);
+        doc.setDrawColor(0, 0, 0);
+        doc.setLineWidth(0.5);
+        doc.rect(14, y, 182, hObs, 'D');
+        doc.setTextColor(60, 60, 60);
+        doc.text(lineas, 17, y + 6);
+        y += hObs + 8;
+    }
 
     if (Array.isArray(c.codigos) && c.codigos.length) drawPdfDetalle(doc, y, c);
     drawPdfPies(doc, c.pieTexto);
@@ -142,7 +146,7 @@ function drawPdfDetalle(doc, yInicio, c) {
             marco(inicio, y + 1);
             doc.addPage();
             doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(185, 28, 28);
-            doc.text(`DPD ARGENTINA · ${c.subtitulo} · ${c.chofer} · Tour ${c.tour} · continuación del detalle de carga`, 14, 12);
+            doc.text(`DPD ARGENTINA · ${c.subtitulo} · ${c.chofer}${c.tour !== undefined ? ' · Tour ' + c.tour : ''} · continuación del detalle de carga`, 14, 12);
             y = 18; inicio = y; y += 1.5;
         }
         y += FILA - 1;
@@ -210,6 +214,10 @@ async function generatePDFByFlow() {
         await generateDispatchOutputs();
     } else if (activeFlow === 'returns') {
         await generateReturnsOutputs();
+    } else if (activeFlow === 'remito') {
+        await generateRemitoOutputs();
+    } else if (activeFlow === 'valor') {
+        await generateValorOutputs();
     } else if (activeFlow === 'collections') {
         await generateCollectionsOutputs();
     }

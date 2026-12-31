@@ -1,5 +1,5 @@
 /* DPD Argentina · navegacion.js · navegación entre pantallas y utilidades */
-(window.DPD_FILES = window.DPD_FILES || {})['navegacion'] = '8.2';
+(window.DPD_FILES = window.DPD_FILES || {})['navegacion'] = '8.3';
 
 function sanitizeSlug(str) {
     return String(str || '')
@@ -41,6 +41,11 @@ function navTo(viewId) {
         'view-motivos',
         'view-meli',
         'view-reac',
+        'view-inventario',
+        'view-busqueda',
+        'view-info',
+        'view-remito-form',
+        'view-valor-form',
         'view-sync-ask',
         'view-menu',
         'view-records',
@@ -89,6 +94,9 @@ function navTo(viewId) {
     if (viewId === 'motivos') onEnterMotivos();
     if (viewId === 'meli') onEnterMeli();
     if (viewId === 'reac') onEnterReac();
+    if (viewId === 'inventario') onEnterInventario();
+    if (viewId === 'busqueda') onEnterBusqueda();
+    if (viewId === 'info') onEnterInfo();
 }
 function resetAllFormsAndReturnMenu(dest) {
     editCtx = null;
@@ -98,6 +106,7 @@ function resetAllFormsAndReturnMenu(dest) {
     const df = document.getElementById('dispatchForm');
     const rf = document.getElementById('returnsForm');
     const cf = document.getElementById('collectionsForm');
+    ['remitoForm', 'valorForm'].forEach(id => { const f = document.getElementById(id); if (f) f.reset(); });
     if (df) df.reset();
     if (rf) rf.reset();
     if (cf) cf.reset();
@@ -108,6 +117,8 @@ function resetAllFormsAndReturnMenu(dest) {
     validateDispatchForm();
     validateReturnsForm();
     validateCollectionsForm();
+    if (typeof advResetTodo === 'function') advResetTodo();
+    if (typeof validateRemitoForm === 'function') { validateRemitoForm(); validateValorForm(); }
     updateAllDateTimes();
     clearSignature();
     activeFlow = 'dispatch';
@@ -128,6 +139,7 @@ function updateAllDateTimes() {
     const d1 = document.getElementById('controlDateTime');
     const d2 = document.getElementById('retDateTime');
     const d3 = document.getElementById('colDateTime');
+    ['remitoDateTime', 'valorDateTime'].forEach(id => { const e = document.getElementById(id); if (e) e.value = formatted; });
     if (d1) d1.value = formatted;
     if (d2) d2.value = formatted;
     if (d3) d3.value = formatted;

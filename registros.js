@@ -1,5 +1,5 @@
 /* DPD Argentina · registros.js · registros locales, vista previa de PDF y edición */
-(window.DPD_FILES = window.DPD_FILES || {})['registros'] = '8.2';
+(window.DPD_FILES = window.DPD_FILES || {})['registros'] = '8.3';
 
 // ===== Registros locales (PDF para vista previa y datos para editar) =====
 async function recGet(id) {
@@ -46,19 +46,20 @@ async function commitRecord(flowKey, rowValues, dateTimeStr) {
     const dateKey = String(dateTimeStr || '').split(' ')[0] || getTodayKey();
     const bucket = ensureDateBucket(dateKey);
     const pdfName = rowValues[rowValues.length - 1];
+    bucket[flowKey] = bucket[flowKey] || [];
     const idx = bucket[flowKey].findIndex(r => r[r.length - 1] === pdfName);
     if (idx >= 0) bucket[flowKey][idx] = rowValues;
     else {
         bucket[flowKey].push(rowValues);
-        if (!editCtx && typeof actSumar === 'function') actSumar({ dispatch: 'despacho', returns: 'devoluciones', collections: 'colectas' }[flowKey], 1);
+        if (!editCtx && typeof actSumar === 'function') actSumar({ dispatch: 'despacho', returns: 'devoluciones', collections: 'colectas', remito: 'remito', valor: 'valor' }[flowKey], 1);
     }
-    if (flowKey === 'dispatch' || flowKey === 'returns') {          // modo y paquetes escaneados (para editar y para la planilla)
+    if (['dispatch', 'returns', 'remito', 'valor'].includes(flowKey)) {          // modo y paquetes escaneados (para editar y para la planilla)
         bucket.adv = bucket.adv || {};
         if (advActivo(flowKey)) bucket.adv[pdfName] = { modo: 'Avanzado', codes: advCodigos(flowKey) };
         else delete bucket.adv[pdfName];
     }
     persistRecords();
-    const advCols = (flowKey === 'dispatch' || flowKey === 'returns') ? advColumnas(flowKey, bucket, pdfName) : [];
+    const advCols = ['dispatch', 'returns', 'remito', 'valor'].includes(flowKey) ? advColumnas(flowKey, bucket, pdfName) : [];
     const extra = flowKey === 'dispatch' ? [String((bucket.sync || {})[pdfName] || '')].concat(advCols) : advCols;   // SincronizoCarga + Modo + CodigosPaquetes
     await syncEnqueue('row:' + cfg.slug + ':' + pdfName,
         { tipo: 'row', modulo: cfg.slug, headers: cfg.headers, row: rowValues.concat(extra) });
@@ -176,7 +177,7 @@ function setEditBanners(text) {
 }
 
 function resetFormsOnly() {
-    ['dispatchForm', 'returnsForm', 'collectionsForm'].forEach(id => {
+    ['dispatchForm', 'returnsForm', 'collectionsForm', 'remitoForm', 'valorForm'].forEach(id => {
         const f = document.getElementById(id);
         if (f) f.reset();
     });
@@ -186,6 +187,7 @@ function resetFormsOnly() {
     validateDispatchForm();
     validateReturnsForm();
     validateCollectionsForm();
+    if (typeof validateRemitoForm === 'function') { validateRemitoForm(); validateValorForm(); }
 }
 
 function cancelEdit() {

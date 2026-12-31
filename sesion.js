@@ -8,12 +8,13 @@ const INACTIVIDAD_MS = 15 * 60 * 1000;
 let ultimaAct = Date.now();
 const LOGIN_OPS_KEY = 'dpd_login_ops_v2';
 const LOGIN_TIMEOUT_MS = 20000;
-const FORM_VIEWS = ['dispatch-form', 'dispatch-advanced', 'returns-form', 'returns-advanced', 'collections-form', 'signature', 'sync-ask'];
-const CONTROLLER_FIELDS = ['controllerName', 'retControllerName', 'colControllerName'];
+const FORM_VIEWS = ['remito-form', 'valor-form', 'dispatch-form', 'dispatch-advanced', 'returns-form', 'returns-advanced', 'collections-form', 'signature', 'sync-ask'];
+const CONTROLLER_FIELDS = ['controllerName', 'retControllerName', 'colControllerName', 'remitoControllerName', 'valorControllerName'];
 // qué permiso pide cada pantalla de entrada del menú
-const PERMISO_DE_VISTA = { 'dispatch-mode': 'despacho', 'returns-mode': 'devoluciones', 'collections-form': 'colectas', 'ingresos': 'ingresos', 'records': 'registros', 'meli': 'meli', 'motivos': 'roturas', 'reac': 'reacondicionados' };
+const PERMISO_DE_VISTA = { 'dispatch-mode': 'despacho', 'returns-mode': 'devoluciones', 'collections-form': 'colectas', 'ingresos': 'ingresos', 'records': 'registros', 'meli': 'meli', 'motivos': 'roturas', 'reac': 'reacondicionados', 'remito-form': 'despacho', 'valor-form': 'despacho', 'inventario': 'inventario', 'busqueda': 'busqueda', 'info': 'busqueda_info' };
 const MENU_PERMISOS = {
     'btn-mod-dispatch': 'despacho', 'btn-mod-ingresos': 'ingresos', 'btn-mod-returns': 'devoluciones', 'btn-mod-meli': 'meli',
+    'btn-mod-remito': 'despacho', 'btn-mod-valor': 'despacho', 'btn-mod-inventario': 'inventario', 'btn-mod-busqueda': 'busqueda', 'btn-mod-info': 'busqueda_info',
     'btn-mod-reac': 'reacondicionados', 'btn-mod-motivos': 'roturas', 'btn-mod-collections': 'colectas', 'btn-mod-guardia': 'guardia',
     'btn-sub-dispatch-simple': 'despacho', 'btn-sub-dispatch-adv': 'despacho', 'btn-sub-returns-simple': 'devoluciones', 'btn-sub-returns-adv': 'devoluciones',
     'nav-registros': ['registros', 'guardia']
