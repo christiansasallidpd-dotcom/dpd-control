@@ -1,5 +1,5 @@
 /* DPD Argentina · actividad.js · resumen de lo hecho hoy con la app (solo en este celular) */
-(window.DPD_FILES = window.DPD_FILES || {})['actividad'] = '8.2';
+(window.DPD_FILES = window.DPD_FILES || {})['actividad'] = '8.7';
 
 const ACT_KEY = 'dpd_actividad_v1';
 // Filas del resumen de Operaciones, en el orden pedido; cada una se muestra si el usuario tiene el permiso
@@ -51,6 +51,7 @@ function actFilaHtml(label, n, ico, col) {
         <b class="text-xl text-white">${escapeHtml(String(n))}</b></div>`;
 }
 
+let actResumenAbierto = false;
 function renderRecordsSummary() {
     const box = document.getElementById('records-summary');
     if (!box || !session) return;
@@ -72,6 +73,10 @@ function renderRecordsSummary() {
         filas = ACT_FILAS.filter(f => can(f.perm)).map(f => actFilaHtml(f.label, hoy[f.k] || 0, f.ico, f.col)).join('');
         if (!filas) filas = '<p class="text-xs text-neutral-400 py-1">No tenés módulos de Operaciones habilitados.</p>';
     }
-    box.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wider text-red-500 mb-1">${escapeHtml(titulo)}</div>` + filas +
-        (m === 'operaciones' ? '<p class="text-[10px] text-neutral-500 pt-2">Cuenta lo que cargaste desde este celular.</p>' : '');
+    if (m === 'operaciones') {
+        // plegado por defecto: el resumen general de todos los dispositivos está en "Resumen del día"
+        box.innerHTML = `<details id="records-summary-det" ${actResumenAbierto ? 'open' : ''} ontoggle="actResumenAbierto = this.open"><summary class="list-none cursor-pointer flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-red-500">${escapeHtml(titulo)} · este celular<i class="fa-solid fa-chevron-down text-[10px]"></i></summary><div class="pt-1">${filas}<p class="text-[10px] text-neutral-500 pt-2">Cuenta lo que cargaste desde este celular.</p></div></details>`;
+        return;
+    }
+    box.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wider text-red-500 mb-1">${escapeHtml(titulo)}</div>` + filas;
 }

@@ -1,5 +1,5 @@
 /* DPD Argentina · sesion.js · ingreso con operador y clave, sesión, permisos y depósito */
-(window.DPD_FILES = window.DPD_FILES || {})['sesion'] = '8.4';
+(window.DPD_FILES = window.DPD_FILES || {})['sesion'] = '8.7';
 
 // ===== Acceso: operador y clave; el Tipo define depósito y permisos =====
 const SESSION_KEY = 'dpd_session_v3';
@@ -11,10 +11,10 @@ const LOGIN_TIMEOUT_MS = 20000;
 const FORM_VIEWS = ['remito-form', 'valor-form', 'dispatch-form', 'dispatch-advanced', 'returns-form', 'returns-advanced', 'collections-form', 'signature', 'sync-ask'];
 const CONTROLLER_FIELDS = ['controllerName', 'retControllerName', 'colControllerName', 'remitoControllerName', 'valorControllerName'];
 // qué permiso pide cada pantalla de entrada del menú
-const PERMISO_DE_VISTA = { 'dispatch-mode': 'despacho', 'returns-mode': 'devoluciones', 'collections-form': 'colectas', 'ingresos': 'ingresos', 'records': 'registros', 'meli': 'meli', 'motivos': 'roturas', 'reac': 'reacondicionados', 'remito-form': 'despacho', 'valor-form': 'despacho', 'inventario': 'inventario', 'busqueda': 'busqueda', 'info': 'busqueda_info' };
+const PERMISO_DE_VISTA = { 'dispatch-mode': 'despacho', 'returns-mode': 'devoluciones', 'collections-form': 'colectas', 'ingresos': 'ingresos', 'records': 'registros', 'meli': 'meli', 'motivos': 'roturas', 'reac': 'reacondicionados', 'remito-form': 'despacho', 'valor-form': 'despacho', 'inventario': 'inventario', 'busqueda': 'busqueda', 'info': 'busqueda_info', 'resumen': 'resumen' };
 const MENU_PERMISOS = {
     'btn-mod-dispatch': 'despacho', 'btn-mod-ingresos': 'ingresos', 'btn-mod-returns': 'devoluciones', 'btn-mod-meli': 'meli',
-    'btn-mod-remito': 'despacho', 'btn-mod-valor': 'despacho', 'btn-mod-inventario': 'inventario', 'btn-mod-busqueda': 'busqueda', 'btn-mod-info': 'busqueda_info',
+    'btn-mod-remito': 'despacho', 'btn-mod-valor': 'despacho', 'btn-mod-inventario': 'inventario', 'btn-mod-busqueda': 'busqueda', 'btn-mod-info': 'busqueda_info', 'btn-mod-resumen': 'resumen',
     'btn-mod-reac': 'reacondicionados', 'btn-mod-motivos': 'roturas', 'btn-mod-collections': 'colectas', 'btn-mod-guardia': 'guardia',
     'btn-sub-dispatch-simple': 'despacho', 'btn-sub-dispatch-adv': 'despacho', 'btn-sub-returns-simple': 'devoluciones', 'btn-sub-returns-adv': 'devoluciones',
     'nav-registros': ['registros', 'guardia']

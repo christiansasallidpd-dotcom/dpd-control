@@ -1,5 +1,5 @@
-/* DPD Argentina · escaneos.js · Inventario, Búsqueda de paquetes y Búsqueda con información */
-(window.DPD_FILES = window.DPD_FILES || {})['escaneos'] = '1.0';
+/* DPD Argentina · escaneos.js · Inventario, Búsqueda de paquetes y Información de paquete */
+(window.DPD_FILES = window.DPD_FILES || {})['escaneos'] = '1.1';
 
 const ESC_INV_KEY = 'dpd_inv_borrador_v1';
 const ESC_BUSQ_KEY = 'dpd_busq_estado_v1';
@@ -30,7 +30,7 @@ function escAtar(pref, alLeer, msgFn) {
     }, { permisivo: true });
 }
 function escCamara(pref) {
-    const titulos = { inv: 'Inventario', busq: 'Búsqueda de paquetes', info: 'Búsqueda con información' };
+    const titulos = { inv: 'Inventario', busq: 'Búsqueda de paquetes', info: 'Información de paquete' };
     camAbrir({ titulo: titulos[pref] || 'Escanear', permisivo: true, continuo: true, onCodigo: cod => ESC[pref] ? ESC[pref](escCod(cod)) !== false : false });
 }
 function escMsg(pref, texto, tipo) {
@@ -209,7 +209,7 @@ function infCargarCache(perfil) {
 }
 async function onEnterInfo() {
     const root = document.getElementById('info-root'); if (!root) return;
-    root.innerHTML = escCabecera('Búsqueda con información', 'Escaneá un paquete y mirá los datos que corresponden') + `
+    root.innerHTML = escCabecera('Información de paquete', 'Escaneá un paquete y mirá los datos que corresponden') + `
     <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-3 space-y-2.5">
         <div id="info-perfiles" class="hidden"></div>
         ${escCampoHtml('info', 'Escaneá o escribí la etiqueta')}

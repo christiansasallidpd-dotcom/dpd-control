@@ -1,5 +1,5 @@
 /* DPD Argentina · compartidos.js · registros de otros operarios: ver, editar, historial de ediciones y PDF */
-(window.DPD_FILES = window.DPD_FILES || {})['compartidos'] = '8.2';
+(window.DPD_FILES = window.DPD_FILES || {})['compartidos'] = '8.7';
 
 // ===== Registros compartidos (etapa 5) =====
 // Quien tiene "ver_todos" ve, debajo de sus propios registros, los que cargaron otros operarios (o él mismo desde otro
@@ -58,6 +58,7 @@ function clearRemoteState() {
     if (typeof clearGuardiaState === 'function') clearGuardiaState();
     if (typeof motReset === 'function') motReset();
     if (typeof meliReset === 'function') meliReset();
+    if (typeof resReset === 'function') resReset();
     if (typeof reacReset === 'function') reacReset();
 }
 

@@ -1,5 +1,5 @@
 /* DPD Argentina · nucleo.js · estado general, configuración de módulos, arranque */
-(window.DPD_FILES = window.DPD_FILES || {})['nucleo'] = '8.3';
+(window.DPD_FILES = window.DPD_FILES || {})['nucleo'] = '8.7';
 
 const RECORDS_STORAGE_KEY = 'dpd_argentina_csv_rows_by_day_v1';
 const DEPOT_STORAGE_KEY = 'dpd_argentina_selected_depot_v1';
@@ -62,7 +62,8 @@ const VIEW_SUBTITLES = {
     'reac': 'Reacond.',
     'inventario': 'Inventario',
     'busqueda': 'Búsqueda',
-    'info': 'Búsqueda info',
+    'info': 'Info de paquete',
+    'resumen': 'Resumen',
     'remito-form': 'Despacho',
     'valor-form': 'Despacho',
     'menu': 'Control operativo',

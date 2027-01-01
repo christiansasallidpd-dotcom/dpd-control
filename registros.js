@@ -1,5 +1,5 @@
 /* DPD Argentina · registros.js · registros locales, vista previa de PDF y edición */
-(window.DPD_FILES = window.DPD_FILES || {})['registros'] = '8.3';
+(window.DPD_FILES = window.DPD_FILES || {})['registros'] = '8.7';
 
 // ===== Registros locales (PDF para vista previa y datos para editar) =====
 async function recGet(id) {
@@ -283,3 +283,31 @@ async function startEditRecord(flow, idx) {
     navTo(flow === 'dispatch' ? 'dispatch-form' : flow === 'returns' ? 'returns-form' : 'collections-form');
 }
 // ===== Fin registros locales =====
+
+// ---- Buscador de Registros: filtra las tarjetas que ya están en pantalla (propias, de otros e historial) ----
+const REC_LISTAS = ['records-drafts-box', 'records-list-container', 'records-others-box', 'records-history-box'];
+function recNorm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function recFiltrar() {
+    const inp = document.getElementById('records-search'); if (!inp) return;
+    const palabras = recNorm(inp.value).split(/\s+/).filter(Boolean);
+    let visibles = 0, total = 0;
+    REC_LISTAS.forEach(id => {
+        const box = document.getElementById(id); if (!box) return;
+        Array.from(box.children).forEach(card => {
+            if (!card.classList.contains('bg-neutral-900') || card.dataset.recFiltro === 'no') return;
+            total++;
+            const t = recNorm(card.textContent);
+            const ok = palabras.every(p => t.includes(p));
+            card.classList.toggle('hidden', !ok);
+            if (ok) visibles++;
+        });
+    });
+    const vacio = document.getElementById('records-search-empty');
+    if (vacio) vacio.classList.toggle('hidden', !(palabras.length && total && !visibles));
+}
+(function () {
+    if (typeof MutationObserver === 'undefined') return;
+    const obs = new MutationObserver(() => { if (!recFiltrar.busy) { recFiltrar.busy = true; try { const i = document.getElementById('records-search'); if (i && i.value.trim()) recFiltrar(); } finally { recFiltrar.busy = false; } } });
+    const iniciar = () => REC_LISTAS.forEach(id => { const b = document.getElementById(id); if (b) obs.observe(b, { childList: true }); });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();

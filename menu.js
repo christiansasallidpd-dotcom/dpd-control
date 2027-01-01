@@ -1,5 +1,5 @@
 /* DPD Argentina · menu.js · depósito, menú y Registros del día */
-(window.DPD_FILES = window.DPD_FILES || {})['menu'] = '8.3';
+(window.DPD_FILES = window.DPD_FILES || {})['menu'] = '8.7';
 
 function loadPersistedDepot() {
     try {
@@ -32,15 +32,11 @@ function setActiveOperator(name) {
 }
 function applyOperatorPrefill() {
     if (!activeOperator) return;
-    const dCtrl = document.getElementById('controllerName');
-    const rCtrl = document.getElementById('retControllerName');
-    const cCtrl = document.getElementById('colControllerName');
-    if (dCtrl && !dCtrl.value.trim()) dCtrl.value = activeOperator;
-    if (rCtrl && !rCtrl.value.trim()) rCtrl.value = activeOperator;
-    if (cCtrl && !cCtrl.value.trim()) cCtrl.value = activeOperator;
+    CONTROLLER_FIELDS.forEach(id => { const el = document.getElementById(id); if (el && !el.value.trim()) el.value = activeOperator; });
     validateDispatchForm();
     validateReturnsForm();
     validateCollectionsForm();
+    if (typeof validateRemitoForm === 'function') { validateRemitoForm(); validateValorForm(); }
 }
 function renderDepotUI() {
     const btnFdl = document.getElementById('btn-depo-fdl');
@@ -89,6 +85,7 @@ function openOptionsView() {
     navTo('options');
 }
 function openRecordsView() {
+    const _bs = document.getElementById('records-search'); if (_bs) _bs.value = '';
     if (!requirePermiso(['registros', 'guardia'])) return;
     if (!VALID_DEPOTS.includes(selectedDepot)) {
         alert('Tu usuario no tiene un depósito asignado. Consultá con el administrador.');
@@ -225,7 +222,7 @@ function updateSummaryCounters() {
 
 // ===== v8: módulos generales (Operaciones, Guardia, Supervisores), inicio por módulo y barra inferior =====
 const MODULO_KEY = 'dpd_modulo_v1';
-const OPS_PERMISOS = ['despacho', 'devoluciones', 'colectas', 'ingresos', 'meli', 'reacondicionados', 'roturas', 'inventario', 'busqueda', 'busqueda_info'];
+const OPS_PERMISOS = ['despacho', 'devoluciones', 'colectas', 'ingresos', 'meli', 'reacondicionados', 'roturas', 'inventario', 'busqueda', 'busqueda_info', 'resumen'];
 const MODULOS = {
     operaciones: { label: 'Operaciones', icon: 'fa-gauge' },
     guardia: { label: 'Guardia', icon: 'fa-shield-halved' },
