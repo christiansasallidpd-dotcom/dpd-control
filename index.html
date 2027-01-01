@@ -265,24 +265,26 @@
             <div id="mh-operaciones">
                 <div class="sec" id="sec-despacho"><div class="sec-t">Despacho</div><div class="grid-t">
                     <button id="btn-mod-dispatch" type="button" onclick="handleModuleClick('dispatch-mode')" class="tile"><span class="tile-ico c-red"><i class="fa-solid fa-truck-ramp-box"></i></span><b>Control de despacho</b></button>
+                    <button id="btn-mod-ingresos" type="button" onclick="handleModuleClick('ingresos')" class="tile"><span class="tile-ico c-blue"><i class="fa-solid fa-clipboard-user"></i></span><b>Ingreso de choferes</b></button>
                     <button id="btn-mod-remito" type="button" onclick="handleModuleClick('remito-form')" class="tile"><span class="tile-ico c-blue"><i class="fa-solid fa-file-export"></i></span><b>Remito de despacho</b></button>
                     <button id="btn-mod-valor" type="button" onclick="handleModuleClick('valor-form')" class="tile"><span class="tile-ico c-red"><i class="fa-solid fa-gem"></i></span><b>Paquetes de valor</b></button>
-                    <button id="btn-mod-ingresos" type="button" onclick="handleModuleClick('ingresos')" class="tile"><span class="tile-ico c-blue"><i class="fa-solid fa-clipboard-user"></i></span><b>Ingreso de choferes</b></button>
                 </div></div>
-                <div class="sec" id="sec-devol"><div class="sec-t">Devoluciones</div><div class="grid-t">
+                <div class="sec" id="sec-recepcion"><div class="sec-t">Recepción</div><div class="grid-t">
                     <button id="btn-mod-returns" type="button" onclick="handleModuleClick('returns-mode')" class="tile"><span class="tile-ico c-red"><i class="fa-solid fa-rotate-left"></i></span><b>Control de devoluciones</b></button>
                     <button id="btn-mod-meli" type="button" onclick="handleModuleClick('meli')" class="tile"><span class="tile-ico c-amber"><i class="fa-solid fa-box-open"></i></span><b>Devoluciones MELI</b></button>
+                    <button id="btn-mod-collections" type="button" onclick="handleModuleClick('collections-form')" class="tile"><span class="tile-ico c-blue"><i class="fa-solid fa-boxes-stacked"></i></span><b>Control de colectas</b></button>
                 </div></div>
-                <div class="sec" id="sec-otros"><div class="sec-t">Otros</div><div class="grid-t">
+                <div class="sec" id="sec-informar"><div class="sec-t">Informar</div><div class="grid-t">
                     <button id="btn-mod-reac" type="button" onclick="handleModuleClick('reac')" class="tile"><span class="tile-ico c-green"><i class="fa-solid fa-recycle"></i></span><b>Paquetes reacondicionados</b></button>
+                    <button id="btn-mod-motivos" type="button" onclick="handleModuleClick('motivos')" class="tile"><span class="tile-ico c-purple"><i class="fa-solid fa-triangle-exclamation"></i></span><b>Motivos de retornos</b></button>
+                </div></div>
+                <div class="sec" id="sec-internos"><div class="sec-t">Internos</div><div class="grid-t">
                     <button id="btn-mod-resumen" type="button" onclick="handleModuleClick('resumen')" class="tile"><span class="tile-ico c-blue"><i class="fa-solid fa-chart-column"></i></span><b>Resumen del día</b></button>
                     <button id="btn-mod-inventario" type="button" onclick="handleModuleClick('inventario')" class="tile"><span class="tile-ico c-green"><i class="fa-solid fa-boxes-packing"></i></span><b>Inventario</b></button>
                     <button id="btn-mod-busqueda" type="button" onclick="handleModuleClick('busqueda')" class="tile"><span class="tile-ico c-amber"><i class="fa-solid fa-magnifying-glass"></i></span><b>Búsqueda de paquetes</b></button>
                     <button id="btn-mod-info" type="button" onclick="handleModuleClick('info')" class="tile"><span class="tile-ico c-purple"><i class="fa-solid fa-magnifying-glass-plus"></i></span><b>Información de paquete</b></button>
-                    <button id="btn-mod-collections" type="button" onclick="handleModuleClick('collections-form')" class="tile"><span class="tile-ico c-blue"><i class="fa-solid fa-boxes-stacked"></i></span><b>Control de colectas</b></button>
-                    <button id="btn-mod-motivos" type="button" onclick="handleModuleClick('motivos')" class="tile"><span class="tile-ico c-purple"><i class="fa-solid fa-triangle-exclamation"></i></span><b>Motivos de retornos</b></button>
                 </div></div>
-                <div class="sec fut hidden"><div class="sec-t">Próximamente</div>
+                <div class="sec fut hidden" id="sec-individual"><div class="sec-t">Individual</div>
                     <div class="rw dis"><span class="tile-ico c-green"><i class="fa-solid fa-clipboard-check"></i></span><b>Chequeo de autoelevador</b><span class="soon">Próximamente</span></div>
                     <div class="rw dis"><span class="tile-ico c-blue"><i class="fa-solid fa-graduation-cap"></i></span><b>Capacitación mensual</b><span class="soon">Próximamente</span></div>
                 </div>
@@ -1374,14 +1376,14 @@
     </div></nav>
 
     <!-- LÓGICA JAVASCRIPT -->
-    <script>window.DPD_ESPERADOS = {"nucleo": "8.7", "listados": "7.1", "sesion": "8.7", "borradores": "8.3", "menu": "8.7", "guardia": "8.3", "sync": "8.7", "registros": "8.7", "ingresos": "7.1", "navegacion": "8.7", "firma": "7.4", "pdf": "8.4", "despacho": "8.2", "devoluciones": "8.2", "colectas": "8.2", "actividad": "8.7", "avanzado": "1.4", "camara": "1.1", "compartidos": "8.7", "config": "1.0", "despachoext": "1.0", "escaneos": "1.1", "escaner": "1.2", "fotos": "7.5", "logo": "1.0", "meli": "8.3", "motivos": "8.3", "reac": "8.4", "resumen": "1.0", "tema": "1.0"};</script>
+    <script>window.DPD_ESPERADOS = {"nucleo": "8.7", "listados": "7.1", "sesion": "8.7", "borradores": "8.3", "menu": "8.7", "guardia": "8.3", "sync": "8.8", "registros": "8.7", "ingresos": "7.1", "navegacion": "8.7", "firma": "7.4", "pdf": "8.4", "despacho": "8.2", "devoluciones": "8.2", "colectas": "8.2", "actividad": "8.7", "avanzado": "1.4", "camara": "1.1", "compartidos": "8.7", "config": "1.0", "despachoext": "1.0", "escaneos": "1.1", "escaner": "1.2", "fotos": "7.5", "logo": "1.0", "meli": "8.3", "motivos": "8.3", "reac": "8.4", "resumen": "1.0", "tema": "1.0"};</script>
     <script src="nucleo.js?v=8.7"></script>
     <script src="listados.js?v=7.1"></script>
     <script src="sesion.js?v=8.7"></script>
     <script src="borradores.js?v=8.3"></script>
     <script src="menu.js?v=8.7"></script>
     <script src="guardia.js?v=8.3"></script>
-    <script src="sync.js?v=8.7"></script>
+    <script src="sync.js?v=8.8"></script>
     <script src="registros.js?v=8.7"></script>
     <script src="ingresos.js?v=7.1"></script>
     <script src="navegacion.js?v=8.7"></script>
